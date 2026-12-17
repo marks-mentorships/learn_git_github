@@ -5,8 +5,8 @@ questions:
     type: multiple_choice
     prompt: "When does Git report a merge conflict?"
     options:
-      a: "When the two branches have different names"
-      b: "When both branches changed the same lines in different ways"
+      a: "When the two branches do not have the same name"
+      b: "When both branches edit the same lines differently"
       c: "When one branch has more commits than the other"
       d: "When you run `git merge` on a branch with no changes"
     answer: b
@@ -34,9 +34,9 @@ questions:
     prompt: "After you edit a conflicted file and remove every marker, what must you do before `git commit`?"
     options:
       a: "Run `git merge --abort`"
-      b: "Delete the other branch"
+      b: "Delete the other branch first"
       c: "Run `git add` on the file"
-      d: "Run `git push`"
+      d: "Run `git push` to send the file"
     answer: c
     explanation: |
       `git add <file>` tells Git the conflict in that file is resolved. Then `git commit` (or `git merge --continue`) finishes the merge.
@@ -47,9 +47,9 @@ questions:
     type: multiple_choice
     prompt: "You committed a file that still contains `<<<<<<< HEAD`. What happened?"
     options:
-      a: "Git refused the commit"
+      a: "Git refused the commit with an error"
       b: "Git removed the markers for you"
-      c: "Git kept only your side"
+      c: "Git kept only your side of the conflict"
       d: "Git kept the markers as plain text"
     answer: d
     explanation: |
@@ -115,10 +115,10 @@ questions:
     type: multiple_choice
     prompt: "A VS Code conflict shows buttons above it. Which one keeps the branch you are merging in?"
     options:
-      a: "Accept Current Change"
+      a: "Accept Current Change, then save"
       b: "Accept Incoming Change"
       c: "Accept Both Changes"
-      d: "Compare Changes"
+      d: "Compare Changes in a side-by-side view"
     answer: b
     explanation: |
       Current is your side (`HEAD`). Incoming is the branch you merge. Compare only shows the two sides. After you click, save the file and run `git add`.

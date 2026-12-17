@@ -20,7 +20,7 @@ questions:
     prompt: "`git reflog` shows `f109120 HEAD@{1}: commit: Add pricing page`. You want to keep that commit without moving `main`. Which command?"
     options:
       a: "`git reset --hard f109120`"
-      b: "`git revert f109120`"
+      b: "`git revert f109120 --no-edit`"
       c: "`git cherry-pick f109120`"
       d: "`git branch rescue f109120`"
     answer: d
@@ -89,10 +89,10 @@ questions:
     type: multiple_choice
     prompt: "`git status` prints `HEAD detached at 8a66ff9`. What does it mean?"
     options:
-      a: "The repository is damaged"
+      a: "The repository is damaged and needs repair"
       b: "HEAD points at a commit, not at a branch"
-      c: "Your last commit failed"
-      d: "You have merge conflicts"
+      c: "Your last commit failed and was not saved"
+      d: "You have merge conflicts to resolve first"
     answer: b
     explanation: |
       Detached means `HEAD` points straight at a commit instead of a branch name. It happens when you check out a hash or a tag, and during a bisect. It is not an error.
@@ -103,9 +103,9 @@ questions:
     type: multiple_choice
     prompt: "You are on a detached HEAD and made a commit you want to keep. What do you run before you leave?"
     options:
-      a: "`git commit --amend`"
+      a: "`git commit --amend --no-edit`"
       b: "`git switch main`"
-      c: "`git push`"
+      c: "`git push origin HEAD`"
       d: "`git switch -c my-work`"
     answer: d
     explanation: |
@@ -147,8 +147,8 @@ questions:
     options:
       a: "An annotated tag"
       b: "A lightweight tag"
-      c: "A branch"
-      d: "A remote tag"
+      c: "A local branch"
+      d: "A remote tag on GitHub"
     answer: b
     explanation: |
       A lightweight tag is just a name that points straight at a commit, so `cat-file -t` reports `commit`. An annotated tag is its own object, so it reports `tag`.

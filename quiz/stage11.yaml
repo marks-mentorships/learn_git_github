@@ -34,9 +34,9 @@ questions:
     prompt: "A run shows `X`. Which command prints only the log of the steps that failed?"
     options:
       a: "`gh run view --log-failed`"
-      b: "`git log --failed`"
-      c: "`gh run list --failed`"
-      d: "`gh run watch --errors`"
+      b: "`git log --failed-steps`"
+      c: "`gh run list --log-failed`"
+      d: "`gh run watch --errors-only`"
     answer: a
     explanation: |
       `gh run view --log-failed` prints the log of the failed steps only. Read it from the bottom: the `##[error]` line says what failed, and the lines above show the command.
@@ -143,10 +143,10 @@ questions:
     type: multiple_choice
     prompt: "Your fork's `main` is behind the original project. Which commands bring it up to date?"
     options:
-      a: "`git push upstream main`"
+      a: "`git push upstream main`, then `git pull origin main`"
       b: "`git fetch upstream`, then `git merge upstream/main`"
       c: "`git remote remove origin`, then `git clone` again"
-      d: "`git pull origin main`"
+      d: "`git pull origin main`, then `git push upstream main`"
     answer: b
     explanation: |
       `git fetch upstream` downloads the new commits and `git merge upstream/main` brings them into your `main`. Then `git push origin main` updates your fork. `git pull origin main` only pulls from your own fork, which is just as old.

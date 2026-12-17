@@ -75,10 +75,10 @@ questions:
     type: multiple_choice
     prompt: "A rebase stops with a conflict. You fixed the file and ran `git add`. What is the next command?"
     options:
-      a: "`git commit`"
+      a: "`git commit --amend`"
       b: "`git merge --continue`"
       c: "`git rebase --continue`"
-      d: "`git push`"
+      d: "`git push --force-with-lease`"
     answer: c
     explanation: |
       `git rebase --continue` records the fixed commit and replays the next one. If you want to cancel instead, `git rebase --abort` puts the branch back as it was.
@@ -117,10 +117,10 @@ questions:
     type: multiple_choice
     prompt: "`release-1.0` has a bug fix that `main` needs, and two other commits it does not. Which command gets only the fix onto `main`?"
     options:
-      a: "`git merge release-1.0`, while on `main`"
+      a: "`git merge release-1.0 --no-ff`, while on `main`"
       b: "`git cherry-pick <fix hash>`, while on `main`"
       c: "`git rebase release-1.0`, while on `main`"
-      d: "`git stash pop`, while on `main`"
+      d: "`git stash pop stash@{0}`, while on `main`"
     answer: b
     explanation: |
       Cherry-pick copies one commit onto the branch you are on and makes a new commit with a new hash. Merge and rebase would bring the other release commits too.
@@ -159,10 +159,10 @@ questions:
     type: multiple_choice
     prompt: "Which commits are safe to rewrite with amend or rebase?"
     options:
-      a: "Any commit on `main`, once the tests pass"
-      b: "Commits that teammates have already pulled"
-      c: "Commits only you have, such as ones not yet pushed"
-      d: "Only the very first commit of a project"
+      a: "Any commit on `main`, once all the tests pass"
+      b: "Commits that your teammates have already pulled"
+      c: "Commits only you have, such as unpushed ones"
+      d: "Only the very first commit of a whole project"
     answer: c
     explanation: |
       Rewriting makes new commits with new hashes. If nobody else has the old ones, nothing breaks. Once teammates build on them, rewriting forces everyone to untangle two histories.

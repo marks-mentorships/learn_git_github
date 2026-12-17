@@ -5,8 +5,8 @@ questions:
     type: multiple_choice
     prompt: "What is a branch in Git?"
     options:
-      a: "A full copy of your project folder"
-      b: "A separate repository on GitHub"
+      a: "A full copy of your whole project folder"
+      b: "A separate repository on GitHub, linked to this one"
       c: "A movable label that points at one commit"
       d: "A list of files you plan to change"
     answer: c
@@ -19,10 +19,10 @@ questions:
     type: multiple_choice
     prompt: "You are on `main` and run `git commit`. Which label moves forward to the new commit?"
     options:
-      a: "Every branch"
+      a: "Every branch in the repository"
       b: "Only `main`, the branch you are on"
-      c: "Only the oldest branch"
-      d: "None, labels never move"
+      c: "Only the oldest branch, the first one made"
+      d: "None, because labels never move"
     answer: b
     explanation: |
       Git slides the label of the current branch to the new commit. Other branches stay where they were. HEAD still points at `main`.
@@ -34,9 +34,9 @@ questions:
     prompt: "What does `HEAD -> add-footer` mean in `git log` output?"
     options:
       a: "You are on the branch add-footer right now"
-      b: "add-footer is the newest branch ever made"
+      b: "add-footer is the newest branch ever made in this repo"
       c: "add-footer has been merged into main"
-      d: "add-footer is a remote branch"
+      d: "add-footer is a remote branch on GitHub"
     answer: a
     explanation: |
       HEAD says which branch you are on. The next commit you make goes on that branch.
@@ -47,9 +47,9 @@ questions:
     type: multiple_choice
     prompt: "Which command creates the branch `add-footer` and moves you onto it?"
     options:
-      a: "`git branch add-footer`"
+      a: "`git branch add-footer main`"
       b: "`git switch add-footer`"
-      c: "`git new add-footer`"
+      c: "`git branch --new add-footer`"
       d: "`git switch -c add-footer`"
     answer: d
     explanation: |
@@ -75,10 +75,10 @@ questions:
     type: multiple_choice
     prompt: "You are on `fix-typo` and run `git merge main`. Git says `Already up to date.` Why?"
     options:
-      a: "The merge failed"
+      a: "The merge failed and nothing was changed"
       b: "main has no commits that fix-typo lacks"
       c: "You must be on main to merge anything"
-      d: "fix-typo is deleted"
+      d: "fix-typo was already merged and deleted"
     answer: b
     explanation: |
       You merge into the branch you stand on. Here `fix-typo` is the receiver, and `main` has nothing new for it. To bring `fix-typo` into `main`, switch to `main` first.

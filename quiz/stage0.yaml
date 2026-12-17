@@ -8,7 +8,7 @@ questions:
       a: "They are two names for the same program, one for each system"
       b: "GitHub is the tool on your computer and Git is the website"
       c: "Git keeps history on your computer, GitHub hosts repos online"
-      d: "Git only works on Mac, and GitHub only works on Windows"
+      d: "Git only works on Mac, and GitHub only works on Windows machines"
     answer: c
     explanation: |
       Git is the history tool that runs on your computer. GitHub is a website that hosts Git repos and adds pull requests, issues and Actions. You can use Git without GitHub.
@@ -19,7 +19,7 @@ questions:
     type: multiple_choice
     prompt: "What is `gh`?"
     options:
-      a: "A Git command that shows the history of a file"
+      a: "A Git command that prints the commit history of one file"
       b: "A package manager that installs tools on a Mac"
       c: "A setting stored inside the file ~/.gitconfig"
       d: "GitHub's command-line tool, which runs in your terminal"
@@ -60,7 +60,7 @@ questions:
     prompt: "Where do you type the Git commands for an exercise?"
     options:
       a: "In a second terminal tab, in playground/<exercise>/"
-      b: "In the course window, right after pressing `l`"
+      b: "In the course window, right after pressing the `l` key"
       c: "In your web browser, on the page of the lesson"
       d: "In PowerShell, if you are on a Windows computer"
     answer: a
@@ -73,10 +73,10 @@ questions:
     type: multiple_choice
     prompt: "`which git` prints /opt/homebrew/bin/git, and Apple's git also exists at /usr/bin/git. Which one runs when you type `git`?"
     options:
-      a: "Apple's, because Apple built it first"
+      a: "Apple's, because Apple built Git into macOS first"
       b: "Neither, because Git refuses to choose"
       c: "Homebrew's, since its folder is first in PATH"
-      d: "Both of them, one after the other"
+      d: "Both of them, one after the other, in order"
     answer: c
     explanation: |
       The shell searches the folders in `PATH` from left to right and runs the first match. Homebrew's folder comes before `/usr/bin`, so its git wins.
@@ -103,8 +103,8 @@ questions:
     options:
       a: "Throws away your own local commits"
       b: "Joins the two histories with a merge commit"
-      c: "Replays your commits on top of GitHub's"
-      d: "Does nothing and just prints an error"
+      c: "Replays your commits on top of GitHub's commits"
+      d: "Does nothing and just prints an error message"
     answer: b
     explanation: |
       `pull.rebase false` means pull is fetch plus merge. Stage 8 shows `git pull --rebase`, which replays your commits instead.
@@ -129,8 +129,8 @@ questions:
     type: multiple_choice
     prompt: "Why set `init.defaultBranch main`?"
     options:
-      a: "Git refuses to make a repo without it"
-      b: "It makes every commit a bit faster"
+      a: "Git refuses to make a repo without that setting"
+      b: "It makes every commit a bit faster on big repos"
       c: "New repos start on `main`, as on GitHub"
       d: "It logs you in to your GitHub account"
     answer: c

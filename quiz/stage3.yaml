@@ -19,10 +19,10 @@ questions:
     type: multiple_choice
     prompt: "You ran `git add todo.txt` by mistake and want it out of the staging area, but you want to keep your edits. Which command?"
     options:
-      a: "`git restore todo.txt`"
-      b: "`git reset --hard`"
+      a: "`git restore --worktree todo.txt`"
+      b: "`git reset --hard HEAD`"
       c: "`git restore --staged todo.txt`"
-      d: "`git revert todo.txt`"
+      d: "`git revert --staged todo.txt`"
     answer: c
     explanation: |
       `--staged` unstages the file and leaves the edits in your folder. Plain `git restore todo.txt` would throw the edits away. The old name for this command was `git reset HEAD todo.txt`.
@@ -33,7 +33,7 @@ questions:
     type: multiple_choice
     prompt: "`git status --porcelain` prints ` M todo.txt` (a space, then M). What does it mean?"
     options:
-      a: "Modified and staged"
+      a: "Modified and already staged"
       b: "Modified but not staged"
       c: "A new untracked file"
       d: "Deleted and staged"
@@ -88,7 +88,7 @@ questions:
     prompt: "What does `HEAD~2` mean?"
     options:
       a: "The commit two commits before HEAD"
-      b: "The second commit ever made"
+      b: "The second commit ever made in the repo"
       c: "Two files changed in HEAD"
       d: "The commit two commits after HEAD"
     answer: a
@@ -102,7 +102,7 @@ questions:
     prompt: "You have an uncommitted edit to a tracked file and run `git reset --hard HEAD~1`. What happens to the edit?"
     options:
       a: "It stays as an unstaged change"
-      b: "It stays, staged"
+      b: "It stays in your folder, already staged"
       c: "It can be found with git reflog"
       d: "It is gone and cannot be recovered"
     answer: d

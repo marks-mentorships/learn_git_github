@@ -88,8 +88,8 @@ git log --oneline --graph
 | `fatal: not a git repository` | You are in the wrong folder. Run the `cd` command from "Before you start". |
 | You are stuck in the editor | Press **Ctrl + O**, **Enter**, then **Ctrl + X**. |
 | `! [rejected] main -> main (fetch first)` | You pushed before pulling. Run `git pull`, then `git push`. |
-| The verifier says the server lacks your commit | You forgot `git push`. Run it inside `laptop/`. |
-| The verifier says the merge is not finished | Run `git merge --continue`, or press `x` and start again. |
+| The verifier says `The server does not have your commit yet.` | You forgot `git push`. Run it inside `laptop/`. |
+| The verifier says `The merge in laptop/ is not finished.` | Run `git merge --continue`, or press `x` and start again. |
 | `nothing to commit` at step 2 | `hours.txt` was not created. Run the `printf` line again from inside `laptop/`. |
 
 ## After you pass

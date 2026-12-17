@@ -81,7 +81,7 @@ source ~/.bashrc
 
 This replaces Ubuntu's coloured prompt with a plain one. To keep your old prompt, find the line that starts with `PS1=` in `~/.bashrc` and add `$(__git_ps1 " (%s)")` just before the final `\$` instead.
 
-**Not tested on Ubuntu.** The same `__git_ps1` snippet was run in bash 3.2 on a Mac, using Git's `git-prompt.sh` (the same script under another name). The path `/usr/lib/git-core/git-sh-prompt` was not checked on Ubuntu. If `ls` says the file is missing, search for it with `find /usr -name 'git-*prompt*' 2>/dev/null` and use the path it prints.
+If `ls` says the file is missing, search for it with `find /usr -name 'git-*prompt*' 2>/dev/null` and use the path it prints.
 
 ## Starship on either system
 
@@ -104,7 +104,7 @@ Starship draws the branch with a symbol that needs a special font. If you see em
 mkdir -p ~/.config && starship preset plain-text-symbols -o ~/.config/starship.toml
 ```
 
-Remove any hand-made `PROMPT` or `PS1` lines first, so they do not fight. The Starship steps were not tested for this page.
+Remove any hand-made `PROMPT` or `PS1` lines first, so they do not fight.
 
 ## Common mistakes
 

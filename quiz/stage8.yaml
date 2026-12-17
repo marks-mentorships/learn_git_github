@@ -33,10 +33,10 @@ questions:
     type: multiple_choice
     prompt: "You created a new file `notes.txt` and edited `search.html`. You run `git stash`. What happens to `notes.txt`?"
     options:
-      a: "It is deleted"
+      a: "It is deleted from the folder"
       b: "It is stashed along with the edit"
-      c: "It stays in the folder, because it is untracked"
-      d: "Git refuses to stash anything"
+      c: "It stays put, as it is untracked"
+      d: "Git refuses to stash anything at all"
     answer: c
     explanation: |
       Plain `git stash` takes changes to tracked files only. Add `-u` (`--include-untracked`) to put new files on the shelf too.
@@ -61,10 +61,10 @@ questions:
     type: multiple_choice
     prompt: "After a successful rebase, your commits have the same messages. What else is true?"
     options:
-      a: "They have new hashes, because their parents changed"
-      b: "They keep their old hashes"
-      c: "They are marked with a rebase tag"
-      d: "They are copied to a backup branch"
+      a: "They get new hashes, as the parent changed"
+      b: "They keep their old hashes on the branch"
+      c: "They are marked with a special rebase tag"
+      d: "They are copied to a backup branch as well"
     answer: a
     explanation: |
       A commit hash covers the commit's parent. Replaying a commit on a new parent makes a new commit, so the hash changes even when the change and the message are identical.

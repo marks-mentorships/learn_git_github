@@ -472,9 +472,9 @@ stages:
               message: "GitHub has no commit named Update todo list. Commit your todo.md change locally, then pull and push."
             - type: shell_output
               cmd: |-
-                gh api "repos/$(gh api user -q .login)/git-learn-practice/commits?per_page=30" --jq '[.[] | select((.parents|length) > 1)] | length'
-              expect: '^[1-9][0-9]*$'
-              message: "GitHub has no merge commit on main. Run git pull (not git pull --rebase) so Git merges, then git push."
+                gh api "repos/$(gh api user -q .login)/git-learn-practice/commits/main" --jq '.parents | length'
+              expect: '^2$'
+              message: "The newest commit on GitHub's main is not a merge commit. Run git pull (not git pull --rebase) so Git merges, then git push."
             - {type: git_output, repo: "~/git-learn-practice", args: "rev-parse -q --verify MERGE_HEAD", expect: '\A\s*\Z', message: "The merge is not finished. Fix any conflict, run git add, then git commit."}
             - {type: git_output, repo: "~/git-learn-practice", args: "grep -l -e ^<<<<<<< main", expect: '\A\s*\Z', message: "Conflict markers (<<<<<<<) are committed on main. Remove them, commit, and push."}
             - {type: git_output, repo: "~/git-learn-practice", args: "rev-list --left-right --count main...origin/main", expect: '^0\t0$', message: "Your main and origin/main differ. Run git pull, then git push, until git status says up to date."}
@@ -533,7 +533,7 @@ stages:
         shell_checks:
           rules:
             - type: shell_output
-              cmd: 'gh issue list -R "$(gh api user -q .login)/git-learn-practice" --state closed --search "Add a contributing guide in:title" --json title,closedByPullRequestsReferences --jq ".[] | select(.closedByPullRequestsReferences | length > 0) | .title"'
+              cmd: 'gh issue list -R "$(gh api user -q .login)/git-learn-practice" --state closed --limit 100 --json title,closedByPullRequestsReferences --jq ".[] | select(.title == \"Add a contributing guide\" and (.closedByPullRequestsReferences | length > 0)) | .title"'
               expect: '^Add a contributing guide$'
               message: 'No closed issue "Add a contributing guide" that a PR closed. Put "Closes #N" in the PR body and merge it into main'
             - type: git_output
@@ -584,7 +584,7 @@ stages:
             - {type: git_output, repo: playground/rebase_branch, args: "rev-list --count main..add-search", expect: "^2$", message: "add-search must keep exactly its 2 own commits, on top of main."}
             - {type: git_output, repo: playground/rebase_branch, args: "log --format=%s main..add-search", expect: "^Add search styles$", message: "The Add search styles commit is missing from add-search. Press x and start again."}
             - {type: git_output, repo: playground/rebase_branch, args: "log --format=%s main..add-search", expect: "^Add search page$", message: "The Add search page commit is missing from add-search. Press x and start again."}
-            - {type: git_output, repo: playground/rebase_branch, args: "log -1 --format=%s main", expect: "^Add footer$", message: "main must stay as it was. Rebase add-search onto main, not the other way round."}
+            - {type: git_output, repo: playground/rebase_branch, args: "rev-parse main", expect: "^79c803a2306fe62d4f89408f43b2d5477cdac077$", message: "main has moved. You rebased main onto add-search, the wrong way round. Press x, switch to add-search and run git rebase main."}
 
       - id: squash_commits
         title: "Squash with interactive rebase"
@@ -615,6 +615,7 @@ stages:
             - {type: git_output, repo: playground/cherry_pick, args: "show main:totals.txt", expect: "^round: half-up$", message: "totals.txt on main still rounds down. Cherry-pick the Fix rounding in totals commit."}
             - {type: git_output, repo: playground/cherry_pick, args: "log --format=%s main", expect: "\\A(?:(?!^Bump version to 1\\.0$)[\\s\\S])*\\Z", message: "Bump version to 1.0 came over to main. Press x and pick only the fix."}
             - {type: git_output, repo: playground/cherry_pick, args: "log --format=%s main", expect: "\\A(?:(?!^Add release notes$)[\\s\\S])*\\Z", message: "Add release notes came over to main. Press x and pick only the fix."}
+            - {type: git_output, repo: playground/cherry_pick, args: "ls-tree --name-only main", expect: "\\A(?![\\s\\S]*^(?:VERSION|RELEASE_NOTES\\.md)$)", message: "VERSION or RELEASE_NOTES.md is on main, so more than the fix came over (git merge --squash does this). Press x and cherry-pick only the fix."}
             - {type: git_output, repo: playground/cherry_pick, args: "rev-list --merges --count main", expect: "^0$", message: "main has a merge commit. Cherry-pick copies one commit; do not merge release-1.0."}
             - {type: git_output, repo: playground/cherry_pick, args: "symbolic-ref --short HEAD", expect: "^main$", message: "Stay on main: git switch main"}
 

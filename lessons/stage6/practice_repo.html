@@ -27,10 +27,9 @@ gh repo create git-learn-practice --private --clone
 </ul>
 <pre><code class="language-text">✓ Created repository sam/git-learn-practice on github.com
   https://github.com/sam/git-learn-practice
-Cloning into 'git-learn-practice'...
-warning: You appear to have cloned an empty repository.
+✓ Added remote https://github.com/sam/git-learn-practice.git
 </code></pre>
-<p>The warning is expected. The repo has no commits yet.</p>
+<p>The repo has no commits yet, so there is nothing to download. <code>gh</code> sets up the folder and <code>origin</code> for you.</p>
 <p><img alt="A command gh repo create git-learn-practice --private --clone with two arrows. Arrow 1 creates a private empty repo on github.com. Arrow 2 clones it to ~/git-learn-practice. A blue arrow marks origin as the link from the clone back to GitHub." src="../../images/stage6/practice_repo/01_create_clone.png" /></p>
 <p>The clone already has <code>origin</code> set. Check it:</p>
 <pre><code class="language-bash">cd ~/git-learn-practice

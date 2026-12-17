@@ -28,16 +28,18 @@ You should see `Add about page` on branch `add-about`.
 gh pr merge add-about --squash --delete-branch
 ```
 
-It prints three lines that start with a check mark: `Squashed and merged`, `Deleted local branch`, `Deleted remote branch`.
+It prints three lines that start with a check mark: `Squashed and merged pull request ...#1 (Add about page)`, `Deleted local branch add-about and switched to branch main`, `Deleted remote branch add-about`.
 
-**2. Go to `main` and pull.**
+You were on `add-about`, so `gh` switched you to `main` and ran `git pull --ff-only` for you. Your `main` is already up to date.
+
+**2. Make sure you are on `main` and pull.**
 
 ```bash
 git switch main
 git pull
 ```
 
-You should see `Fast-forward` and `about.md | 3 +++`.
+You should see `Already up to date.` That is fine: `gh` already pulled. If you merged on github.com instead, you see `Fast-forward` and `about.md | 3 +++`.
 
 **3. Check the files.**
 
@@ -69,8 +71,8 @@ Only `main` is left in `git branch`.
 |--------------|-----|
 | `no pull requests found for branch "add-about"` | The PR was already merged on the website, or you are in the wrong folder. Run `gh pr list --state all`. |
 | `gh` asks "What merge method would you like to use?" | You left out `--squash`. Pick **Squash and merge** with the arrow keys. |
-| The verifier says the PR is not merged | Run `gh pr list --state open`. If it is still open, run the merge command again. |
-| The verifier says `about.md` is not on `main` | You did not pull. Run `git switch main` and `git pull`. |
+| The verifier says `Merge the PR: gh pr merge add-about --squash --delete-branch` | Run `gh pr list --state open`. If it is still open, run the merge command again. |
+| The verifier says `about.md is not on your local main.` | Your `main` is behind. Run `git switch main` and `git pull`. |
 | `error: Your local changes would be overwritten` on pull | You have uncommitted edits. Run `git status`, commit or restore them, then pull. |
 | `fatal: not a git repository` | You are in the wrong folder. Run the `cd` command from "Before you start". |
 

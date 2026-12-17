@@ -54,7 +54,7 @@ The message is the PR title with the PR number added. (If the PR has just one co
 ![Top row: main with 42d319a Add about page, e684b94 Add contact page and a highlighted b71840d Add search (#3), labelled one commit, one parent. Bottom row: the branch add-search with a9d7c7b Add search page and 1c352fa Add search styles, with a note that these two never reach main.](../../images/stage7/merge_buttons/03_squash.png)
 
 - **Good:** `main` is one line, one commit per PR. To undo a PR, you revert one commit. Messy work-in-progress commits like `fix typo again` disappear.
-- **Bad:** the detail is gone from `main`. You cannot cherry-pick a single step of the work. And Git does not see your local branch as merged (see Stage 4: `git branch -d` refuses, `git branch -D` forces).
+- **Bad:** the detail is gone from `main`. You cannot cherry-pick a single step of the work. And Git does not see your local branch as merged, so `git branch -d` may refuse (see Stage 4). It refuses once `origin/add-search` is gone from your computer (after `git fetch --prune`). Before that, it deletes the branch with a warning. `git branch -D` always forces it.
 
 ## 3. Rebase and merge
 

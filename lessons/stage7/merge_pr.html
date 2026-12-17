@@ -31,19 +31,22 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <li><strong>Locally:</strong> your own <code>add-about</code> branch is deleted. If you are standing on it, <code>gh</code> switches you to <code>main</code> first, because Git cannot delete the branch you are on.</li>
 </ul>
 <p>You see this in the output:</p>
-<pre><code class="language-text">✓ Squashed and merged pull request #1 (Add about page)
+<pre><code class="language-text">✓ Squashed and merged pull request sam/git-learn-practice#1 (Add about page)
 ✓ Deleted local branch add-about and switched to branch main
 ✓ Deleted remote branch add-about
 </code></pre>
+<p>The first line names the PR as <code>&lt;your login&gt;/git-learn-practice#1</code>, not just <code>#1</code>.</p>
 <p>The work is not lost. It is now in <code>main</code>, in the squash commit.</p>
 <p><img alt="Two boxes, your computer and GitHub (origin), each with main and a branch box add-about struck through and labelled deleted. Below, the command gh pr merge add-about --squash --delete-branch, highlighted." src="../../images/stage7/merge_pr/02_delete_branch.png" /></p>
 <p>If you leave out <code>--delete-branch</code>, the branch stays. On the PR page GitHub then shows a <strong>Delete branch</strong> button. Click it to remove the remote branch. Your local copy stays until you delete it yourself.</p>
 <h2>Pull <code>main</code></h2>
-<p><code>gh pr merge</code> changed the repo on GitHub. Your local <code>main</code> has not moved yet. Fetch the merge:</p>
+<p><code>gh pr merge</code> changed the repo on GitHub. Your local <code>main</code> needs the squash commit. In the last exercise you were standing on <code>add-about</code>. So after the merge, <code>gh</code> switched you to <code>main</code> and ran <code>git pull --ff-only</code> for you. The next <code>git pull</code> has nothing to do:</p>
 <pre><code class="language-bash">git switch main
 git pull
 </code></pre>
-<p><code>git switch main</code> is safe even if <code>gh</code> already moved you there. <code>git pull</code> downloads the squash commit and adds <code>about.md</code> to your folder:</p>
+<pre><code class="language-text">Already up to date.
+</code></pre>
+<p><code>git switch main</code> is safe even if <code>gh</code> already moved you there. If you were on another branch, <code>gh</code> only deletes the branch and leaves <code>main</code> alone. Then <code>git pull</code> downloads the squash commit and adds <code>about.md</code> to your folder:</p>
 <pre><code class="language-text">Updating 7d21b0c..b71840d
 Fast-forward
  about.md | 3 +++
@@ -51,13 +54,13 @@ Fast-forward
  create mode 100644 about.md
 </code></pre>
 <p>Your hashes will differ. Check the file is there with <code>ls</code>. You should see <code>about.md</code> next to <code>README.md</code>, <code>notes.md</code> and <code>todo.md</code>.</p>
-<p><img alt="Two boxes labelled local main. Before git pull it lists README.md, notes.md, todo.md. After git pull, a blue arrow leads to the same list with about.md highlighted. A box below reads PR #1: MERGED." src="../../images/stage7/merge_pr/03_pull_main.png" /></p>
+<p><img alt="Two boxes labelled local main. Before the merge it lists README.md, notes.md, todo.md. A blue arrow labelled gh pr merge leads to the same list with about.md highlighted, because gh switches to main and pulls for you. A box below reads PR #1: MERGED." src="../../images/stage7/merge_pr/03_pull_main.png" /></p>
 <h2>Merge on github.com</h2>
 <p>On the PR page, press the green <strong>Merge pull request</strong> button. The arrow next to it opens the list of styles (<strong>Create a merge commit</strong>, <strong>Squash and merge</strong>, <strong>Rebase and merge</strong>). Pick <strong>Squash and merge</strong>, press <strong>Confirm squash and merge</strong>, then press <strong>Delete branch</strong>. Then run <code>git switch main</code> and <code>git pull</code> in your terminal. It is the same result.</p>
 <h2>Common mistakes</h2>
 <ul>
 <li><strong>Forgetting <code>git pull</code>.</strong> The PR says merged on GitHub, but <code>about.md</code> is missing on your computer. Pull.</li>
-<li><strong>Deleting the branch by hand with <code>git branch -d add-about</code>.</strong> After a squash merge, Git does not see your commits in <code>main</code>, so it says <code>not fully merged</code>. <code>--delete-branch</code> takes care of this for you. If you must, <code>git branch -D add-about</code> forces the delete.</li>
+<li><strong>Deleting the branch by hand with <code>git branch -d add-about</code>.</strong> After a squash merge, Git does not see your commits in <code>main</code>, so <code>-d</code> may refuse with <code>not fully merged</code>. It refuses once <code>origin/add-about</code> is gone from your computer (after <code>git fetch --prune</code>). While <code>origin/add-about</code> still exists locally, <code>-d</code> succeeds and prints a warning that the branch is merged to <code>origin/add-about</code> but not yet to <code>HEAD</code>. <code>--delete-branch</code> takes care of this for you. If you must, <code>git branch -D add-about</code> forces the delete.</li>
 <li><strong>Merging the wrong PR.</strong> Name it: <code>gh pr merge add-about</code> or <code>gh pr merge 1</code>. Check first with <code>gh pr list</code>.</li>
 <li><strong>Running <code>gh pr merge</code> outside the repo folder.</strong> <code>gh</code> needs the repo. Run it in <code>~/git-learn-practice</code>.</li>
 </ul>

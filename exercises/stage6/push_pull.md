@@ -77,7 +77,7 @@ git status -sb
 
 | What you see | Fix |
 |--------------|-----|
-| The verifier cannot find `Add notes` | The commit message on GitHub must be exactly `Add notes`. Edit it by making a new commit, or create the file again with that message. |
+| The verifier says `GitHub has no commit named Add notes.` | The commit message on GitHub must be exactly `Add notes`. Edit it by making a new commit, or create the file again with that message. |
 | `notes.md` is missing locally | You did not pull. Run `git pull` inside `~/git-learn-practice`. |
 | `! [rejected] main -> main (fetch first)` | GitHub has a commit you lack. Run `git pull`, then `git push`. The next exercise covers this. |
 | `Everything up-to-date` | Your commit is missing. Run `git add todo.md` and `git commit -m "Add todo list"`. |

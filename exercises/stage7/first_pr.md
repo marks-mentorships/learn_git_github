@@ -81,11 +81,11 @@ You should see one open PR called `Add about page` from `add-about`.
 | What you see | Fix |
 |--------------|-----|
 | `a pull request for branch "add-about" into branch "main" already exists` | You already opened it. Run `gh pr list` and move on. |
-| `you must first push the current branch to a remote` | Run `git push -u origin add-about`, then `gh pr create` again. |
+| `you must first push the current branch to a remote` | `gh` could not ask where to push. Run `git push -u origin add-about`, then `gh pr create` again. |
 | `fatal: A branch named 'add-about' already exists` | Run `git switch add-about` and carry on from step 3. |
 | `gh pr create` asks "Where should we push the 'add-about' branch?" | You skipped step 5. Pick `origin`, or press `Ctrl + C` and run the push yourself. |
-| The verifier says there is no open PR titled `Add about page` | The title is different. Run `gh pr edit --title "Add about page"`. |
-| The verifier says the PR is not open | The PR was merged or closed. Run `gh pr list --state all`. If it is closed, run `gh pr reopen add-about`. |
+| The verifier says `Open a pull request titled "Add about page" from the branch add-about` and `gh pr list` shows the PR with another title | Run `gh pr edit --title "Add about page"`. |
+| The same message, and `gh pr list` shows no PR | The PR was merged or closed. Run `gh pr list --state all`. If it is closed, run `gh pr reopen add-about`. |
 | `gh: no git remotes found` or it names a different repo | You are in the wrong folder. Run the `cd` command from "Before you start". |
 
 ## After you pass

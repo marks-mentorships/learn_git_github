@@ -76,7 +76,7 @@ gh browse
 | `error: src refspec main does not match any` | You have no commit yet. Do step 3, then push. |
 | `git branch --show-current` prints `master` | Run `git branch -M main`, then `git push -u origin main`. |
 | `fatal: not a git repository` | You are not inside `~/git-learn-practice`. Run `cd ~/git-learn-practice`. |
-| The verifier says the repo is not private | Run `gh repo edit git-learn-practice --visibility private --accept-visibility-change-consequences`, or change it under Settings on github.com. |
+| The verifier says `No private repo named git-learn-practice on your account.` and the repo exists | It is public. Run `cd ~/git-learn-practice`, then `gh repo edit --visibility private --accept-visibility-change-consequences`. Or change it under Settings on github.com. |
 | `Permission denied` on push | Your login is not set up. Run `gh auth status` and fix it as in learn_terminal. |
 
 ## After you pass

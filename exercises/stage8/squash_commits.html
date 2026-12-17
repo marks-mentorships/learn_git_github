@@ -73,12 +73,8 @@ fixup 1cf16ea really done
 <td><strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong>.</td>
 </tr>
 <tr>
-<td><code>cannot 'fixup' without a previous commit</code></td>
-<td>The top line must be <code>reword</code> or <code>pick</code>. Edit the list again.</td>
-</tr>
-<tr>
-<td>The editor did not open again for the message</td>
-<td>You used <code>fixup</code> on every line, including the first. Run <code>git commit --amend -m "Add footer"</code>.</td>
+<td><code>cannot 'fixup' without a previous commit</code>, and <code>git status</code> says &ldquo;interactive rebase in progress&rdquo;</td>
+<td>The top line was <code>fixup</code> or <code>squash</code> (for example, you put <code>fixup</code> on every line). The rebase stopped and is still open. Run <code>git rebase --edit-todo</code>, change the top line to <code>reword</code> or <code>pick</code> (it has no earlier commit to fold into), save, then run <code>git rebase --continue</code>. Or run <code>git rebase --abort</code> to start over.</td>
 </tr>
 <tr>
 <td>Rebase stopped with a conflict</td>

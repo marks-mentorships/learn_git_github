@@ -71,11 +71,11 @@ gh issue view N --json state --jq .state
 
 | What you see | Fix |
 |--------------|-----|
-| The verifier says the issue is not closed | Run `gh issue view N`. If it is `OPEN`, check the PR body with `gh pr view add-contributing`: it needs `Closes #N` with your number. |
-| The issue is closed but the verifier says no pull request closed it | You closed it by hand, or the PR body had no keyword. Reopen it with `gh issue reopen N`, then add a new branch and PR with `Closes #N`. |
+| The verifier says `No closed issue "Add a contributing guide" that a PR closed.` and the issue is not closed | Run `gh issue view N`. If it is `OPEN`, check the PR body with `gh pr view add-contributing`: it needs `Closes #N` with your number. |
+| The same message, but the issue is closed | You closed it by hand, or the PR body had no keyword. Reopen it with `gh issue reopen N`, then add a new branch and PR with `Closes #N`. |
 | The PR body is wrong and the PR is still open | Fix it: `gh pr edit add-contributing --body "Adds CONTRIBUTING.md. Closes #N"`. |
 | The PR merged but the issue is still open | The PR may not have merged into `main`. Run `gh pr view add-contributing --json baseRefName --jq .baseRefName`. It must say `main`. |
-| `CONTRIBUTING.md` is missing on `main` | Run `git switch main` and `git pull`. |
+| The verifier says `CONTRIBUTING.md is not on your local main.` | Run `git switch main` and `git pull`. |
 | `gh pr create` fails with "No commits between main and add-contributing" | You did not commit. Run steps 4 again. |
 | `fatal: not a git repository` | You are in the wrong folder. Run the `cd` command from "Before you start". |
 

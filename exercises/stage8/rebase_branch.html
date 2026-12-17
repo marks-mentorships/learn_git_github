@@ -51,7 +51,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <li><code>main</code> is already inside <code>add-search</code> (nothing on <code>main</code> is missing from your branch).</li>
 <li><code>add-search</code> has no merge commits.</li>
 <li><code>add-search</code> has exactly two commits that <code>main</code> lacks: &ldquo;Add search page&rdquo; and &ldquo;Add search styles&rdquo;.</li>
-<li><code>main</code> still ends at &ldquo;Add footer&rdquo;.</li>
+<li><code>main</code> has not moved. It still points at the commit &ldquo;Add footer&rdquo; it started on.</li>
 </ul>
 <h2>If it fails</h2>
 <table>
@@ -71,12 +71,12 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <td>You ran <code>git merge main</code>. Press <code>x</code> and run <code>git rebase main</code> instead.</td>
 </tr>
 <tr>
-<td>You are in the middle of a rebase (<code>REBASE</code> in the prompt)</td>
+<td>You are in the middle of a rebase (<code>git status</code> says &ldquo;You are currently rebasing&rdquo; or &ldquo;interactive rebase in progress&rdquo;)</td>
 <td>Run <code>git rebase --continue</code>, or <code>git rebase --abort</code> to start over.</td>
 </tr>
 <tr>
-<td><code>main</code> ends at &ldquo;Add search styles&rdquo;</td>
-<td>You rebased <code>main</code> onto <code>add-search</code>. Press <code>x</code> and rebase from <code>add-search</code>.</td>
+<td>The verifier says <code>main</code> has moved</td>
+<td>You ran <code>git rebase add-search</code> while on <code>main</code>. That rebases <code>main</code>. Press <code>x</code>, run <code>git switch add-search</code>, then <code>git rebase main</code>.</td>
 </tr>
 <tr>
 <td><code>fatal: not a git repository</code></td>

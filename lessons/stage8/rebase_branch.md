@@ -124,7 +124,7 @@ Without `--global`, this setting lives in that repo only. This course keeps your
 ## Common mistakes
 
 - **Rebasing the wrong way round.** `git rebase add-search` on `main` moves `main`. Stand on the feature branch and rebase onto `main`.
-- **Panicking in a conflict.** The prompt shows `(add-search|REBASE 1/2)` or a similar label. You are mid-rebase. Fix, `git add`, `git rebase --continue`, or `git rebase --abort`.
+- **Panicking in a conflict.** `git status` says "You are currently rebasing" (or "interactive rebase in progress"). You are mid-rebase. Fix, `git add`, `git rebase --continue`, or `git rebase --abort`.
 - **Running `git commit` mid-rebase to finish.** Use `git rebase --continue` instead.
 - **Rebasing after you pushed.** The remote still has the old commits. A normal push is rejected. The next lesson covers it.
 

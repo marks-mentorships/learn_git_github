@@ -26,12 +26,13 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p><strong>1. Merge the PR.</strong> This squashes the commit into <code>main</code> and deletes the branch.</p>
 <pre><code class="language-bash">gh pr merge add-about --squash --delete-branch
 </code></pre>
-<p>It prints three lines that start with a check mark: <code>Squashed and merged</code>, <code>Deleted local branch</code>, <code>Deleted remote branch</code>.</p>
-<p><strong>2. Go to <code>main</code> and pull.</strong></p>
+<p>It prints three lines that start with a check mark: <code>Squashed and merged pull request ...#1 (Add about page)</code>, <code>Deleted local branch add-about and switched to branch main</code>, <code>Deleted remote branch add-about</code>.</p>
+<p>You were on <code>add-about</code>, so <code>gh</code> switched you to <code>main</code> and ran <code>git pull --ff-only</code> for you. Your <code>main</code> is already up to date.</p>
+<p><strong>2. Make sure you are on <code>main</code> and pull.</strong></p>
 <pre><code class="language-bash">git switch main
 git pull
 </code></pre>
-<p>You should see <code>Fast-forward</code> and <code>about.md | 3 +++</code>.</p>
+<p>You should see <code>Already up to date.</code> That is fine: <code>gh</code> already pulled. If you merged on github.com instead, you see <code>Fast-forward</code> and <code>about.md | 3 +++</code>.</p>
 <p><strong>3. Check the files.</strong></p>
 <pre><code class="language-bash">ls
 </code></pre>
@@ -65,12 +66,12 @@ git branch
 <td>You left out <code>--squash</code>. Pick <strong>Squash and merge</strong> with the arrow keys.</td>
 </tr>
 <tr>
-<td>The verifier says the PR is not merged</td>
+<td>The verifier says <code>Merge the PR: gh pr merge add-about --squash --delete-branch</code></td>
 <td>Run <code>gh pr list --state open</code>. If it is still open, run the merge command again.</td>
 </tr>
 <tr>
-<td>The verifier says <code>about.md</code> is not on <code>main</code></td>
-<td>You did not pull. Run <code>git switch main</code> and <code>git pull</code>.</td>
+<td>The verifier says <code>about.md is not on your local main.</code></td>
+<td>Your <code>main</code> is behind. Run <code>git switch main</code> and <code>git pull</code>.</td>
 </tr>
 <tr>
 <td><code>error: Your local changes would be overwritten</code> on pull</td>

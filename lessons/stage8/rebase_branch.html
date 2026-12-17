@@ -92,7 +92,7 @@ git rebase --continue
 <h2>Common mistakes</h2>
 <ul>
 <li><strong>Rebasing the wrong way round.</strong> <code>git rebase add-search</code> on <code>main</code> moves <code>main</code>. Stand on the feature branch and rebase onto <code>main</code>.</li>
-<li><strong>Panicking in a conflict.</strong> The prompt shows <code>(add-search|REBASE 1/2)</code> or a similar label. You are mid-rebase. Fix, <code>git add</code>, <code>git rebase --continue</code>, or <code>git rebase --abort</code>.</li>
+<li><strong>Panicking in a conflict.</strong> <code>git status</code> says &ldquo;You are currently rebasing&rdquo; (or &ldquo;interactive rebase in progress&rdquo;). You are mid-rebase. Fix, <code>git add</code>, <code>git rebase --continue</code>, or <code>git rebase --abort</code>.</li>
 <li><strong>Running <code>git commit</code> mid-rebase to finish.</strong> Use <code>git rebase --continue</code> instead.</li>
 <li><strong>Rebasing after you pushed.</strong> The remote still has the old commits. A normal push is rejected. The next lesson covers it.</li>
 </ul>

@@ -75,7 +75,10 @@ This opens your browser on the release page. If nothing opens, copy the address 
 | Step 5 says the tag does not exist | You skipped step 4. Run `git push origin v1.0.0`, then step 5. |
 | `a release with the same tag name already exists` | The release is done. Run `gh release view v1.0.0` to see it, then press `v`. |
 | `git push` of the tag is rejected | A tag named `v1.0.0` is already on GitHub. Run `git push origin --delete v1.0.0`, then push again. |
-| The verifier says `release not found` | Check you are not in the wrong repo: `gh repo view --json name --jq .name` must print `git-learn-practice`. |
+| The verifier says `Create the release: gh release create v1.0.0 ...` | GitHub has no release for `v1.0.0` yet. Do step 5. If you did, run `gh release view v1.0.0` and check you are in the right repo: `gh repo view --json name --jq .name` must print `git-learn-practice`. |
+| The verifier says `The release is still a draft.` | Open the release on github.com and press **Publish release**. Or run `gh release delete v1.0.0` and do step 5 again. |
+| The verifier says `Push the annotated tag to GitHub: git push origin v1.0.0.` | Do step 4. If it printed `Everything up-to-date`, check step 3 says `tag`. |
+| The verifier says `Make an annotated tag: ...` | The tag is missing or plain. Run `git tag -d v1.0.0` if it is plain, then step 2 again. |
 
 ## After you pass
 

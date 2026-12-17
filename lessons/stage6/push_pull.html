@@ -38,6 +38,7 @@ Fast-forward
  1 file changed, 1 insertion(+)
  create mode 100644 notes.md
 </code></pre>
+<p>The two <code>From ...</code> lines appear only if you had not fetched yet. If <code>git fetch</code> already downloaded the commit, <code>git pull</code> starts at <code>Updating ...</code>.</p>
 <p><strong>Fast-forward</strong> means your <code>main</code> only had to move forward to catch up. Nothing needed merging, so Git made no merge commit. <code>notes.md</code> is now in your folder.</p>
 <p><img alt="Before git pull, main is on c7e9a02 and origin/main is on d41b6e8. After git pull, main and origin/main are both on d41b6e8. The output shows Updating, Fast-forward and notes.md | 1 +." src="../../images/stage6/push_pull/02_pull.png" /></p>
 <p>Your commit hashes will differ from the ones in the pictures.</p>

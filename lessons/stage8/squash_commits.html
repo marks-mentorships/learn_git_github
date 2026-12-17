@@ -77,7 +77,7 @@ fixup 1cf16ea really done
 </ul>
 <h2>Common mistakes</h2>
 <ul>
-<li><strong>Putting <code>fixup</code> on the top line.</strong> Git says &ldquo;cannot &lsquo;fixup&rsquo; without a previous commit&rdquo;. Make the top line <code>pick</code> or <code>reword</code>.</li>
+<li><strong>Putting <code>fixup</code> on the top line.</strong> Git says &ldquo;cannot &lsquo;fixup&rsquo; without a previous commit&rdquo;. The rebase stops and stays open. Run <code>git rebase --edit-todo</code>, make the top line <code>pick</code> or <code>reword</code>, then <code>git rebase --continue</code>. Or run <code>git rebase --abort</code>.</li>
 <li><strong>Counting <code>HEAD~N</code> wrong.</strong> Use <code>git log --oneline</code> first. Count the commits you want to melt.</li>
 <li><strong>Squashing commits that were already pushed.</strong> The remote copy still has the four old commits, and a plain <code>git push</code> is rejected. See &ldquo;Rewriting history safely&rdquo;.</li>
 <li><strong>Leaving the message as <code>wip</code>.</strong> The whole point is a clean message. Use <code>reword</code>, or edit the squash message.</li>

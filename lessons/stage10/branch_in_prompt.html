@@ -64,7 +64,7 @@ PS1='\W$(__git_ps1 &quot; (%s)&quot;) \$ '
 <li>Use single quotes around the <code>PS1=</code> value. With double quotes, bash runs <code>__git_ps1</code> once and the branch never updates.</li>
 </ul>
 <p>This replaces Ubuntu&rsquo;s coloured prompt with a plain one. To keep your old prompt, find the line that starts with <code>PS1=</code> in <code>~/.bashrc</code> and add <code>$(__git_ps1 " (%s)")</code> just before the final <code>\$</code> instead.</p>
-<p><strong>Not tested on Ubuntu.</strong> The same <code>__git_ps1</code> snippet was run in bash 3.2 on a Mac, using Git&rsquo;s <code>git-prompt.sh</code> (the same script under another name). The path <code>/usr/lib/git-core/git-sh-prompt</code> was not checked on Ubuntu. If <code>ls</code> says the file is missing, search for it with <code>find /usr -name 'git-*prompt*' 2&gt;/dev/null</code> and use the path it prints.</p>
+<p>If <code>ls</code> says the file is missing, search for it with <code>find /usr -name 'git-*prompt*' 2&gt;/dev/null</code> and use the path it prints.</p>
 <h2>Starship on either system</h2>
 <p><strong>Starship</strong> is a prompt program that works in zsh and bash and shows the branch with no extra settings.</p>
 <ul>
@@ -78,7 +78,7 @@ PS1='\W$(__git_ps1 &quot; (%s)&quot;) \$ '
 <p>Starship draws the branch with a symbol that needs a special font. If you see empty boxes, switch to plain text:</p>
 <pre><code class="language-bash">mkdir -p ~/.config &amp;&amp; starship preset plain-text-symbols -o ~/.config/starship.toml
 </code></pre>
-<p>Remove any hand-made <code>PROMPT</code> or <code>PS1</code> lines first, so they do not fight. The Starship steps were not tested for this page.</p>
+<p>Remove any hand-made <code>PROMPT</code> or <code>PS1</code> lines first, so they do not fight.</p>
 <h2>Common mistakes</h2>
 <ul>
 <li><strong>Double quotes around <code>PS1</code> or <code>PROMPT</code>.</strong> The branch is looked up once and then never changes. Use single quotes.</li>

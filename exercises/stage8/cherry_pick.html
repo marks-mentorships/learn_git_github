@@ -50,6 +50,7 @@ round: half-up
 <li>&ldquo;Bump version to 1.0&rdquo; is not on <code>main</code>.</li>
 <li>&ldquo;Add release notes&rdquo; is not on <code>main</code>.</li>
 <li><code>main</code> has no merge commit.</li>
+<li><code>VERSION</code> and <code>RELEASE_NOTES.md</code> are not files on <code>main</code>. This catches <code>git merge --squash release-1.0</code>, which brings the whole branch even though it makes no merge commit.</li>
 <li>You are on <code>main</code>.</li>
 </ul>
 <h2>If it fails</h2>
@@ -72,6 +73,10 @@ round: half-up
 <tr>
 <td>The verifier says other release commits came over</td>
 <td>You merged or picked too much. Press <code>x</code> and pick only the fix.</td>
+</tr>
+<tr>
+<td>The verifier says <code>VERSION</code> or <code>RELEASE_NOTES.md</code> is on <code>main</code></td>
+<td>You ran <code>git merge --squash release-1.0</code> or picked too much. Press <code>x</code> and run <code>git cherry-pick</code> with the hash of the fix only.</td>
 </tr>
 <tr>
 <td>The verifier says <code>main</code> has a merge commit</td>

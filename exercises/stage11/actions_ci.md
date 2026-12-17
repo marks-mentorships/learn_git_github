@@ -86,8 +86,9 @@ The top row should show a tick, the workflow `CI` and the branch `main`.
 | The run shows `X` | Run `gh run view --log-failed` and read the last line. If the failing command is `test -f CONTRIBUTING.md`, that file is not on `main`: finish the `close_issue` exercise and run `git pull`. |
 | The run fails at once with a "workflow file issue" | A tab or a wrong indent in the YAML. Compare the file with step 3, fix it, and push again. |
 | `refusing to allow an OAuth App to create or update workflow` | Run `gh auth refresh -s workflow`, then `git push` again. |
-| The verifier says `null` | The run does not exist yet, or it is not on `main`. Run `git branch --show-current` and `git push origin main`. |
-| The run is still going | Wait until `gh run list` shows a tick, then press `v`. |
+| The verifier says `The newest ci.yml run on main has not passed.` and `gh run list` prints nothing | The run does not exist yet, or it is not on `main`. Run `git branch --show-current` and `git push origin main`. |
+| The verifier says `The newest ci.yml run on main has not passed.` and `gh run list` shows a `*` | The run is still going. Wait until `gh run list` shows a tick, then press `v`. |
+| The verifier says `Save the workflow as .github/workflows/ci.yml inside ~/git-learn-practice.` | The file is missing or in the wrong place. Check it with `ls ~/git-learn-practice/.github/workflows`. |
 
 ## After you pass
 

@@ -72,7 +72,7 @@ git commit -m &quot;Add about page&quot;
 </tr>
 <tr>
 <td><code>you must first push the current branch to a remote</code></td>
-<td>Run <code>git push -u origin add-about</code>, then <code>gh pr create</code> again.</td>
+<td><code>gh</code> could not ask where to push. Run <code>git push -u origin add-about</code>, then <code>gh pr create</code> again.</td>
 </tr>
 <tr>
 <td><code>fatal: A branch named 'add-about' already exists</code></td>
@@ -83,11 +83,11 @@ git commit -m &quot;Add about page&quot;
 <td>You skipped step 5. Pick <code>origin</code>, or press <code>Ctrl + C</code> and run the push yourself.</td>
 </tr>
 <tr>
-<td>The verifier says there is no open PR titled <code>Add about page</code></td>
-<td>The title is different. Run <code>gh pr edit --title "Add about page"</code>.</td>
+<td>The verifier says <code>Open a pull request titled "Add about page" from the branch add-about</code> and <code>gh pr list</code> shows the PR with another title</td>
+<td>Run <code>gh pr edit --title "Add about page"</code>.</td>
 </tr>
 <tr>
-<td>The verifier says the PR is not open</td>
+<td>The same message, and <code>gh pr list</code> shows no PR</td>
 <td>The PR was merged or closed. Run <code>gh pr list --state all</code>. If it is closed, run <code>gh pr reopen add-about</code>.</td>
 </tr>
 <tr>

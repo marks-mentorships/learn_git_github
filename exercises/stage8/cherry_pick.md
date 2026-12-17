@@ -67,6 +67,7 @@ round: half-up
 - "Bump version to 1.0" is not on `main`.
 - "Add release notes" is not on `main`.
 - `main` has no merge commit.
+- `VERSION` and `RELEASE_NOTES.md` are not files on `main`. This catches `git merge --squash release-1.0`, which brings the whole branch even though it makes no merge commit.
 - You are on `main`.
 
 ## If it fails
@@ -76,6 +77,7 @@ round: half-up
 | `bad object` or `unknown revision` | The hash is mistyped. Copy it again from `git log --oneline main..release-1.0`. |
 | The fix is on `release-1.0` only | You are not on `main`, or you skipped step 3. |
 | The verifier says other release commits came over | You merged or picked too much. Press `x` and pick only the fix. |
+| The verifier says `VERSION` or `RELEASE_NOTES.md` is on `main` | You ran `git merge --squash release-1.0` or picked too much. Press `x` and run `git cherry-pick` with the hash of the fix only. |
 | The verifier says `main` has a merge commit | You ran `git merge release-1.0`. Press `x` and cherry-pick instead. |
 | A cherry-pick conflict | Not expected here. Run `git cherry-pick --abort`, press `x`, and try again. |
 | `fatal: not a git repository` | You are in the wrong folder. Run the `cd` command from "Before you start". |

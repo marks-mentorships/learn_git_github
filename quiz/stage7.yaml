@@ -6,9 +6,9 @@ questions:
     prompt: "What is a pull request?"
     options:
       a: "A command that downloads new commits to your computer"
-      b: "A request to merge one branch into another, with a diff, comments and checks"
-      c: "A copy of the whole repo on your own account"
-      d: "A tag that marks a release"
+      b: "A request to merge one branch into another, with a review page"
+      c: "A copy of the whole repo that lives on your own account"
+      d: "A tag that marks a release and carries its own notes"
     answer: b
     explanation: |
       A PR asks GitHub to merge a head branch into a base branch. It is also a page where people review the diff, talk, and see checks. Downloading commits is `git pull`, and a copy of a repo is a fork.
@@ -19,8 +19,8 @@ questions:
     type: multiple_choice
     prompt: "You push a brand new branch `add-about` for the first time. Which command also links it to `origin/add-about`?"
     options:
-      a: "`git push origin`"
-      b: "`git push --all`"
+      a: "`git push origin add-about`"
+      b: "`git push --all origin`"
       c: "`git push -u origin add-about`"
       d: "`git pull origin add-about`"
     answer: c
@@ -43,15 +43,15 @@ questions:
   - id: stage7_04
     difficulty: medium
     type: multiple_choice
-    prompt: "You run `gh pr create` from a branch you never pushed. What does `gh` tell you?"
+    prompt: "In a terminal, you run `gh pr create` from a branch you never pushed. What does `gh` do?"
     options:
-      a: "It says to push the branch to a remote first"
-      b: "The PR is created and the branch is pushed on its own"
-      c: "The base branch is missing, so you must make one"
-      d: "Your title is too long for GitHub to accept"
-    answer: a
+      a: "It stops and tells you to run `git push` yourself first"
+      b: "It creates the PR first and pushes the branch later"
+      c: "It asks where to push the branch, then pushes it and opens the PR"
+      d: "It asks you to pick a new base branch, then opens the PR"
+    answer: c
     explanation: |
-      GitHub can only see what is on `origin`. Push the branch with `git push -u origin <branch>`, then run `gh pr create`. In a terminal, `gh` may offer to push for you.
+      GitHub can only see what is on `origin`. So `gh` asks "Where should we push the 'add-about' branch?", pushes it, and then opens the PR. It prints "you must first push the current branch" only when it cannot ask, for example in a script.
     related_item: first_pr
 
   - id: stage7_05
@@ -73,8 +73,8 @@ questions:
     type: multiple_choice
     prompt: "A PR on GitHub shows `Merged`. You run `ls` in your clone and `about.md` is not there. What is the likely reason?"
     options:
-      a: "The squash lost the file on the way"
-      b: "GitHub merged it on its server, and your `main` has not pulled"
+      a: "The squash lost the file on the way to `main`"
+      b: "GitHub merged it on its server and your `main` is behind"
       c: "You must run `git push` before the file shows up"
       d: "The deleted branch must be created again first"
     answer: b
@@ -102,7 +102,7 @@ questions:
     prompt: "A PR says `Closes #7` but merges into a branch called `draft`, not `main`. What happens to issue 7?"
     options:
       a: "It closes, because the keyword is in the PR body"
-      b: "It stays open: keywords only work on the default branch"
+      b: "It stays open, as keywords need the default branch"
       c: "It closes after the first comment on the issue"
       d: "GitHub rejects the merge until the issue is closed"
     answer: b
@@ -129,10 +129,10 @@ questions:
     type: multiple_choice
     prompt: "After \"Rebase and merge\", why do the commits on `main` have different hashes from the commits on your branch?"
     options:
-      a: "GitHub renames the commits to look tidy"
+      a: "GitHub renames the commits to make them look tidy"
       b: "The merge commit changes every hash on the branch"
       c: "Hashes are random each time you push to GitHub"
-      d: "They are copies on a new parent, and a hash includes its parent"
+      d: "They are copies on a new parent, so the hash changes"
     answer: d
     explanation: |
       Rebase replays each commit on top of `main`. Because the parent is different, the new commit gets a new hash, even though the changes are the same.

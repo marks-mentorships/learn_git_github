@@ -64,7 +64,7 @@ ID  TITLE           BRANCH     CREATED AT
 <p>Both ways give the same PR. Use whichever you prefer.</p>
 <h2>Common mistakes</h2>
 <ul>
-<li><strong><code>gh pr create</code> says &ldquo;you must first push the current branch to a remote&rdquo;.</strong> Run <code>git push -u origin add-about</code> first.</li>
+<li><strong><code>gh pr create</code> asks &ldquo;Where should we push the &lsquo;add-about&rsquo; branch?&rdquo;.</strong> The branch is not on GitHub yet. Pick <code>origin</code> and <code>gh</code> pushes it for you. Or push first with <code>git push -u origin add-about</code>. You see &ldquo;you must first push the current branch to a remote&rdquo; only when <code>gh</code> cannot ask (for example in a script).</li>
 <li><strong>You are on <code>main</code> when you run <code>gh pr create</code>.</strong> There is nothing to compare. Switch to the branch first.</li>
 <li><strong>The PR has a different title than you planned.</strong> Edit it on the PR page, or run <code>gh pr edit --title "..."</code>. The PR updates in place.</li>
 <li><strong>Running <code>gh</code> outside the repo folder.</strong> <code>gh</code> reads the repo from the folder you are in. Run it in <code>~/git-learn-practice</code>.</li>

@@ -72,7 +72,7 @@ git log --oneline --graph
 
 - GitHub's `main` has a commit named `Update notes`.
 - GitHub's `main` has a commit named `Update todo list`.
-- GitHub's `main` has a merge commit.
+- The newest commit on GitHub's `main` is a merge commit.
 - No merge is left half done and no conflict markers are committed.
 - Your local `main` and `origin/main` are level (ahead 0, behind 0).
 
@@ -81,7 +81,7 @@ git log --oneline --graph
 | What you see | Fix |
 |--------------|-----|
 | Step 3 succeeds with no rejection | You pulled or fetched before editing on GitHub. Make another edit on GitHub with the message `Update notes`, commit again locally, then push. |
-| The verifier says there is no merge commit | You pulled with `--rebase`, or GitHub's edit came first. Make a new GitHub edit and a new local commit, then run `git pull` (no `--rebase`) and `git push`. |
+| The verifier says `The newest commit on GitHub's main is not a merge commit.` | You pulled with `--rebase`, or you pulled before committing locally. Make a new GitHub edit and a new local commit, then run `git pull` (no `--rebase`) and `git push`. |
 | `CONFLICT (content)` | Open the file, remove the markers, keep what you want, then `git add` and `git commit`. Then push. |
 | `error: Pulling is not possible because you have unmerged files` | Finish the earlier merge: fix the file, `git add`, `git commit`. |
 | You are stuck in the editor | Press **Ctrl + O**, **Enter**, then **Ctrl + X**. |

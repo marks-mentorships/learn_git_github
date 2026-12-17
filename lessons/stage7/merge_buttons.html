@@ -51,7 +51,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p><img alt="Top row: main with 42d319a Add about page, e684b94 Add contact page and a highlighted b71840d Add search (#3), labelled one commit, one parent. Bottom row: the branch add-search with a9d7c7b Add search page and 1c352fa Add search styles, with a note that these two never reach main." src="../../images/stage7/merge_buttons/03_squash.png" /></p>
 <ul>
 <li><strong>Good:</strong> <code>main</code> is one line, one commit per PR. To undo a PR, you revert one commit. Messy work-in-progress commits like <code>fix typo again</code> disappear.</li>
-<li><strong>Bad:</strong> the detail is gone from <code>main</code>. You cannot cherry-pick a single step of the work. And Git does not see your local branch as merged (see Stage 4: <code>git branch -d</code> refuses, <code>git branch -D</code> forces).</li>
+<li><strong>Bad:</strong> the detail is gone from <code>main</code>. You cannot cherry-pick a single step of the work. And Git does not see your local branch as merged, so <code>git branch -d</code> may refuse (see Stage 4). It refuses once <code>origin/add-search</code> is gone from your computer (after <code>git fetch --prune</code>). Before that, it deletes the branch with a warning. <code>git branch -D</code> always forces it.</li>
 </ul>
 <h2>3. Rebase and merge</h2>
 <p>GitHub copies each commit of the branch onto the tip of <code>main</code>, one after the other, and moves <code>main</code> forward. Nothing joins, nothing is squashed.</p>

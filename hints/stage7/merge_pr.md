@@ -4,7 +4,7 @@
 
 ## Hint 2
 
-The PR is named by its branch, `add-about`. The flags are `--squash` and `--delete-branch`. After the merge, `git switch main` and `git pull` bring `about.md` to your folder.
+The PR is named by its branch, `add-about`. The flags are `--squash` and `--delete-branch`. After the merge, `git switch main` and `git pull` make sure `about.md` is in your folder. If `gh` already pulled, you see `Already up to date.`
 
 ## Hint 3
 

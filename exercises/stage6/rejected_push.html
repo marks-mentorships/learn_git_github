@@ -56,7 +56,7 @@ git commit -m &quot;Update todo list&quot;
 <ul>
 <li>GitHub&rsquo;s <code>main</code> has a commit named <code>Update notes</code>.</li>
 <li>GitHub&rsquo;s <code>main</code> has a commit named <code>Update todo list</code>.</li>
-<li>GitHub&rsquo;s <code>main</code> has a merge commit.</li>
+<li>The newest commit on GitHub&rsquo;s <code>main</code> is a merge commit.</li>
 <li>No merge is left half done and no conflict markers are committed.</li>
 <li>Your local <code>main</code> and <code>origin/main</code> are level (ahead 0, behind 0).</li>
 </ul>
@@ -74,8 +74,8 @@ git commit -m &quot;Update todo list&quot;
 <td>You pulled or fetched before editing on GitHub. Make another edit on GitHub with the message <code>Update notes</code>, commit again locally, then push.</td>
 </tr>
 <tr>
-<td>The verifier says there is no merge commit</td>
-<td>You pulled with <code>--rebase</code>, or GitHub&rsquo;s edit came first. Make a new GitHub edit and a new local commit, then run <code>git pull</code> (no <code>--rebase</code>) and <code>git push</code>.</td>
+<td>The verifier says <code>The newest commit on GitHub's main is not a merge commit.</code></td>
+<td>You pulled with <code>--rebase</code>, or you pulled before committing locally. Make a new GitHub edit and a new local commit, then run <code>git pull</code> (no <code>--rebase</code>) and <code>git push</code>.</td>
 </tr>
 <tr>
 <td><code>CONFLICT (content)</code></td>

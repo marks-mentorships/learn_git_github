@@ -67,7 +67,7 @@ git log --oneline main..add-search
 - `main` is already inside `add-search` (nothing on `main` is missing from your branch).
 - `add-search` has no merge commits.
 - `add-search` has exactly two commits that `main` lacks: "Add search page" and "Add search styles".
-- `main` still ends at "Add footer".
+- `main` has not moved. It still points at the commit "Add footer" it started on.
 
 ## If it fails
 
@@ -75,8 +75,8 @@ git log --oneline main..add-search
 |--------------|-----|
 | `Current branch main is up to date.` | You are on `main`. Run `git switch add-search`, then rebase. |
 | The verifier says there is a merge commit | You ran `git merge main`. Press `x` and run `git rebase main` instead. |
-| You are in the middle of a rebase (`REBASE` in the prompt) | Run `git rebase --continue`, or `git rebase --abort` to start over. |
-| `main` ends at "Add search styles" | You rebased `main` onto `add-search`. Press `x` and rebase from `add-search`. |
+| You are in the middle of a rebase (`git status` says "You are currently rebasing" or "interactive rebase in progress") | Run `git rebase --continue`, or `git rebase --abort` to start over. |
+| The verifier says `main` has moved | You ran `git rebase add-search` while on `main`. That rebases `main`. Press `x`, run `git switch add-search`, then `git rebase main`. |
 | `fatal: not a git repository` | You are in the wrong folder. Run the `cd` command from "Before you start". |
 
 ## After you pass

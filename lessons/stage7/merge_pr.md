@@ -28,10 +28,12 @@ A branch exists in two places: on your computer, and on GitHub (`origin`). `--de
 You see this in the output:
 
 ```text
-✓ Squashed and merged pull request #1 (Add about page)
+✓ Squashed and merged pull request sam/git-learn-practice#1 (Add about page)
 ✓ Deleted local branch add-about and switched to branch main
 ✓ Deleted remote branch add-about
 ```
+
+The first line names the PR as `<your login>/git-learn-practice#1`, not just `#1`.
 
 The work is not lost. It is now in `main`, in the squash commit.
 
@@ -41,14 +43,18 @@ If you leave out `--delete-branch`, the branch stays. On the PR page GitHub then
 
 ## Pull `main`
 
-`gh pr merge` changed the repo on GitHub. Your local `main` has not moved yet. Fetch the merge:
+`gh pr merge` changed the repo on GitHub. Your local `main` needs the squash commit. In the last exercise you were standing on `add-about`. So after the merge, `gh` switched you to `main` and ran `git pull --ff-only` for you. The next `git pull` has nothing to do:
 
 ```bash
 git switch main
 git pull
 ```
 
-`git switch main` is safe even if `gh` already moved you there. `git pull` downloads the squash commit and adds `about.md` to your folder:
+```text
+Already up to date.
+```
+
+`git switch main` is safe even if `gh` already moved you there. If you were on another branch, `gh` only deletes the branch and leaves `main` alone. Then `git pull` downloads the squash commit and adds `about.md` to your folder:
 
 ```text
 Updating 7d21b0c..b71840d
@@ -60,7 +66,7 @@ Fast-forward
 
 Your hashes will differ. Check the file is there with `ls`. You should see `about.md` next to `README.md`, `notes.md` and `todo.md`.
 
-![Two boxes labelled local main. Before git pull it lists README.md, notes.md, todo.md. After git pull, a blue arrow leads to the same list with about.md highlighted. A box below reads PR #1: MERGED.](../../images/stage7/merge_pr/03_pull_main.png)
+![Two boxes labelled local main. Before the merge it lists README.md, notes.md, todo.md. A blue arrow labelled gh pr merge leads to the same list with about.md highlighted, because gh switches to main and pulls for you. A box below reads PR #1: MERGED.](../../images/stage7/merge_pr/03_pull_main.png)
 
 ## Merge on github.com
 
@@ -69,7 +75,7 @@ On the PR page, press the green **Merge pull request** button. The arrow next to
 ## Common mistakes
 
 - **Forgetting `git pull`.** The PR says merged on GitHub, but `about.md` is missing on your computer. Pull.
-- **Deleting the branch by hand with `git branch -d add-about`.** After a squash merge, Git does not see your commits in `main`, so it says `not fully merged`. `--delete-branch` takes care of this for you. If you must, `git branch -D add-about` forces the delete.
+- **Deleting the branch by hand with `git branch -d add-about`.** After a squash merge, Git does not see your commits in `main`, so `-d` may refuse with `not fully merged`. It refuses once `origin/add-about` is gone from your computer (after `git fetch --prune`). While `origin/add-about` still exists locally, `-d` succeeds and prints a warning that the branch is merged to `origin/add-about` but not yet to `HEAD`. `--delete-branch` takes care of this for you. If you must, `git branch -D add-about` forces the delete.
 - **Merging the wrong PR.** Name it: `gh pr merge add-about` or `gh pr merge 1`. Check first with `gh pr list`.
 - **Running `gh pr merge` outside the repo folder.** `gh` needs the repo. Run it in `~/git-learn-practice`.
 

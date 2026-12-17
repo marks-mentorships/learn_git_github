@@ -79,8 +79,7 @@ git diff --name-only before-squash add-footer
 | What you see | Fix |
 |--------------|-----|
 | You are stuck in nano | **Ctrl + O**, **Enter**, **Ctrl + X**. |
-| `cannot 'fixup' without a previous commit` | The top line must be `reword` or `pick`. Edit the list again. |
-| The editor did not open again for the message | You used `fixup` on every line, including the first. Run `git commit --amend -m "Add footer"`. |
+| `cannot 'fixup' without a previous commit`, and `git status` says "interactive rebase in progress" | The top line was `fixup` or `squash` (for example, you put `fixup` on every line). The rebase stopped and is still open. Run `git rebase --edit-todo`, change the top line to `reword` or `pick` (it has no earlier commit to fold into), save, then run `git rebase --continue`. Or run `git rebase --abort` to start over. |
 | Rebase stopped with a conflict | Run `git rebase --abort`, press `x`, and start again. Do not reorder the lines. |
 | The subject is still `wip` | Run `git commit --amend -m "Add footer"`. |
 | The verifier says the files differ | Press `x` and start again. Squash must not change files. |

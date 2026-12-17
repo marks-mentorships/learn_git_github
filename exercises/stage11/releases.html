@@ -79,8 +79,20 @@ git pull
 <td>A tag named <code>v1.0.0</code> is already on GitHub. Run <code>git push origin --delete v1.0.0</code>, then push again.</td>
 </tr>
 <tr>
-<td>The verifier says <code>release not found</code></td>
-<td>Check you are not in the wrong repo: <code>gh repo view --json name --jq .name</code> must print <code>git-learn-practice</code>.</td>
+<td>The verifier says <code>Create the release: gh release create v1.0.0 ...</code></td>
+<td>GitHub has no release for <code>v1.0.0</code> yet. Do step 5. If you did, run <code>gh release view v1.0.0</code> and check you are in the right repo: <code>gh repo view --json name --jq .name</code> must print <code>git-learn-practice</code>.</td>
+</tr>
+<tr>
+<td>The verifier says <code>The release is still a draft.</code></td>
+<td>Open the release on github.com and press <strong>Publish release</strong>. Or run <code>gh release delete v1.0.0</code> and do step 5 again.</td>
+</tr>
+<tr>
+<td>The verifier says <code>Push the annotated tag to GitHub: git push origin v1.0.0.</code></td>
+<td>Do step 4. If it printed <code>Everything up-to-date</code>, check step 3 says <code>tag</code>.</td>
+</tr>
+<tr>
+<td>The verifier says <code>Make an annotated tag: ...</code></td>
+<td>The tag is missing or plain. Run <code>git tag -d v1.0.0</code> if it is plain, then step 2 again.</td>
 </tr>
 </tbody>
 </table>

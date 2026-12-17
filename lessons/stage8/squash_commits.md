@@ -102,7 +102,7 @@ Your hash will differ. The four commits became one.
 
 ## Common mistakes
 
-- **Putting `fixup` on the top line.** Git says "cannot 'fixup' without a previous commit". Make the top line `pick` or `reword`.
+- **Putting `fixup` on the top line.** Git says "cannot 'fixup' without a previous commit". The rebase stops and stays open. Run `git rebase --edit-todo`, make the top line `pick` or `reword`, then `git rebase --continue`. Or run `git rebase --abort`.
 - **Counting `HEAD~N` wrong.** Use `git log --oneline` first. Count the commits you want to melt.
 - **Squashing commits that were already pushed.** The remote copy still has the four old commits, and a plain `git push` is rejected. See "Rewriting history safely".
 - **Leaving the message as `wip`.** The whole point is a clean message. Use `reword`, or edit the squash message.

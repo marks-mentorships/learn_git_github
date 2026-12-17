@@ -21,11 +21,11 @@ questions:
     options:
       a: "`git reset --hard f109120`"
       b: "`git revert f109120`"
-      c: "`git tag rescue f109120`"
+      c: "`git cherry-pick f109120`"
       d: "`git branch rescue f109120`"
     answer: d
     explanation: |
-      `git branch rescue <hash>` puts a new branch name on the lost commit and leaves `main` alone. `reset --hard` would move your current branch and rewrite your files. A tag would also keep the commit, but a branch is what you can commit on and merge.
+      `git branch rescue <hash>` puts a new branch name on the lost commit and leaves `main` alone. `reset --hard` would move your current branch and rewrite your files. `cherry-pick` copies the commit onto `main`, so it moves `main`, and `revert` adds a commit that undoes it.
     related_item: reflog_rescue
 
   - id: stage9_03

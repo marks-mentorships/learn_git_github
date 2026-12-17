@@ -61,11 +61,11 @@ git pull
 </thead>
 <tbody>
 <tr>
-<td>The verifier says the issue is not closed</td>
+<td>The verifier says <code>No closed issue "Add a contributing guide" that a PR closed.</code> and the issue is not closed</td>
 <td>Run <code>gh issue view N</code>. If it is <code>OPEN</code>, check the PR body with <code>gh pr view add-contributing</code>: it needs <code>Closes #N</code> with your number.</td>
 </tr>
 <tr>
-<td>The issue is closed but the verifier says no pull request closed it</td>
+<td>The same message, but the issue is closed</td>
 <td>You closed it by hand, or the PR body had no keyword. Reopen it with <code>gh issue reopen N</code>, then add a new branch and PR with <code>Closes #N</code>.</td>
 </tr>
 <tr>
@@ -77,7 +77,7 @@ git pull
 <td>The PR may not have merged into <code>main</code>. Run <code>gh pr view add-contributing --json baseRefName --jq .baseRefName</code>. It must say <code>main</code>.</td>
 </tr>
 <tr>
-<td><code>CONTRIBUTING.md</code> is missing on <code>main</code></td>
+<td>The verifier says <code>CONTRIBUTING.md is not on your local main.</code></td>
 <td>Run <code>git switch main</code> and <code>git pull</code>.</td>
 </tr>
 <tr>

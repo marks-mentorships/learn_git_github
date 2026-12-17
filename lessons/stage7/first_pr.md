@@ -80,7 +80,7 @@ Both ways give the same PR. Use whichever you prefer.
 
 ## Common mistakes
 
-- **`gh pr create` says "you must first push the current branch to a remote".** Run `git push -u origin add-about` first.
+- **`gh pr create` asks "Where should we push the 'add-about' branch?".** The branch is not on GitHub yet. Pick `origin` and `gh` pushes it for you. Or push first with `git push -u origin add-about`. You see "you must first push the current branch to a remote" only when `gh` cannot ask (for example in a script).
 - **You are on `main` when you run `gh pr create`.** There is nothing to compare. Switch to the branch first.
 - **The PR has a different title than you planned.** Edit it on the PR page, or run `gh pr edit --title "..."`. The PR updates in place.
 - **Running `gh` outside the repo folder.** `gh` reads the repo from the folder you are in. Run it in `~/git-learn-practice`.

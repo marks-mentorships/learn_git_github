@@ -40,6 +40,8 @@ Fast-forward
  create mode 100644 notes.md
 ```
 
+The two `From ...` lines appear only if you had not fetched yet. If `git fetch` already downloaded the commit, `git pull` starts at `Updating ...`.
+
 **Fast-forward** means your `main` only had to move forward to catch up. Nothing needed merging, so Git made no merge commit. `notes.md` is now in your folder.
 
 ![Before git pull, main is on c7e9a02 and origin/main is on d41b6e8. After git pull, main and origin/main are both on d41b6e8. The output shows Updating, Fast-forward and notes.md | 1 +.](../../images/stage6/push_pull/02_pull.png)

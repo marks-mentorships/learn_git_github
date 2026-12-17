@@ -87,12 +87,16 @@ git push
 <td>Run <code>gh auth refresh -s workflow</code>, then <code>git push</code> again.</td>
 </tr>
 <tr>
-<td>The verifier says <code>null</code></td>
+<td>The verifier says <code>The newest ci.yml run on main has not passed.</code> and <code>gh run list</code> prints nothing</td>
 <td>The run does not exist yet, or it is not on <code>main</code>. Run <code>git branch --show-current</code> and <code>git push origin main</code>.</td>
 </tr>
 <tr>
-<td>The run is still going</td>
-<td>Wait until <code>gh run list</code> shows a tick, then press <code>v</code>.</td>
+<td>The verifier says <code>The newest ci.yml run on main has not passed.</code> and <code>gh run list</code> shows a <code>*</code></td>
+<td>The run is still going. Wait until <code>gh run list</code> shows a tick, then press <code>v</code>.</td>
+</tr>
+<tr>
+<td>The verifier says <code>Save the workflow as .github/workflows/ci.yml inside ~/git-learn-practice.</code></td>
+<td>The file is missing or in the wrong place. Check it with <code>ls ~/git-learn-practice/.github/workflows</code>.</td>
 </tr>
 </tbody>
 </table>

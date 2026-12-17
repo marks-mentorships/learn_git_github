@@ -96,7 +96,7 @@ nothing added to commit but untracked files present (use "git add" to track)
 ## Common mistakes
 
 - **Running `git init` in the wrong folder.** Check with `pwd` first. If you ran it in your home folder, every file below it becomes part of one huge repo. To undo a `git init` you just ran by mistake, delete the `.git` folder it made in that folder. Check with `pwd` before you delete anything.
-- **Running `git init` inside an existing repo.** You get a repo inside a repo, which confuses Git. Use `git rev-parse --show-toplevel` before you init.
+- **Running `git init` inside an existing repo.** You get a repo inside a repo, which confuses Git. Use `git rev-parse --show-toplevel` before you init. The exercise is the one exception: `playground/` sits inside the course clone, but the course repo ignores it, and the new repo stands on its own.
 - **Hiding `.git`.** `ls` does not show it. Use `ls -a`.
 - **Deleting `.git` to "clean up".** That erases the whole history.
 

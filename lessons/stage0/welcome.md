@@ -52,7 +52,7 @@ You use two terminal tabs.
 
 **Tab 1** runs the course. Start it with `git-learn`. It shows the current lesson or exercise.
 
-**Tab 2** is where you type Git commands. Open it with **Cmd + T** on a Mac, or **Ctrl + Shift + T** in Windows Terminal.
+**Tab 2** is where you type Git commands. Open it with **Cmd + T** on a Mac, or **Ctrl + Shift + D** in Windows Terminal (it duplicates your Ubuntu tab).
 
 Keys in tab 1:
 

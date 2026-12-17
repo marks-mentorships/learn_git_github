@@ -28,13 +28,17 @@ If that prints a version, set:
 git config --global core.editor "code --wait"
 ```
 
-`--wait` makes Git wait until you close the file in VS Code. Without it, Git thinks you are done at once and cancels the commit. If `code` does not work, use `nano`.
+`--wait` makes Git wait until you close the file in VS Code. Without it, Git thinks you are done at once and cancels the commit.
+
+Keep the quotes. Without them, the shell passes `code` and `--wait` as two separate words, and `git config` stores only `code`. Git then opens VS Code and returns at once. The ready check rejects an editor that is just `code`. If `code` does not work, use `nano`.
 
 ## 2. The first branch name
 
 ```bash
 git config --global init.defaultBranch main
 ```
+
+You may have set this in learn_terminal already. Run it anyway.
 
 A new repo needs a name for its first **branch**. Git's old default is `master`. GitHub uses `main`. Setting `main` now means your local repos and GitHub agree.
 

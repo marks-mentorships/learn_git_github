@@ -6,7 +6,7 @@ The folder has four branches: `main`, `add-footer`, `fix-typo` and `experiment`.
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu). Go to the exercise folder:
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab). Go to the exercise folder:
 
 ```bash
 cd ~/learn_git_github/playground/tidy_branches
@@ -68,8 +68,8 @@ git branch
 
 | What you see | Fix |
 |--------------|-----|
-| `error: the branch 'experiment' is not fully merged` | That is correct. Do not delete `experiment`. |
-| `error: cannot delete branch 'main' used by worktree` | You tried to delete the branch you are on. Do not delete `main`. |
+| `error: the branch 'experiment' is not fully merged` (older git: `error: The branch 'experiment' is not fully merged.`) | That is correct. Do not delete `experiment`. |
+| `error: cannot delete branch 'main' used by worktree at ...` | You tried to delete the branch you are on. Do not delete `main`. |
 | You deleted `experiment` | Press `x` for a fresh copy, then do the steps again. |
 | `error: branch 'add-footer' not found` | It is already deleted. Move on to the next branch. |
 

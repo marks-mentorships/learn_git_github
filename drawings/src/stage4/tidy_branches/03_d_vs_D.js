@@ -10,7 +10,7 @@ text("error: the branch 'experiment'",120,620,40,'start');text('is not fully mer
 rect(1040,80,880,640);text('git branch -D',1480,170,62);text('the force one',1480,225,44);
 line(1060,250,1900,248,{strokeWidth:2});
 text('$ git branch -D experiment',1080,330,42,'start');
-text('Deleted branch experiment',1080,390,40,'start');text('(was 305fa7f).',1080,440,40,'start');
+text('Deleted branch experiment',1080,390,40,'start');text('(was 1b68df0).',1080,440,40,'start');
 text('no merged check at all',1080,560,46,'start');
 text('its commit is no longer',1080,620,44,'start');text('on any branch',1080,675,44,'start');
 arrow([[960,640],[1000,580],[1050,530]],{stroke:BLUE});

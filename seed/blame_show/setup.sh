@@ -110,4 +110,4 @@ commit "Mei Chen" "mei@example.com" 2026-01-12T10:00:00+0000 "Round the discount
 
 printf '# Corner Shop\n\nTotals for the shop.\n\nMembers get a discount on every cart.\n' > README.md
 git add README.md
-commit "Diego Alvarez" "diego@example.com" 2026-01-13T10:00:00+0000 "Mention discount in README"
+commit "Sam Lee" "sam@example.com" 2026-01-13T10:00:00+0000 "Mention discount in README"

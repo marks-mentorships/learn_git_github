@@ -6,7 +6,7 @@ Add a file in `laptop/` and commit it. Pull Priya's commit from `server.git`, wh
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu). Go to the `laptop` folder, your clone:
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab). Go to the `laptop` folder, your clone:
 
 ```bash
 cd ~/learn_git_github/playground/local_remote/laptop

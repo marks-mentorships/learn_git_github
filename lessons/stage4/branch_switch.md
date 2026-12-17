@@ -113,6 +113,6 @@ Fix it by committing your edit first, then switch.
 - **Committing on `main` by accident.** Check `git status` before you commit. The first line names the branch.
 - **`git switch add-footer` says `invalid reference`.** The branch does not exist yet, or you mistyped it. Run `git branch` to see the names. To make it, add `-c`.
 - **Creating a branch that already exists.** `git switch -c add-footer` fails if `add-footer` exists. Use `git switch add-footer` instead.
-- **Forgetting to `git add` the new file.** The commit then has nothing in it. Run `git status` and look for `??`.
+- **Forgetting to `git add` the new file.** `git commit` refuses with `nothing added to commit but untracked files present (use "git add" to track)`. Run `git status` and look for `??`.
 
 Press `n` and do the exercise.

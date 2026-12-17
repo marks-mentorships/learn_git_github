@@ -103,16 +103,18 @@ The safe habit:
 2. Add files by name, or use `git add .` only when everything listed belongs in the commit.
 3. Run `git status` again before you commit.
 
-Changed your mind about a staged file? Unstage it, the file itself stays:
+Changed your mind about a staged file? Unstage it, the file itself stays. Before your first commit, use the command Git's own status hint shows:
 
 ```bash
-git restore --staged notes-to-self.txt
+git rm --cached notes-to-self.txt
 ```
+
+`git restore --staged <file>` does the same job once the repo has a commit. Before that it fails with `fatal: could not resolve 'HEAD'`.
 
 ## Common mistakes
 
 - **Forgetting quotes** around the message with `-m`. Git reads the second word as a file name and fails.
-- **`git add .` with files you did not mean to include.** Check `git status` first. Undo with `git restore --staged <file>`.
+- **`git add .` with files you did not mean to include.** Check `git status` first. Undo with `git rm --cached <file>` while the repo has no commits yet.
 - **Nothing happens on commit.** `nothing to commit` means nothing is staged. Run `git add` first.
 - **Misspelling the file name.** Git says `pathspec 'indx.html' did not match any files`. Use Tab to complete names.
 

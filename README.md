@@ -140,7 +140,7 @@ The course remembers where you stopped.
 
 ![Two terminal tabs side by side. In tab 1 the course window, you press l to read the lesson, v to check, n for next. In tab 2 you do the exercise. If the check fails, fix it in tab 2 and press v again. If it passes, press n.](images/readme/readme_loop.png)
 
-The course runs in one terminal window. **Do the exercises in a second window or tab.** On Mac, press **Cmd + T**. In Windows Terminal, press **Ctrl + Shift + T**.
+The course runs in one terminal window. **Do the exercises in a second window or tab.** On Mac, press **Cmd + T**. In Windows Terminal, press **Ctrl + Shift + D**, which duplicates your Ubuntu tab.
 
 - **Lessons**: press `l` to open the lesson in your browser. Read it, then press `n`.
 - **Exercises**: read the lesson with `l`. Do the task in your second terminal, then press `v` to check your work. Once it passes, press `n` to move on.

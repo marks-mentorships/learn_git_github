@@ -6,7 +6,7 @@ Add an `about.md` file on a new branch called `add-about`, push the branch, and 
 
 ## Before you start
 
-This exercise uses your practice repo, not a playground folder. Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu). Go to the repo:
+This exercise uses your practice repo, not a playground folder. Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab). Go to the repo:
 
 ```bash
 cd ~/git-learn-practice

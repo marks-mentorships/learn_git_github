@@ -6,7 +6,7 @@ Add `.github/workflows/ci.yml` to `git-learn-practice`. It runs on every push an
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu). This exercise uses your practice repo, not the playground:
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab). This exercise uses your practice repo, not the playground:
 
 ```bash
 cd ~/git-learn-practice

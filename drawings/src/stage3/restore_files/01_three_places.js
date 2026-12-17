@@ -1,7 +1,7 @@
 // size: 2000x950
 // restore copies a file back from the staging area; restore --staged copies the staging area back from the last commit
 const bx=[80,760,1440], bw=480, by=310, bh=300;
-const names=['working folder','staging area','last commit'];
+const names=['working tree','staging area','last commit'];
 names.forEach((n,i)=>{rect(bx[i],by,bw,bh,{});text(n,bx[i]+bw/2,by+65,54);line(bx[i]+20,by+90,bx[i]+bw-20,by+88,{strokeWidth:2});});
 const rows=[
  ['plan.txt  edited (bad)','todo.txt  edited'],

@@ -11,7 +11,7 @@ Two other people edited lines next to it later, so the last person to touch the 
 Open a **second terminal tab**:
 
 - **Mac:** **Cmd + T**.
-- **Windows (WSL):** **Ctrl + Shift + T**, in an **Ubuntu** tab.
+- **Windows (WSL):** **Ctrl + Shift + D**, which duplicates your **Ubuntu** tab.
 
 ```bash
 cd ~/learn_git_github/playground/blame_show

@@ -37,7 +37,7 @@ Unmerged paths:
   (use "git add <file>..." to mark resolution)
 	both modified:   menu.txt
 
-no changes added to commit (use "git add" and/or "git commit")
+no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
 ![A terminal showing git merge price-update ending in CONFLICT, then git status listing "both modified: menu.txt" under unmerged paths, with a worried stick figure beside it.](../../images/stage5/why_conflicts/02_status.png)

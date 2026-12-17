@@ -6,7 +6,7 @@ The last two commits on `main` are a broken experiment. Remove them completely: 
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + T**, pick Ubuntu).
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + D**, which duplicates your Ubuntu tab).
 
 ```bash
 cd ~/learn_git_github/playground/reset_commits

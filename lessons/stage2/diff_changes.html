@@ -15,12 +15,12 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <h2>Three places a change can live</h2>
 <p>Git keeps your files in three places:</p>
 <ol>
-<li>The <strong>working folder</strong>: the files you edit.</li>
+<li>The <strong>working tree</strong>: the files you edit.</li>
 <li>The <strong>staging area</strong>: the changes you picked for the next commit (you filled it with <code>git add</code>).</li>
 <li>The <strong>last commit</strong>: the saved snapshot.</li>
 </ol>
 <p>A <strong>diff</strong> shows the difference between two of them. Which two depends on the flags.</p>
-<p><img alt="Three boxes: working folder, staging area and last commit, joined by git add and git commit arrows. Under the first two, a bracket labelled git diff. Under the last two, a bracket labelled git diff --staged, highlighted." src="../../images/stage2/diff_changes/01_three_places.png" /></p>
+<p><img alt="Three boxes: working tree, staging area and last commit, joined by git add and git commit arrows. Under the first two, a bracket labelled git diff. Under the last two, a bracket labelled git diff --staged, highlighted." src="../../images/stage2/diff_changes/01_three_places.png" /></p>
 <table>
 <thead>
 <tr>
@@ -31,7 +31,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <tbody>
 <tr>
 <td><code>git diff</code></td>
-<td>working folder with staging area (changes you have <strong>not</strong> staged)</td>
+<td>working tree with staging area (changes you have <strong>not</strong> staged)</td>
 </tr>
 <tr>
 <td><code>git diff --staged</code></td>
@@ -49,6 +49,8 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 </code></pre>
 <pre><code>On branch main
 Changes not staged for commit:
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
     modified:   checkout.py
     modified:   tax.py
 
@@ -106,7 +108,7 @@ M  tax.py
 <pre><code class="language-bash">git diff --staged
 </code></pre>
 <p>shows the <code>tax.py</code> fix (what goes into the next commit). <code>git diff</code> shows only the debug print in <code>checkout.py</code>.</p>
-<p><img alt="Two boxes. The working folder holds tax.py, highlighted as the fix, and checkout.py with a leftover DEBUG print. A blue arrow labelled git add tax.py moves tax.py into the staging area. checkout.py is labelled stays here, not staged." src="../../images/stage2/diff_changes/03_stage_only_fix.png" /></p>
+<p><img alt="Two boxes. The working tree holds tax.py, highlighted as the fix, and checkout.py with a leftover DEBUG print. A blue arrow labelled git add tax.py moves tax.py into the staging area. checkout.py is labelled stays here, not staged." src="../../images/stage2/diff_changes/03_stage_only_fix.png" /></p>
 <h2>Compare two commits</h2>
 <p>Give two commit hashes (or names like <code>HEAD~2</code>) to compare snapshots:</p>
 <pre><code class="language-bash">git log --oneline
@@ -130,6 +132,7 @@ git diff f97187f 9a0d659 --stat
 <li><code>s</code> splits a big hunk into smaller ones, when Git offers it.</li>
 <li><code>?</code> explains every letter.</li>
 </ul>
+<p>The exact letters in the prompt depend on your git version. Newer versions list more of them, and older ones list fewer. The common ones, <code>y</code>, <code>n</code>, <code>q</code> and <code>?</code>, are always there.</p>
 <p>If you stage a hunk by mistake, run <code>git restore --staged &lt;file&gt;</code> to unstage it. You learn more about undoing in Stage 3.</p>
 <h2>Common mistakes</h2>
 <ul>

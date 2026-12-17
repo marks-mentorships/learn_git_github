@@ -6,7 +6,7 @@ Create the issue `Add a contributing guide`. Fix it with a PR from a branch call
 
 ## Before you start
 
-This exercise uses your practice repo. Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu) and go to the repo:
+This exercise uses your practice repo. Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab) and go to the repo:
 
 ```bash
 cd ~/git-learn-practice

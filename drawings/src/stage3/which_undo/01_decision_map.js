@@ -1,5 +1,5 @@
 // size: 2000x1150
-// pick the undo by where the mistake is: working folder, staging, last commit, or shared history
+// pick the undo by where the mistake is: working tree, staging, last commit, or shared history
 const rows=[
  ['edits in a file,','not staged',['git restore <file>']],
  ['staged,','not committed yet',['git restore --staged <file>']],

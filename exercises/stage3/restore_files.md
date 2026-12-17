@@ -6,7 +6,7 @@ Two files have changes. `plan.txt` has bad edits you want to throw away. `todo.t
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + T**, pick Ubuntu).
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + D**, which duplicates your Ubuntu tab).
 
 ```bash
 cd ~/learn_git_github/playground/restore_files

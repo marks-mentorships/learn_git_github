@@ -34,7 +34,7 @@ questions:
   prompt: What is `origin/main`?
   options:
     a: A branch on GitHub that you edit directly
-    b: A second copy of your whole working folder
+    b: A second copy of your whole working tree
     c: Your last-known copy of `main` on GitHub
     d: A tag that marks the newest release on GitHub
   answer: c
@@ -108,7 +108,7 @@ questions:
     c: It is read only for everyone who uses it
     d: It can only be used with GitHub, not folders
   answer: b
-  explanation: 'A bare repo stores the history and has no working folder, which is how servers keep shared repos. You push to it and pull from it, but you do not edit files inside it.
+  explanation: 'A bare repo stores the history and has no working tree, which is how servers keep shared repos. You push to it and pull from it, but you do not edit files inside it.
 
     '
   related_item: local_remote

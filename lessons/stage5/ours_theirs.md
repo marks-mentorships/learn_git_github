@@ -112,7 +112,7 @@ Then you can merge again, whenever you are ready.
 
 ![Two states: main is clean on the left, merging with UU README.md and UU config.json on the right. git merge redesign goes right, a blue git merge --abort goes back left, and fixing then git add and git commit leads down to a merge commit.](../../images/stage5/ours_theirs/03_abort.png)
 
-`--abort` only works while the merge is in progress. After `git commit`, the merge is a normal commit. To undo that, you need `git reset`, which is a later stage.
+`--abort` only works while the merge is in progress. After `git commit`, the merge is a normal commit. To undo that, use `git reset --hard HEAD~1` from Stage 3. It throws away the merge commit, so only use it before you push.
 
 If you ran `git merge --abort` and git says `There is no merge to abort (MERGE_HEAD missing).`, you are not in a merge. Nothing is wrong.
 

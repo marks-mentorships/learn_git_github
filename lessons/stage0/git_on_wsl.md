@@ -18,7 +18,9 @@ git version 2.43.0
 /usr/bin/git
 ```
 
-If `which git` prints a path that starts with `/mnt/c/`, that is the Windows one. Install the Ubuntu one next.
+If `which git` prints nothing, Ubuntu has no Git yet. Install it next.
+
+`which git` never finds the Windows Git, because that program is named `git.exe`. To see it, run `which git.exe`. A path that starts with `/mnt/c/` is the Windows one. This course uses the Ubuntu one.
 
 ## Install Git
 

@@ -11,7 +11,7 @@ Then commit the merge.
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + T**, pick Ubuntu), then:
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + D**, which duplicates your Ubuntu tab), then:
 
 ```bash
 cd ~/learn_git_github/playground/ours_theirs
@@ -91,8 +91,8 @@ git commit --no-edit
 | What you see | Fix |
 |--------------|-----|
 | `Committing is not possible because you have unmerged files` | Run `git add config.json README.md`, then commit. |
-| The verifier says `config.json` is not main's version | `git checkout main^1 -- config.json` restores it, then `git add config.json` and `git commit --amend --no-edit`. |
-| The verifier says `README.md` is not the redesign version | `git checkout redesign -- README.md` restores it, then `git add README.md` and `git commit --amend --no-edit`. |
+| The verifier says `config.json` is not main's version | Before you commit, run `git checkout HEAD -- config.json` (or `git checkout --ours config.json` if you have not run `git add` on it yet), then `git add config.json`. Do not use `main^1` while the merge is running: it points at the commit before `main`, not at `main`. After you commit, run `git checkout main^1 -- config.json`, `git add config.json` and `git commit --amend --no-edit`. |
+| The verifier says `README.md` is not the redesign version | Run `git checkout redesign -- README.md` and `git add README.md`. If you already committed the merge, finish with `git commit --amend --no-edit`. |
 | `error: pathspec ... did not match` | You are in the wrong folder, or the merge is not running. Check `pwd` and `git status`. |
 | Everything is a mess | `git merge --abort`, or press `x` for a fresh playground. |
 

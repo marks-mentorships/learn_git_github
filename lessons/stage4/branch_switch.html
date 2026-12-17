@@ -84,7 +84,7 @@ Aborting
 <li><strong>Committing on <code>main</code> by accident.</strong> Check <code>git status</code> before you commit. The first line names the branch.</li>
 <li><strong><code>git switch add-footer</code> says <code>invalid reference</code>.</strong> The branch does not exist yet, or you mistyped it. Run <code>git branch</code> to see the names. To make it, add <code>-c</code>.</li>
 <li><strong>Creating a branch that already exists.</strong> <code>git switch -c add-footer</code> fails if <code>add-footer</code> exists. Use <code>git switch add-footer</code> instead.</li>
-<li><strong>Forgetting to <code>git add</code> the new file.</strong> The commit then has nothing in it. Run <code>git status</code> and look for <code>??</code>.</li>
+<li><strong>Forgetting to <code>git add</code> the new file.</strong> <code>git commit</code> refuses with <code>nothing added to commit but untracked files present (use "git add" to track)</code>. Run <code>git status</code> and look for <code>??</code>.</li>
 </ul>
 <p>Press <code>n</code> and do the exercise.</p>
 </body>

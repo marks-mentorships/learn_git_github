@@ -33,7 +33,7 @@ git branch --no-merged
 
 These branches hold work that `main` does not have yet. Think before deleting them.
 
-![A graph with main on 05d5a3e. add-footer and fix-typo sit on commits already inside main's history, marked merged. experiment sits one commit ahead of main, marked not merged.](../../images/stage4/tidy_branches/01_merged_or_not.png)
+![A graph with main on eb5e2f3. add-footer and fix-typo sit on commits already inside main's history, marked merged. experiment sits one commit ahead of main, marked not merged.](../../images/stage4/tidy_branches/01_merged_or_not.png)
 
 ## Delete a branch
 
@@ -56,7 +56,7 @@ git branch -d add-footer fix-typo
 
 The commit `63c76c8 Add footer` is still in `main`'s history. Only the label is gone.
 
-![Before: add-footer label on 63c76c8, main label on 05d5a3e. After git branch -d add-footer: the add-footer label is crossed out and the commit 63c76c8 is still in the chain that main reaches.](../../images/stage4/tidy_branches/02_delete_label.png)
+![Before: add-footer label on 63c76c8, main label on eb5e2f3. After git branch -d add-footer: the add-footer label is crossed out and the commit 63c76c8 is still in the chain that main reaches.](../../images/stage4/tidy_branches/02_delete_label.png)
 
 ## `-d` versus `-D`
 
@@ -69,7 +69,10 @@ git branch -d experiment
 ```
 error: the branch 'experiment' is not fully merged
 hint: If you are sure you want to delete it, run 'git branch -D experiment'
+hint: Disable this message with "git config set advice.forceDeleteBranch false"
 ```
+
+The exact wording and the number of hint lines depend on your git version. Older versions print `error: The branch 'experiment' is not fully merged.` The meaning is the same.
 
 Git refuses, because the commit `Try a dark theme` would no longer be on any branch. That is Git protecting your work.
 
@@ -80,11 +83,11 @@ Use `-D` only when you are sure you want to throw the work away.
 
 ![Two cards. git branch -d deletes add-footer but refuses experiment with an error. git branch -D deletes experiment with no check, and its commit is then on no branch.](../../images/stage4/tidy_branches/03_d_vs_D.png)
 
-**Deleted a branch by mistake?** The hash Git printed brings it back, as long as you act soon: `git branch experiment 305fa7f`. `git reflog` lists recent hashes if you lost the message.
+**Deleted a branch by mistake?** The hash Git printed brings it back, as long as you act soon: `git branch experiment 1b68df0`. `git reflog` lists recent hashes if you lost the message.
 
 ## Limits
 
-- You cannot delete the branch you are standing on. Git says `cannot delete branch 'main' used by worktree`. Switch away first.
+- You cannot delete the branch you are standing on. Git refuses with an error such as `cannot delete branch 'main' used by worktree at '<path>'`. The wording varies by git version. Switch away first.
 - These commands only touch branches on your own computer. Branches on GitHub come later.
 
 ## A cleanup routine

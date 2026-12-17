@@ -6,7 +6,7 @@ Sam committed `Add pricing page`, then ran `git reset --hard HEAD~1` by mistake.
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + T**, pick Ubuntu).
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + D**, which duplicates your Ubuntu tab).
 
 ```bash
 cd ~/learn_git_github/playground/reflog_rescue

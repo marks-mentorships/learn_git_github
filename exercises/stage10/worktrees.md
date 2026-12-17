@@ -6,7 +6,7 @@ You are halfway through an edit to `about.txt` on `main`. The menu has a typo (`
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu). Go to the exercise folder, then into the repo:
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab). Go to the exercise folder, then into the repo:
 
 ```bash
 cd ~/learn_git_github/playground/worktrees/app

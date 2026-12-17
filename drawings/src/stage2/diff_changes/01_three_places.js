@@ -1,6 +1,6 @@
 // size: 2000x900
-// git diff compares working folder with staging; git diff --staged compares staging with the last commit
-const boxes=[[100,'working folder','tax.py  (edited)'],[780,'staging area','(next commit)'],[1460,'last commit','(saved snapshot)']];
+// git diff compares working tree with staging; git diff --staged compares staging with the last commit
+const boxes=[[100,'working tree','tax.py  (edited)'],[780,'staging area','(next commit)'],[1460,'last commit','(saved snapshot)']];
 boxes.forEach(b=>{rect(b[0],120,440,300,{}); text(b[1],b[0]+220,210,56); line(b[0]+30,240,b[0]+410,238,{strokeWidth:2}); text(b[2],b[0]+220,330,46);});
 arrow([[560,270],[660,245],[765,270]],{strokeWidth:3});
 text('git add',662,215,44);

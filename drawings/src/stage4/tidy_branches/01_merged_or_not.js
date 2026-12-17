@@ -1,7 +1,7 @@
 // size: 2000x1000
 // merged branches already sit inside main's history; experiment still has a commit main lacks
-const box=(x,y,h,s)=>{rect(x,y,320,130);text(h,x+160,y+60,48);text(s,x+160,y+105,30);};
-box(140,330,'63c76c8','Add footer');box(610,330,'18aaad9','Add about page');box(1080,330,'05d5a3e','Merge fix-typo');box(1550,330,'305fa7f','Try a dark theme');
+const box=(x,y,h,s,fs=30)=>{rect(x,y,320,130);text(h,x+160,y+60,48);text(s,x+160,y+105,fs);};
+box(140,330,'63c76c8','Add footer');box(610,330,'18aaad9','Add about page');box(1080,330,'eb5e2f3','Merge branch fix-typo',25);box(1550,330,'1b68df0','Try a dark theme');
 box(610,640,'1b3f9c6','Fix typo on home');
 arrow([[610,395],[580,385],[465,395]],{});
 arrow([[1080,395],[1050,385],[935,395]],{});

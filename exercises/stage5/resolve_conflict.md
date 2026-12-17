@@ -18,7 +18,7 @@ That keeps the branch's new price (`Coffee 3.50`) and the muffin that `main` add
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + T**, pick Ubuntu), then:
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + D**, which duplicates your Ubuntu tab), then:
 
 ```bash
 cd ~/learn_git_github/playground/resolve_conflict

@@ -39,7 +39,7 @@ questions:
       d: "Deleted and staged"
     answer: b
     explanation: |
-      The first column is the staging area and the second column is the working folder. A space in the first column and `M` in the second means the file changed but is not staged. `M ` (M in the first column) means staged.
+      The first column is the staging area and the second column is the working tree. A space in the first column and `M` in the second means the file changed but is not staged. `M ` (M in the first column) means staged.
     related_item: restore_files
 
   - id: stage3_04

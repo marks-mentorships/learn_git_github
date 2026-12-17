@@ -30,7 +30,7 @@ git branch --merged
 <pre><code>  experiment
 </code></pre>
 <p>These branches hold work that <code>main</code> does not have yet. Think before deleting them.</p>
-<p><img alt="A graph with main on 05d5a3e. add-footer and fix-typo sit on commits already inside main's history, marked merged. experiment sits one commit ahead of main, marked not merged." src="../../images/stage4/tidy_branches/01_merged_or_not.png" /></p>
+<p><img alt="A graph with main on eb5e2f3. add-footer and fix-typo sit on commits already inside main's history, marked merged. experiment sits one commit ahead of main, marked not merged." src="../../images/stage4/tidy_branches/01_merged_or_not.png" /></p>
 <h2>Delete a branch</h2>
 <pre><code class="language-bash">git branch -d add-footer
 </code></pre>
@@ -44,14 +44,16 @@ git branch --merged
 <pre><code class="language-bash">git branch -d add-footer fix-typo
 </code></pre>
 <p>The commit <code>63c76c8 Add footer</code> is still in <code>main</code>&rsquo;s history. Only the label is gone.</p>
-<p><img alt="Before: add-footer label on 63c76c8, main label on 05d5a3e. After git branch -d add-footer: the add-footer label is crossed out and the commit 63c76c8 is still in the chain that main reaches." src="../../images/stage4/tidy_branches/02_delete_label.png" /></p>
+<p><img alt="Before: add-footer label on 63c76c8, main label on eb5e2f3. After git branch -d add-footer: the add-footer label is crossed out and the commit 63c76c8 is still in the chain that main reaches." src="../../images/stage4/tidy_branches/02_delete_label.png" /></p>
 <h2><code>-d</code> versus <code>-D</code></h2>
 <p>Try <code>-d</code> on a branch that is not merged:</p>
 <pre><code class="language-bash">git branch -d experiment
 </code></pre>
 <pre><code>error: the branch 'experiment' is not fully merged
 hint: If you are sure you want to delete it, run 'git branch -D experiment'
+hint: Disable this message with &quot;git config set advice.forceDeleteBranch false&quot;
 </code></pre>
+<p>The exact wording and the number of hint lines depend on your git version. Older versions print <code>error: The branch 'experiment' is not fully merged.</code> The meaning is the same.</p>
 <p>Git refuses, because the commit <code>Try a dark theme</code> would no longer be on any branch. That is Git protecting your work.</p>
 <ul>
 <li><code>-d</code> (lowercase): safe. Refuses if the branch has commits that no other branch has.</li>
@@ -59,10 +61,10 @@ hint: If you are sure you want to delete it, run 'git branch -D experiment'
 </ul>
 <p>Use <code>-D</code> only when you are sure you want to throw the work away.</p>
 <p><img alt="Two cards. git branch -d deletes add-footer but refuses experiment with an error. git branch -D deletes experiment with no check, and its commit is then on no branch." src="../../images/stage4/tidy_branches/03_d_vs_D.png" /></p>
-<p><strong>Deleted a branch by mistake?</strong> The hash Git printed brings it back, as long as you act soon: <code>git branch experiment 305fa7f</code>. <code>git reflog</code> lists recent hashes if you lost the message.</p>
+<p><strong>Deleted a branch by mistake?</strong> The hash Git printed brings it back, as long as you act soon: <code>git branch experiment 1b68df0</code>. <code>git reflog</code> lists recent hashes if you lost the message.</p>
 <h2>Limits</h2>
 <ul>
-<li>You cannot delete the branch you are standing on. Git says <code>cannot delete branch 'main' used by worktree</code>. Switch away first.</li>
+<li>You cannot delete the branch you are standing on. Git refuses with an error such as <code>cannot delete branch 'main' used by worktree at '&lt;path&gt;'</code>. The wording varies by git version. Switch away first.</li>
 <li>These commands only touch branches on your own computer. Branches on GitHub come later.</li>
 </ul>
 <h2>A cleanup routine</h2>

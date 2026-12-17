@@ -6,7 +6,7 @@ A small project has seven commits. Two of them prepare releases. Tag the commit 
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + T**, pick Ubuntu).
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + D**, which duplicates your Ubuntu tab).
 
 ```bash
 cd ~/learn_git_github/playground/tag_versions

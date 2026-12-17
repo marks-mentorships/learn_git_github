@@ -6,7 +6,7 @@ The folder `playground/git_init` has three files and no repo. Turn it into its o
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu). Then:
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab). Then:
 
 ```bash
 cd ~/learn_git_github/playground/git_init

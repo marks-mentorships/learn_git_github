@@ -47,7 +47,7 @@ Priya runs a normal `git pull` and gets the fix.
 ## When in doubt
 
 1. Run `git status`. It says what state you are in and prints a hint.
-2. Run `git log --oneline` to see whether the bad commit is already on a remote (`origin/main` in the log line).
+2. Ask whether anyone else has the bad commit. If it is already shared (pushed to GitHub, Stage 6), use `revert`. If only you have it, `--amend` or `reset` is fine.
 3. Before any `--hard`, make sure nothing uncommitted is worth keeping.
 
 ## Common mistakes

@@ -6,7 +6,7 @@ The branch `fix-typo` has two commits that fix typos. `main` has not moved. Merg
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu). Go to the exercise folder:
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab). Go to the exercise folder:
 
 ```bash
 cd ~/learn_git_github/playground/merge_fast_forward

@@ -6,7 +6,7 @@ Make GitHub and your laptop disagree on purpose. Push, get rejected, pull to mer
 
 ## Before you start
 
-This exercise uses your practice repo. Open a terminal tab (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu) and go there:
+This exercise uses your practice repo. Open a terminal tab (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab) and go there:
 
 ```bash
 cd ~/git-learn-practice

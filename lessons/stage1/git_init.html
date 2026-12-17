@@ -78,7 +78,7 @@ nothing added to commit but untracked files present (use &quot;git add&quot; to 
 <h2>Common mistakes</h2>
 <ul>
 <li><strong>Running <code>git init</code> in the wrong folder.</strong> Check with <code>pwd</code> first. If you ran it in your home folder, every file below it becomes part of one huge repo. To undo a <code>git init</code> you just ran by mistake, delete the <code>.git</code> folder it made in that folder. Check with <code>pwd</code> before you delete anything.</li>
-<li><strong>Running <code>git init</code> inside an existing repo.</strong> You get a repo inside a repo, which confuses Git. Use <code>git rev-parse --show-toplevel</code> before you init.</li>
+<li><strong>Running <code>git init</code> inside an existing repo.</strong> You get a repo inside a repo, which confuses Git. Use <code>git rev-parse --show-toplevel</code> before you init. The exercise is the one exception: <code>playground/</code> sits inside the course clone, but the course repo ignores it, and the new repo stands on its own.</li>
 <li><strong>Hiding <code>.git</code>.</strong> <code>ls</code> does not show it. Use <code>ls -a</code>.</li>
 <li><strong>Deleting <code>.git</code> to &ldquo;clean up&rdquo;.</strong> That erases the whole history.</li>
 </ul>

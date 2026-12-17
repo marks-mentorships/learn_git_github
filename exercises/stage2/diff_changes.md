@@ -9,7 +9,7 @@ Two files have uncommitted edits. `tax.py` has a real fix. `checkout.py` has a l
 Open a **second terminal tab**:
 
 - **Mac:** **Cmd + T**.
-- **Windows (WSL):** **Ctrl + Shift + T**, in an **Ubuntu** tab.
+- **Windows (WSL):** **Ctrl + Shift + D**, which duplicates your **Ubuntu** tab.
 
 ```bash
 cd ~/learn_git_github/playground/diff_changes

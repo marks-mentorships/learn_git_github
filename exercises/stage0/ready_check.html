@@ -15,7 +15,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <h2>Goal</h2>
 <p>Set three Git settings on your computer: your editor, the first branch name, and what <code>git pull</code> does. Then confirm that your Git is new enough and that <code>gh</code> is logged in. This changes <code>~/.gitconfig</code> in your real home folder, on purpose. There is no playground folder for this exercise.</p>
 <h2>Before you start</h2>
-<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows: <strong>Ctrl + Shift + T</strong>, pick Ubuntu).</p>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab).</p>
 <h2>Steps</h2>
 <p><strong>1. Check your Git version.</strong> It must be 2.34 or newer.</p>
 <pre><code class="language-bash">git --version
@@ -23,7 +23,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p><strong>2. Choose an editor.</strong> Run this if <code>code --version</code> does not work, or if you are not sure:</p>
 <pre><code class="language-bash">git config --global core.editor nano
 </code></pre>
-<p>Or, if <code>code --version</code> prints a version and you prefer VS Code:</p>
+<p>Or, if <code>code --version</code> prints a version and you prefer VS Code (keep the quotes, or Git stores only <code>code</code>):</p>
 <pre><code class="language-bash">git config --global core.editor &quot;code --wait&quot;
 </code></pre>
 <p><strong>3. Set the first branch name.</strong></p>
@@ -43,7 +43,7 @@ gh auth status
 <li><code>git --version</code> is 2.34 or newer.</li>
 <li><code>git config --global user.name</code> prints something.</li>
 <li><code>git config --global user.email</code> prints something.</li>
-<li><code>git config --global core.editor</code> prints something.</li>
+<li><code>git config --global core.editor</code> prints something other than just <code>code</code> (VS Code needs <code>"code --wait"</code> in quotes).</li>
 <li><code>git config --global init.defaultBranch</code> is <code>main</code>.</li>
 <li><code>git config --global pull.rebase</code> is <code>false</code>.</li>
 <li><code>gh auth status</code> says <code>Logged in to github.com</code>.</li>
@@ -70,8 +70,8 @@ gh auth status
 <td>Set them as in learn_terminal Stage 7: <code>git config --global user.name "Your Name"</code> and <code>git config --global user.email "you@example.com"</code>.</td>
 </tr>
 <tr>
-<td><code>core.editor</code> empty</td>
-<td>Run step 2 with <code>--global</code> and the exact spelling <code>core.editor</code>.</td>
+<td><code>core.editor</code> empty, or just <code>code</code></td>
+<td>Run step 2 with <code>--global</code> and the exact spelling <code>core.editor</code>. For VS Code, put <code>code --wait</code> in quotes.</td>
 </tr>
 <tr>
 <td><code>init.defaultBranch</code> or <code>pull.rebase</code> wrong</td>

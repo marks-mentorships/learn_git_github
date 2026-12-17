@@ -17,13 +17,14 @@ Changes to be committed:
 	modified:   todo.txt
 
 Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
   (use "git restore <file>..." to discard changes in working directory)
 	modified:   plan.txt
 ```
 
 Git prints the right command in the hint line under each heading. Read those hints.
 
-![Three boxes: working folder, staging area and last commit. git restore plan.txt copies the staged version back into the working folder. git restore --staged todo.txt copies the last commit into the staging area.](../../images/stage3/restore_files/01_three_places.png)
+![Three boxes: working tree, staging area and last commit. git restore plan.txt copies the staged version back into the working tree. git restore --staged todo.txt copies the last commit into the staging area.](../../images/stage3/restore_files/01_three_places.png)
 
 ## Throw away edits: `git restore <file>`
 
@@ -56,7 +57,7 @@ M  todo.txt        before: staged
  M todo.txt        after: modified, not staged
 ```
 
-The first column is the staging area. The second column is the working folder. A letter in the first column means "staged".
+The first column is the staging area. The second column is the working tree. A letter in the first column means "staged".
 
 ![Two panels. Before: porcelain shows M in the first column, todo.txt is staged. After git restore --staged todo.txt: M in the second column, and todo.txt still contains coffee and bread.](../../images/stage3/restore_files/03_unstage.png)
 

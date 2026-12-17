@@ -50,8 +50,8 @@ stages:
               message: "Set your email: git config --global user.email \"you@example.com\""
             - type: git_output
               args: "config --global --get core.editor"
-              expect: "^.+$"
-              message: "Set an editor: git config --global core.editor nano"
+              expect: "^(?!code$).+$"
+              message: "Set an editor: git config --global core.editor nano. If you use VS Code, quote the whole command: git config --global core.editor \"code --wait\""
             - type: git_output
               args: "config --global --get init.defaultBranch"
               expect: "^main$"
@@ -79,7 +79,7 @@ stages:
         shell_checks:
           rules:
             - {type: git_output, repo: playground/git_init, args: "rev-parse --show-toplevel", expect: "/playground/git_init$", message: "Run `git init` inside playground/git_init (check with `pwd` first)."}
-            - {type: git_output, repo: playground/git_init, args: "symbolic-ref --short HEAD", expect: "^main$", message: "The branch must be main. Delete the .git folder and run `git init -b main`."}
+            - {type: git_output, repo: playground/git_init, args: "symbolic-ref --short HEAD", expect: "^main$", message: "The branch must be main. Run `git branch -m main` inside playground/git_init."}
 
       - id: three_areas
         title: "Working tree, staging area, repository"
@@ -125,7 +125,7 @@ stages:
             - {type: git_output, repo: playground/ignore_files, args: "check-ignore __pycache__/app.cpython-312.pyc", expect: "^__pycache__/", message: "Add `__pycache__/` to .gitignore."}
             - {type: git_output, repo: playground/ignore_files, args: "check-ignore build/app.zip", expect: "^build/app\\.zip$", message: "Add `build/` to .gitignore."}
             - {type: git_output, repo: playground/ignore_files, args: "ls-files", expect: "\\A\\.gitignore\\napp\\.py\\s*\\Z", message: "Only .gitignore and app.py should be tracked."}
-            - {type: git_output, repo: playground/ignore_files, args: "status --porcelain", expect: "\\A\\s*\\Z", message: "The working tree must be clean: commit .gitignore and ignore every junk file."}
+            - {type: git_output, repo: playground/ignore_files, args: "status --porcelain -uno", expect: "\\A\\s*\\Z", message: "Tracked files must be clean: commit .gitignore and leave app.py unchanged."}
 
   - id: stage_2_history
     title: "Stage 2 — History"
@@ -231,7 +231,7 @@ stages:
           rules:
             - {type: git_output, repo: playground/reset_commits, args: "log -1 --format=%s main", expect: "^Add tax column$", message: "main should end at the commit Add tax column. Move it back two commits."}
             - {type: git_output, repo: playground/reset_commits, args: "log --format=%s --grep=^Experiment main", expect: "\\A\\s*\\Z", message: "The two Experiment commits are still on main. Remove them with git reset."}
-            - {type: git_output, repo: playground/reset_commits, args: "status --porcelain", expect: "\\A\\s*\\Z", message: "The working folder is not clean. The experiment must be gone completely, so use --hard."}
+            - {type: git_output, repo: playground/reset_commits, args: "status --porcelain", expect: "\\A\\s*\\Z", message: "The working tree is not clean. The experiment must be gone completely, so use --hard."}
             - {type: path_absent, path: playground/reset_commits/layout.md, message: "layout.md belongs to the experiment and should be deleted. Use git reset --hard."}
             - {type: file_contains, path: playground/reset_commits/budget.csv, pattern: "^rent,900,90$", message: "budget.csv should have the good tax numbers (rent,900,90)."}
 
@@ -294,8 +294,7 @@ stages:
         # check: main points at the feature tip; no merge commit
         shell_checks:
           rules:
-            - {type: git_output, repo: playground/merge_fast_forward, args: "rev-list --count main..fix-typo", expect: "^0$", message: "main does not have the fix-typo commits yet. Run git merge fix-typo while on main."}
-            - {type: git_output, repo: playground/merge_fast_forward, args: "rev-list --count fix-typo..main", expect: "^0$", message: "main has commits that fix-typo does not. A fast-forward needs main to stay put: start again with x."}
+            - {type: git_output, repo: playground/merge_fast_forward, args: "rev-parse main", expect: "^86b13553bb3009e158f4e3717f0efd16a45725a4$", message: "main is not at the last fix-typo commit yet. Run git merge fix-typo while on main. If you changed main some other way, press x and start again."}
             - {type: git_output, repo: playground/merge_fast_forward, args: "rev-list --merges --count main", expect: "^0$", message: "main has a merge commit. A fast-forward makes none: start again with x and run git merge fix-typo."}
             - {type: git_output, repo: playground/merge_fast_forward, args: "log -1 --format=%s main", expect: "^Fix typo on about page$", message: "main must end on the last fix-typo commit. Do not delete fix-typo commits."}
 
@@ -352,7 +351,7 @@ stages:
           rules:
             - {type: git_output, repo: playground/resolve_conflict, args: "rev-parse -q --verify MERGE_HEAD", expect: "\\A\\s*\\Z", message: "A merge is still in progress. Fix menu.txt, run git add menu.txt, then git commit --no-edit."}
             - {type: git_output, repo: playground/resolve_conflict, args: "rev-list --parents -n 1 main", expect: "^[0-9a-f]{40} [0-9a-f]{40} [0-9a-f]{40}$", message: "The latest commit on main is not a merge commit. On main, run git merge price-update."}
-            - {type: git_output, repo: playground/resolve_conflict, args: "rev-list --count main..price-update", expect: "^0$", message: "price-update is not merged into main yet. Finish the merge with git commit."}
+            - {type: git_output, repo: playground/resolve_conflict, args: "log -1 --format=%s main^2", expect: "^Raise coffee price to 3\\.50$", message: "price-update is not merged into main yet. Finish the merge with git commit."}
             - {type: git_output, repo: playground/resolve_conflict, args: 'grep -n -E "^(<<<<<<<|=======|>>>>>>>)" main -- menu.txt', expect: "\\A\\s*\\Z", message: "menu.txt in the commit still has conflict markers. Remove every <<<<<<<, ======= and >>>>>>> line."}
             - {type: git_output, repo: playground/resolve_conflict, args: "show main:menu.txt", expect: "\\ACafe menu\\nCoffee 3\\.50\\nTea 2\\.50\\nBagel 4\\.00\\nMuffin 3\\.00\\n?\\Z", message: "menu.txt must be exactly: Cafe menu, Coffee 3.50, Tea 2.50, Bagel 4.00, Muffin 3.00 (one per line)."}
 
@@ -369,7 +368,7 @@ stages:
           rules:
             - {type: git_output, repo: playground/ours_theirs, args: "rev-parse -q --verify MERGE_HEAD", expect: "\\A\\s*\\Z", message: "A merge is still in progress. Run git add config.json README.md, then git commit --no-edit."}
             - {type: git_output, repo: playground/ours_theirs, args: "rev-list --parents -n 1 main", expect: "^[0-9a-f]{40} [0-9a-f]{40} [0-9a-f]{40}$", message: "The latest commit on main is not a merge commit. On main, run git merge redesign."}
-            - {type: git_output, repo: playground/ours_theirs, args: "rev-list --count main..redesign", expect: "^0$", message: "redesign is not merged into main yet. Finish the merge with git commit."}
+            - {type: git_output, repo: playground/ours_theirs, args: "log -1 --format=%s main^2", expect: "^Redesign the site$", message: "redesign is not merged into main yet. Finish the merge with git commit."}
             - {type: git_output, repo: playground/ours_theirs, args: "diff --name-only main^1 main", expect: "\\AREADME\\.md\\n\\Z", message: "config.json must be main's version (git checkout --ours config.json) and README.md must differ from it."}
             - {type: git_output, repo: playground/ours_theirs, args: "diff --name-only main^2 main", expect: "\\Aconfig\\.json\\n\\Z", message: "README.md must be redesign's version (git checkout --theirs README.md) and config.json must differ from it."}
 

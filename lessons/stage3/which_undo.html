@@ -67,7 +67,7 @@ git push
 <h2>When in doubt</h2>
 <ol>
 <li>Run <code>git status</code>. It says what state you are in and prints a hint.</li>
-<li>Run <code>git log --oneline</code> to see whether the bad commit is already on a remote (<code>origin/main</code> in the log line).</li>
+<li>Ask whether anyone else has the bad commit. If it is already shared (pushed to GitHub, Stage 6), use <code>revert</code>. If only you have it, <code>--amend</code> or <code>reset</code> is fine.</li>
 <li>Before any <code>--hard</code>, make sure nothing uncommitted is worth keeping.</li>
 </ol>
 <h2>Common mistakes</h2>

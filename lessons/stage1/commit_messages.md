@@ -62,7 +62,7 @@ Some teams start every subject with a type word and a colon: `feat: add invoice 
 ## Common mistakes
 
 - **Vague subjects** such as `update`, `fix`, `changes`, `wip`. Say what.
-- **Subjects over 72 characters.** `git log --oneline` and GitHub cut them off. Move the detail into the body.
+- **Subjects over 72 characters.** `git log --oneline` prints the whole subject, but GitHub cuts long ones off at around 72 characters. Move the detail into the body.
 - **No blank line** between subject and body. Git then treats the whole thing as the subject.
 - **Past tense or feelings**: `Fixed the bug!!!`. Use `Fix tax rounding on invoices`.
 - **Closing the editor without saving.** Git sees an empty message and aborts. Run `git commit` again.

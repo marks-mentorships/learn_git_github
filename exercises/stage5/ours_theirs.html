@@ -20,7 +20,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 </ul>
 <p>Then commit the merge.</p>
 <h2>Before you start</h2>
-<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows: <strong>Ctrl + Shift + T</strong>, pick Ubuntu), then:</p>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab), then:</p>
 <pre><code class="language-bash">cd ~/learn_git_github/playground/ours_theirs
 git log --oneline --all --graph
 </code></pre>
@@ -78,11 +78,11 @@ git status
 </tr>
 <tr>
 <td>The verifier says <code>config.json</code> is not main&rsquo;s version</td>
-<td><code>git checkout main^1 -- config.json</code> restores it, then <code>git add config.json</code> and <code>git commit --amend --no-edit</code>.</td>
+<td>Before you commit, run <code>git checkout HEAD -- config.json</code> (or <code>git checkout --ours config.json</code> if you have not run <code>git add</code> on it yet), then <code>git add config.json</code>. Do not use <code>main^1</code> while the merge is running: it points at the commit before <code>main</code>, not at <code>main</code>. After you commit, run <code>git checkout main^1 -- config.json</code>, <code>git add config.json</code> and <code>git commit --amend --no-edit</code>.</td>
 </tr>
 <tr>
 <td>The verifier says <code>README.md</code> is not the redesign version</td>
-<td><code>git checkout redesign -- README.md</code> restores it, then <code>git add README.md</code> and <code>git commit --amend --no-edit</code>.</td>
+<td>Run <code>git checkout redesign -- README.md</code> and <code>git add README.md</code>. If you already committed the merge, finish with <code>git commit --amend --no-edit</code>.</td>
 </tr>
 <tr>
 <td><code>error: pathspec ... did not match</code></td>

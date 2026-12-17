@@ -6,7 +6,7 @@ Set three Git settings on your computer: your editor, the first branch name, and
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + T**, pick Ubuntu).
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + D**, which duplicates your Ubuntu tab).
 
 ## Steps
 
@@ -22,7 +22,7 @@ git --version
 git config --global core.editor nano
 ```
 
-Or, if `code --version` prints a version and you prefer VS Code:
+Or, if `code --version` prints a version and you prefer VS Code (keep the quotes, or Git stores only `code`):
 
 ```bash
 git config --global core.editor "code --wait"
@@ -56,7 +56,7 @@ You should see `user.name`, `user.email`, `core.editor`, `init.defaultBranch=mai
 - `git --version` is 2.34 or newer.
 - `git config --global user.name` prints something.
 - `git config --global user.email` prints something.
-- `git config --global core.editor` prints something.
+- `git config --global core.editor` prints something other than just `code` (VS Code needs `"code --wait"` in quotes).
 - `git config --global init.defaultBranch` is `main`.
 - `git config --global pull.rebase` is `false`.
 - `gh auth status` says `Logged in to github.com`.
@@ -68,7 +68,7 @@ You should see `user.name`, `user.email`, `core.editor`, `init.defaultBranch=mai
 | Git version too old (Mac) | Run `brew install git`, open a new tab, check `git --version` again. |
 | Git version too old (WSL) | Run the PPA steps in the Git on Windows (WSL) lesson. |
 | `user.name` or `user.email` empty | Set them as in learn_terminal Stage 7: `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`. |
-| `core.editor` empty | Run step 2 with `--global` and the exact spelling `core.editor`. |
+| `core.editor` empty, or just `code` | Run step 2 with `--global` and the exact spelling `core.editor`. For VS Code, put `code --wait` in quotes. |
 | `init.defaultBranch` or `pull.rebase` wrong | Run steps 3 and 4 again. A second run replaces the old value. |
 | `gh auth status` does not say `Logged in to github.com` | Run `gh auth login` and follow the prompts (learn_terminal Stage 7). |
 

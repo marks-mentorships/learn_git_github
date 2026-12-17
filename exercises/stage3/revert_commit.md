@@ -6,7 +6,7 @@ The commit `Change button color to red` was a mistake. Two good commits (`Add fo
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + T**, pick Ubuntu).
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows: **Ctrl + Shift + D**, which duplicates your Ubuntu tab).
 
 ```bash
 cd ~/learn_git_github/playground/revert_commit

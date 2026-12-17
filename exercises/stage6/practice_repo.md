@@ -6,7 +6,7 @@ Create a private repo called `git-learn-practice` on your GitHub account. Clone 
 
 ## Before you start
 
-This exercise works on your own GitHub account, not in the course playground. Use a terminal tab (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu) and go to your home folder:
+This exercise works on your own GitHub account, not in the course playground. Use a terminal tab (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab) and go to your home folder:
 
 ```bash
 cd ~

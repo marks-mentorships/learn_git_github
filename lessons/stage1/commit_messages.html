@@ -55,7 +55,7 @@ could be off by one cent. Round once, on the invoice total.
 <h2>Common mistakes</h2>
 <ul>
 <li><strong>Vague subjects</strong> such as <code>update</code>, <code>fix</code>, <code>changes</code>, <code>wip</code>. Say what.</li>
-<li><strong>Subjects over 72 characters.</strong> <code>git log --oneline</code> and GitHub cut them off. Move the detail into the body.</li>
+<li><strong>Subjects over 72 characters.</strong> <code>git log --oneline</code> prints the whole subject, but GitHub cuts long ones off at around 72 characters. Move the detail into the body.</li>
 <li><strong>No blank line</strong> between subject and body. Git then treats the whole thing as the subject.</li>
 <li><strong>Past tense or feelings</strong>: <code>Fixed the bug!!!</code>. Use <code>Fix tax rounding on invoices</code>.</li>
 <li><strong>Closing the editor without saving.</strong> Git sees an empty message and aborts. Run <code>git commit</code> again.</li>

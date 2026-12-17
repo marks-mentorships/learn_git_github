@@ -6,7 +6,7 @@
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu). Then:
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab). Then:
 
 ```bash
 cd ~/learn_git_github/playground/ignore_files
@@ -48,6 +48,8 @@ git commit -m "Add gitignore"
 git status
 ```
 
+On a Mac, Finder may add a `.DS_Store` file. It can show up as untracked. The check does not mind it, and you can add `.DS_Store` to `.gitignore` too.
+
 **6.** Go back to the course window and press `v`.
 
 ## What the verifier checks
@@ -55,7 +57,7 @@ git status
 - `.gitignore` is committed.
 - `.env`, `debug.log`, `__pycache__/` and `build/` are each matched by a pattern in `.gitignore`.
 - Only `.gitignore` and `app.py` are tracked.
-- `git status` shows nothing: the working tree is clean.
+- No tracked file has uncommitted changes (`git status -uno` shows nothing). Untracked junk such as a Mac `.DS_Store` does not matter here; the pattern checks above cover the junk files.
 
 ## If it fails
 

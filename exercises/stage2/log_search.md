@@ -9,7 +9,7 @@ A small shop project has 12 commits by four people. Answer one question with `gi
 Open a **second terminal tab**:
 
 - **Mac:** **Cmd + T**.
-- **Windows (WSL):** **Ctrl + Shift + T**, in an **Ubuntu** tab.
+- **Windows (WSL):** **Ctrl + Shift + D**, which duplicates your **Ubuntu** tab.
 
 ```bash
 cd ~/learn_git_github/playground/log_search

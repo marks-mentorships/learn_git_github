@@ -62,7 +62,7 @@ questions:
     prompt: "You edited a file and have not run `git add`. What does `git diff` compare?"
     options:
       a: "The last commit with the commit before it"
-      b: "The working folder with the staging area"
+      b: "The working tree with the staging area"
       c: "The staging area with the last commit"
       d: "Your computer with GitHub"
     answer: b
@@ -135,7 +135,7 @@ questions:
       d: "`git diff 32a402af`"
     answer: a
     explanation: |
-      `git show <hash>` prints the author, date, message and the lines the commit changed. `git open` does not exist, and `git diff` with one hash compares it with your working folder.
+      `git show <hash>` prints the author, date, message and the lines the commit changed. `git open` does not exist, and `git diff` with one hash compares it with your working tree.
     related_item: blame_show
 
   - id: stage2_11

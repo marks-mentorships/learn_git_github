@@ -6,7 +6,7 @@ Squash-merge your open PR `Add about page`, delete its branch, and pull the resu
 
 ## Before you start
 
-This exercise uses your practice repo. Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu) and go to the repo:
+This exercise uses your practice repo. Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab) and go to the repo:
 
 ```bash
 cd ~/git-learn-practice

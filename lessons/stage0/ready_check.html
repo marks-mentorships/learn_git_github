@@ -26,10 +26,12 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p>If that prints a version, set:</p>
 <pre><code class="language-bash">git config --global core.editor &quot;code --wait&quot;
 </code></pre>
-<p><code>--wait</code> makes Git wait until you close the file in VS Code. Without it, Git thinks you are done at once and cancels the commit. If <code>code</code> does not work, use <code>nano</code>.</p>
+<p><code>--wait</code> makes Git wait until you close the file in VS Code. Without it, Git thinks you are done at once and cancels the commit.</p>
+<p>Keep the quotes. Without them, the shell passes <code>code</code> and <code>--wait</code> as two separate words, and <code>git config</code> stores only <code>code</code>. Git then opens VS Code and returns at once. The ready check rejects an editor that is just <code>code</code>. If <code>code</code> does not work, use <code>nano</code>.</p>
 <h2>2. The first branch name</h2>
 <pre><code class="language-bash">git config --global init.defaultBranch main
 </code></pre>
+<p>You may have set this in learn_terminal already. Run it anyway.</p>
 <p>A new repo needs a name for its first <strong>branch</strong>. Git&rsquo;s old default is <code>master</code>. GitHub uses <code>main</code>. Setting <code>main</code> now means your local repos and GitHub agree.</p>
 <h2>3. What <code>git pull</code> does</h2>
 <pre><code class="language-bash">git config --global pull.rebase false

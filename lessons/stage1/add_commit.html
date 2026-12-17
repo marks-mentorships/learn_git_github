@@ -83,13 +83,14 @@ Untracked files:
 <li>Add files by name, or use <code>git add .</code> only when everything listed belongs in the commit.</li>
 <li>Run <code>git status</code> again before you commit.</li>
 </ol>
-<p>Changed your mind about a staged file? Unstage it, the file itself stays:</p>
-<pre><code class="language-bash">git restore --staged notes-to-self.txt
+<p>Changed your mind about a staged file? Unstage it, the file itself stays. Before your first commit, use the command Git&rsquo;s own status hint shows:</p>
+<pre><code class="language-bash">git rm --cached notes-to-self.txt
 </code></pre>
+<p><code>git restore --staged &lt;file&gt;</code> does the same job once the repo has a commit. Before that it fails with <code>fatal: could not resolve 'HEAD'</code>.</p>
 <h2>Common mistakes</h2>
 <ul>
 <li><strong>Forgetting quotes</strong> around the message with <code>-m</code>. Git reads the second word as a file name and fails.</li>
-<li><strong><code>git add .</code> with files you did not mean to include.</strong> Check <code>git status</code> first. Undo with <code>git restore --staged &lt;file&gt;</code>.</li>
+<li><strong><code>git add .</code> with files you did not mean to include.</strong> Check <code>git status</code> first. Undo with <code>git rm --cached &lt;file&gt;</code> while the repo has no commits yet.</li>
 <li><strong>Nothing happens on commit.</strong> <code>nothing to commit</code> means nothing is staged. Run <code>git add</code> first.</li>
 <li><strong>Misspelling the file name.</strong> Git says <code>pathspec 'indx.html' did not match any files</code>. Use Tab to complete names.</li>
 </ul>

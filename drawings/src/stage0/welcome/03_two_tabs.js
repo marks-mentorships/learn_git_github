@@ -19,5 +19,5 @@ text('do it',1000,235,44);
 arrow([[1110,440],[1000,475],[890,440]],{strokeWidth:3,stroke:BLUE});
 text('press v',1000,520,44,'middle',BLUE);
 text('Mac: Cmd + T opens a new tab',1000,760,52);
-text('Windows Terminal: Ctrl + Shift + T',1000,830,52);
+text('Windows Terminal: Ctrl + Shift + D',1000,830,52);
 signature();

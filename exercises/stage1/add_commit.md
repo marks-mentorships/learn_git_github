@@ -11,7 +11,7 @@ The folder `playground/add_commit` is a repo with no commits. It holds `index.ht
 
 ## Before you start
 
-Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + T**, pick Ubuntu). Then:
+Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shift + D**, which duplicates your Ubuntu tab). Then:
 
 ```bash
 cd ~/learn_git_github/playground/add_commit
@@ -67,7 +67,7 @@ git status
 - Their subjects are `Add homepage` and then `Add stylesheet`.
 - The first commit contains only `index.html`.
 - The second commit contains only `style.css`.
-- `notes-to-self.txt` is not tracked and is still untracked (nothing else is modified or staged).
+- `notes-to-self.txt` is not tracked and still shows as untracked (`??`) in `git status`.
 
 ## If it fails
 

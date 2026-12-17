@@ -4,17 +4,17 @@
 
 Git keeps your files in three places:
 
-1. The **working folder**: the files you edit.
+1. The **working tree**: the files you edit.
 2. The **staging area**: the changes you picked for the next commit (you filled it with `git add`).
 3. The **last commit**: the saved snapshot.
 
 A **diff** shows the difference between two of them. Which two depends on the flags.
 
-![Three boxes: working folder, staging area and last commit, joined by git add and git commit arrows. Under the first two, a bracket labelled git diff. Under the last two, a bracket labelled git diff --staged, highlighted.](../../images/stage2/diff_changes/01_three_places.png)
+![Three boxes: working tree, staging area and last commit, joined by git add and git commit arrows. Under the first two, a bracket labelled git diff. Under the last two, a bracket labelled git diff --staged, highlighted.](../../images/stage2/diff_changes/01_three_places.png)
 
 | Command | Compares |
 |---|---|
-| `git diff` | working folder with staging area (changes you have **not** staged) |
+| `git diff` | working tree with staging area (changes you have **not** staged) |
 | `git diff --staged` | staging area with last commit (what the next commit will hold) |
 | `git diff <commit> <commit>` | two commits |
 
@@ -29,6 +29,8 @@ git status
 ```
 On branch main
 Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
 	modified:   checkout.py
 	modified:   tax.py
 
@@ -114,7 +116,7 @@ git diff --staged
 
 shows the `tax.py` fix (what goes into the next commit). `git diff` shows only the debug print in `checkout.py`.
 
-![Two boxes. The working folder holds tax.py, highlighted as the fix, and checkout.py with a leftover DEBUG print. A blue arrow labelled git add tax.py moves tax.py into the staging area. checkout.py is labelled stays here, not staged.](../../images/stage2/diff_changes/03_stage_only_fix.png)
+![Two boxes. The working tree holds tax.py, highlighted as the fix, and checkout.py with a leftover DEBUG print. A blue arrow labelled git add tax.py moves tax.py into the staging area. checkout.py is labelled stays here, not staged.](../../images/stage2/diff_changes/03_stage_only_fix.png)
 
 ## Compare two commits
 
@@ -151,6 +153,8 @@ git add -p checkout.py
 - `q` quits and keeps what you already chose.
 - `s` splits a big hunk into smaller ones, when Git offers it.
 - `?` explains every letter.
+
+The exact letters in the prompt depend on your git version. Newer versions list more of them, and older ones list fewer. The common ones, `y`, `n`, `q` and `?`, are always there.
 
 If you stage a hunk by mistake, run `git restore --staged <file>` to unstage it. You learn more about undoing in Stage 3.
 

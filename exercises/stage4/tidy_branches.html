@@ -15,7 +15,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <h2>Goal</h2>
 <p>The folder has four branches: <code>main</code>, <code>add-footer</code>, <code>fix-typo</code> and <code>experiment</code>. Two of them are merged into <code>main</code>. Delete those two. Keep <code>experiment</code>, which has work that <code>main</code> does not.</p>
 <h2>Before you start</h2>
-<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + T</strong>, pick Ubuntu). Go to the exercise folder:</p>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab). Go to the exercise folder:</p>
 <pre><code class="language-bash">cd ~/learn_git_github/playground/tidy_branches
 </code></pre>
 <p>Press <code>x</code> in the course window any time to get a fresh copy of this folder.</p>
@@ -58,11 +58,11 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 </thead>
 <tbody>
 <tr>
-<td><code>error: the branch 'experiment' is not fully merged</code></td>
+<td><code>error: the branch 'experiment' is not fully merged</code> (older git: <code>error: The branch 'experiment' is not fully merged.</code>)</td>
 <td>That is correct. Do not delete <code>experiment</code>.</td>
 </tr>
 <tr>
-<td><code>error: cannot delete branch 'main' used by worktree</code></td>
+<td><code>error: cannot delete branch 'main' used by worktree at ...</code></td>
 <td>You tried to delete the branch you are on. Do not delete <code>main</code>.</td>
 </tr>
 <tr>

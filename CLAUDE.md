@@ -27,10 +27,12 @@ Read the reference pages first and match them: `../learn_terminal/lessons/stage7
 - Show the command, then say what each part does in a short list.
 - Show real output in code blocks. Learners compare what they see with what you show.
 - Use a consistent cast in examples and seeds: **Sam Lee** (the learner's teammate, default author), **Priya Shah**, **Diego Alvarez**, **Mei Chen**. Use `example.com` emails.
-- Where Mac and WSL differ, write both, as `**Mac:** ...` and `**WSL:** ...` lines. Common cases: the new-tab key (Mac **Cmd + T**, Windows Terminal **Ctrl + Shift + T**), opening a browser (`open` or `explorer.exe`; `gh browse` works on both), the clipboard (`pbcopy` or `clip.exe`), and the editor.
+- Where Mac and WSL differ, write both, as `**Mac:** ...` and `**WSL:** ...` lines. Common cases: the new-tab key (Mac **Cmd + T**; Windows Terminal **Ctrl + Shift + D**, which duplicates the current Ubuntu tab, because Ctrl + Shift + T opens the default profile, which may be PowerShell), opening a browser (`open` or `explorer.exe`; `gh browse` works on both), the clipboard (`pbcopy` or `clip.exe`), and the editor.
 - No filler words, no hype, and no em dashes.
 
 **Lesson page:** `# Title`, short sections with `##` headings, 3 or 4 drawings placed next to the text they explain, a `## Common mistakes` list, and the last line `Press \`n\` and do the exercise.` (exercises) or `Press \`n\` to move on.` (lesson-only items).
+
+Say **working tree** (git's own term), never "working folder".
 
 **Exercise page:** `# Exercise: ...`, then `## Goal`, `## Before you start` (open a second tab, `cd ~/learn_git_github/playground/<id>`), `## Steps` (numbered, bold step titles, one command block each, last step "Go back to the course window and press `v`."), `## What the verifier checks` (a bullet per rule, in plain words), `## If it fails` (a table: What you see | Fix), and `## After you pass`. Tell learners `x` gives a fresh copy of the playground folder.
 

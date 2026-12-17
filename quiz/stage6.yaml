@@ -1,0 +1,142 @@
+topic: stage6
+questions:
+- id: stage6_01
+  difficulty: easy
+  type: multiple_choice
+  prompt: What is a remote?
+  options:
+    a: Another copy of the repo kept elsewhere
+    b: A special branch that only exists on GitHub
+    c: A backup that Git deletes after each push
+    d: A setting that hides your commits from others
+  answer: a
+  explanation: 'A remote is another copy of the same repo, on GitHub, a server or even another folder. You send commits to it with `git push` and get commits from it with `git fetch` or `git pull`.
+
+    '
+  related_item: remotes_explained
+- id: stage6_02
+  difficulty: easy
+  type: multiple_choice
+  prompt: What does `origin` mean in `git push origin main`?
+  options:
+    a: The first commit ever made in the repo
+    b: The nickname for the remote you cloned from
+    c: The oldest branch that the project has
+    d: The folder where Git keeps all of the history
+  answer: b
+  explanation: '`origin` is the default nickname Git gives to the remote you cloned from. It stands for a URL. `git remote -v` shows which URL.
+
+    '
+  related_item: remotes_explained
+- id: stage6_03
+  difficulty: medium
+  type: multiple_choice
+  prompt: What is `origin/main`?
+  options:
+    a: A branch on GitHub that you edit directly
+    b: A second copy of your whole working folder
+    c: Your last-known copy of `main` on GitHub
+    d: A tag that marks the newest release on GitHub
+  answer: c
+  explanation: '`origin/main` is a remote-tracking branch. Git moves it when you fetch, pull or push, so it is a snapshot of the remote, not a live view. You never commit on it.
+
+    '
+  related_item: remotes_explained
+- id: stage6_04
+  difficulty: medium
+  type: multiple_choice
+  prompt: '`git fetch` finishes. Which of these changed?'
+  options:
+    a: Your `main` branch and your files
+    b: Only `origin/main`
+    c: Nothing at all, the commits stay on GitHub
+    d: The remote's `main` branch
+  answer: b
+  explanation: '`git fetch` downloads commits and moves `origin/main`. It leaves your `main` and your working files alone, so it is always safe. `git pull` adds a merge on top of a fetch.
+
+    '
+  related_item: remotes_explained
+- id: stage6_05
+  difficulty: medium
+  type: multiple_choice
+  prompt: '`git pull` is the same as which pair of commands?'
+  options:
+    a: '`git fetch` then `git push`'
+    b: '`git clone` then `git checkout`'
+    c: '`git add` then `git commit`'
+    d: '`git fetch` then `git merge`'
+  answer: d
+  explanation: '`git pull` fetches the remote''s new commits and merges `origin/main` into your current branch. That merge can be a fast-forward, a merge commit, or a conflict.
+
+    '
+  related_item: remotes_explained
+- id: stage6_06
+  difficulty: medium
+  type: multiple_choice
+  prompt: '`git status -sb` prints `## main...origin/main [ahead 1, behind 2]`. What does it mean?'
+  options:
+    a: 1 commit only you have, 2 commits only GitHub has
+    b: 2 commits only you have, 1 commit only GitHub has
+    c: You have 3 commits that are not pushed to GitHub yet
+    d: Your branch is level with GitHub after three fetches in a row
+  answer: a
+  explanation: 'Ahead counts your commits that the remote does not have. Behind counts the remote''s commits that you do not have. The numbers come from your last fetch.
+
+    '
+  related_item: remotes_explained
+- id: stage6_07
+  difficulty: easy
+  type: multiple_choice
+  prompt: What does `-u` do in `git push -u origin main`?
+  options:
+    a: It pushes every branch in the repo to GitHub
+    b: It forces the push over the remote's whole history
+    c: It links `main` to `origin/main` for later pushes
+    d: It undoes your last commit before pushing
+  answer: c
+  explanation: '`-u` is short for `--set-upstream`. It remembers that `main` goes with `origin/main`, so plain `git push`, `git pull` and `git status` know where to look. You need it once per branch.
+
+    '
+  related_item: local_remote
+- id: stage6_08
+  difficulty: medium
+  type: multiple_choice
+  prompt: '`server.git` is a bare repo. What is true about it?'
+  options:
+    a: It has no commits and no history yet
+    b: It has the history but no working files
+    c: It is read only for everyone who uses it
+    d: It can only be used with GitHub, not folders
+  answer: b
+  explanation: 'A bare repo stores the history and has no working folder, which is how servers keep shared repos. You push to it and pull from it, but you do not edit files inside it.
+
+    '
+  related_item: local_remote
+- id: stage6_09
+  difficulty: medium
+  type: multiple_choice
+  prompt: Your push prints `! [rejected] main -> main (fetch first)`. What now?
+  options:
+    a: Run `git push --force` to overwrite GitHub
+    b: Delete the repo and clone it again later
+    c: Run `git pull`, fix any conflict, then `git push`
+    d: Run `git reset --hard origin/main`, then push again
+  answer: c
+  explanation: 'The remote has commits you lack. Pull to merge them into your branch, resolve a conflict if there is one, then push. Forcing the push would delete your teammate''s commits from GitHub.
+
+    '
+  related_item: rejected_push
+- id: stage6_10
+  difficulty: hard
+  type: multiple_choice
+  prompt: You edit a file on github.com, then commit a different file on your laptop. You run `git pull` with `pull.rebase false`. What does Git create?
+  options:
+    a: Nothing, the push is blocked until you delete a commit
+    b: A conflict, because both sides changed `main`
+    c: A new branch called `origin` for GitHub's work
+    d: A merge commit that joins both commits
+  answer: d
+  explanation: 'The two commits touch different files, so Git merges them without help and makes a merge commit with two parents. A conflict only appears when both sides change the same lines of a file.
+
+    '
+  related_item: rejected_push

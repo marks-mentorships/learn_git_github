@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Set up git aliases</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Set up git aliases</h1>
+<h2>Goal</h2>
+<p>Make <code>git lg</code> draw the history of every branch, make <code>git st</code> print a short status, and turn on <code>push.autoSetupRemote</code>. You will test <code>git lg</code> in a repo with a merge and an unmerged branch.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + T</strong>, pick Ubuntu). Go to the exercise folder:</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/git_aliases
+</code></pre>
+<p>Press <code>x</code> in the course window any time to get a fresh copy of this folder. It does not undo the settings you save with <code>--global</code>. Those live in <code>~/.gitconfig</code>.</p>
+<h2>Steps</h2>
+<p><strong>1. Look at the history the long way.</strong> Press <strong>q</strong> if a pager opens.</p>
+<pre><code class="language-bash">git log --oneline --graph --all
+</code></pre>
+<p><strong>2. Make the alias <code>lg</code>.</strong></p>
+<pre><code class="language-bash">git config --global alias.lg &quot;log --oneline --graph --all&quot;
+</code></pre>
+<p><strong>3. Make the alias <code>st</code>.</strong></p>
+<pre><code class="language-bash">git config --global alias.st &quot;status -sb&quot;
+</code></pre>
+<p><strong>4. Turn on <code>push.autoSetupRemote</code>.</strong> It needs Git 2.37 or newer.</p>
+<pre><code class="language-bash">git config --global push.autoSetupRemote true
+</code></pre>
+<p><strong>5. Try both aliases.</strong> <code>git lg</code> must print the same graph as step 1, and <code>git st</code> prints <code>## main</code>.</p>
+<pre><code class="language-bash">git lg
+git st
+</code></pre>
+<p><strong>6.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>alias.lg</code> is set in your global config and runs <code>log</code> with <code>--oneline</code>, <code>--graph</code> and <code>--all</code>.</li>
+<li><code>alias.st</code> is set to <code>status -sb</code>.</li>
+<li><code>push.autoSetupRemote</code> is <code>true</code>.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git: 'lg' is not a git command</code></td>
+<td>The alias is not saved. Run the <code>git config --global alias.lg ...</code> command again.</td>
+</tr>
+<tr>
+<td>The verifier says <code>alias.lg</code> is missing</td>
+<td>You may have left out <code>--global</code>. Run the command again with <code>--global</code>.</td>
+</tr>
+<tr>
+<td>The alias runs <code>git log</code> and fails</td>
+<td>You typed <code>git</code> inside the quotes. Use <code>"log --oneline --graph --all"</code>.</td>
+</tr>
+<tr>
+<td><code>git lg</code> shows only some commits</td>
+<td><code>--all</code> is missing. Set the alias again with all three flags.</td>
+</tr>
+<tr>
+<td>The verifier says <code>push.autoSetupRemote</code> is missing</td>
+<td>Run <code>git config --global push.autoSetupRemote true</code>. Check with <code>git config --global --get push.autoSetupRemote</code>.</td>
+</tr>
+<tr>
+<td>You are stuck in a pager</td>
+<td>Press <strong>q</strong>.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

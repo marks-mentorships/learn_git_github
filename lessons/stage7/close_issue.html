@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Close an issue with a PR</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Close an issue with a PR</h1>
+<h2>Issues and PRs work together</h2>
+<p>An <strong>issue</strong> is a note on GitHub: a bug, a request, a task. You met <code>gh issue list</code> in learn_terminal. A PR is often the answer to an issue. GitHub can link the two, and close the issue by itself when the PR is merged.</p>
+<p>The loop:</p>
+<ol>
+<li>Write the issue. Note its number.</li>
+<li>Make a branch, do the work, push.</li>
+<li>Open a PR whose body says <code>Closes #N</code>.</li>
+<li>Merge the PR. The issue closes.</li>
+</ol>
+<p><img alt="Four boxes in a row: issue #2 Add a contributing guide, branch add-contributing, pull request with body Closes #2, merge squash and merge. Below, a blue arrow from a box issue #2 Open to a box issue #2 Closed, with the note that the merge closes it for you." src="../../images/stage7/close_issue/01_issue_to_pr.png" /></p>
+<h2>Create the issue</h2>
+<pre><code class="language-bash">gh issue create --title &quot;Add a contributing guide&quot; --body &quot;New contributors need to know how to send a change.&quot;
+</code></pre>
+<p>It prints the address of the new issue:</p>
+<pre><code class="language-text">https://github.com/your-name/git-learn-practice/issues/2
+</code></pre>
+<p>The number at the end is the issue number. Here it is <code>2</code>. Issues and PRs share one counter in a repo, so if your first PR was <code>#1</code>, your first issue is <code>#2</code>. Use the number you get, not mine.</p>
+<h2>Closing keywords</h2>
+<p>Put one of these words, then the number, in the <strong>body</strong> of the PR:</p>
+<pre><code class="language-text">Closes #2
+Fixes #2
+Resolves #2
+</code></pre>
+<ul>
+<li>The keyword can be any case. <code>closes</code>, <code>fixes</code> and <code>resolves</code> all work. So do <code>close</code>, <code>fix</code>, <code>resolve</code> and their past tenses.</li>
+<li>The <code>#2</code> must be the issue number in the same repo. For another repo, write <code>Closes your-name/other-repo#2</code>.</li>
+<li>One keyword per issue. <code>Closes #2, #3</code> only closes <code>#2</code>. Write <code>Closes #2, closes #3</code>.</li>
+<li>A keyword in a commit message works too, once that commit reaches the default branch.</li>
+</ul>
+<p><img alt="A PR page titled Add contributing guide whose body says Adds CONTRIBUTING.md with the steps to send a change, then Closes #2 highlighted, with Fixes #2 and Resolves #2 beside it. A blue arrow points at them from the note write it in the PR body." src="../../images/stage7/close_issue/02_keywords.png" /></p>
+<h2>Only the default branch counts</h2>
+<p>The issue closes when the PR merges into the <strong>default branch</strong>. That is <code>main</code> in your repo, the branch GitHub shows first. If a PR with <code>Closes #2</code> merges into another branch, the issue stays open.</p>
+<p>Before you merge, look at the PR page. When the link is set, GitHub writes <em>&ldquo;Successfully merging this pull request may close issue #2&rdquo;</em> and lists the issue in the <strong>Development</strong> panel on the right.</p>
+<p><img alt="Two PR boxes that both say Closes #2. The left one merges add-contributing into main, and below it issue #2: Closed is highlighted. The right one merges add-contributing into draft, and below it issue #2: Open is struck through." src="../../images/stage7/close_issue/03_default_branch.png" /></p>
+<h2>See the result</h2>
+<p>After you merge, check the issue:</p>
+<pre><code class="language-bash">gh issue view 2 --json state,closedByPullRequestsReferences
+</code></pre>
+<pre><code class="language-text">{&quot;closedByPullRequestsReferences&quot;:[{&quot;number&quot;:3, ...}],&quot;state&quot;:&quot;CLOSED&quot;}
+</code></pre>
+<p><code>state</code> is <code>CLOSED</code>, and <code>closedByPullRequestsReferences</code> lists the PR that closed it. If you close an issue by hand, that list is empty. The verifier uses this field to know the PR did the job.</p>
+<p>To see all closed issues, run <code>gh issue list --state closed</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Writing the keyword in the title.</strong> Put it in the PR body.</li>
+<li><strong>Using a word GitHub does not know.</strong> <code>Closing #2</code> or <code>Related to #2</code> links nothing. Use <code>Closes</code>.</li>
+<li><strong>Putting the number wrong.</strong> <code>Closes 2</code> without <code>#</code> does nothing.</li>
+<li><strong>Merging into a branch that is not <code>main</code>.</strong> The issue stays open.</li>
+<li><strong>Closing the issue by hand.</strong> It works, but the PR link is lost.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

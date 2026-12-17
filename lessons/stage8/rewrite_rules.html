@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Rewriting history safely</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Rewriting history safely</h1>
+<h2>Three commands, one effect</h2>
+<p>You have now used three ways to change commits that already exist:</p>
+<ul>
+<li><code>git commit --amend</code> fixes the last commit (Stage 3).</li>
+<li><code>git rebase main</code> replays your commits on a new base.</li>
+<li><code>git rebase -i</code> squashes, rewords or drops commits.</li>
+</ul>
+<p>They all do the same thing under the hood. Git never edits a commit. It makes <strong>new commits</strong> with new hashes, moves your branch to them, and leaves the old ones behind.</p>
+<p><img alt="A table with three rows. git commit --amend turns ed259b9 into 4602840. git rebase main turns 5d904fe into dfe149f. git rebase -i HEAD~4 turns four commits into one, 9f01003. The old commits are drawn dashed, the new ones solid." src="../../images/stage8/rewrite_rules/01_new_hashes.png" /></p>
+<p>On your own laptop this is harmless. The danger starts when somebody else has the old commits.</p>
+<h2>The golden rule</h2>
+<p><strong>Never rewrite commits that other people have already pulled.</strong></p>
+<p>Say Sam pushed <code>a1f3c9d</code> and Priya pulled it and wrote her own commit on top of it. Now Sam rebases. His <code>Add search page</code> has a new hash. Priya still has the old one underneath her work.</p>
+<p><img alt="Priya's copy: Add about page, a1f3c9d Add search page, e72b0a4 Priya add styles. Sam's copy after a rebase: Add about page and a new 7be10c3 Add search page, with the old a1f3c9d drawn dashed. Notes: same message, different commits, git cannot tell which one is right." src="../../images/stage8/rewrite_rules/02_shared_history.png" /></p>
+<p>Both histories have a commit called &ldquo;Add search page&rdquo;, but they are different commits. When they meet again, Git sees two histories that disagree. Merging them brings back duplicate commits, conflicts and a confusing log. Fixing it costs a teammate an hour.</p>
+<p>A simple map:</p>
+<table>
+<thead>
+<tr>
+<th>Where the commits are</th>
+<th>Rewrite?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only on your machine, not pushed</td>
+<td>Yes, freely</td>
+</tr>
+<tr>
+<td>Pushed to your own branch that nobody else uses</td>
+<td>Yes, then push with <code>--force-with-lease</code></td>
+</tr>
+<tr>
+<td>On <code>main</code>, or on a branch teammates use</td>
+<td>No. Use <code>git revert</code> (Stage 3)</td>
+</tr>
+</tbody>
+</table>
+<h2>You pushed, then rebased</h2>
+<p>Say you pushed <code>add-search</code>, then rebased it onto a newer <code>main</code>. A normal push is rejected, because your branch no longer continues what GitHub has:</p>
+<pre><code class="language-bash">git push
+</code></pre>
+<pre><code class="language-text"> ! [rejected]        add-search -&gt; add-search (non-fast-forward)
+error: failed to push some refs to 'github.com:you/git-learn-practice.git'
+</code></pre>
+<p>The fix is a <strong>forced push</strong>. There are two kinds. Use the safe one:</p>
+<pre><code class="language-bash">git push --force-with-lease
+</code></pre>
+<ul>
+<li><strong><code>--force</code></strong> overwrites the remote branch with yours, no questions asked.</li>
+<li><strong><code>--force-with-lease</code></strong> overwrites it only if the remote branch is still <strong>what you last saw</strong>. If somebody pushed in the meantime, it refuses.</li>
+</ul>
+<p><img alt="Two panels. git push --force: GitHub has Sam rebased and Priya fix typo. Sam, who has not fetched, forces 8c20ab1 and Priya's commit is gone. git push --force-with-lease: same start, but the push is refused with stale info, and Sam must fetch, rebase again and push." src="../../images/stage8/rewrite_rules/03_force.png" /></p>
+<p>When the lease fails, you see:</p>
+<pre><code class="language-text"> ! [rejected]        add-search -&gt; add-search (stale info)
+</code></pre>
+<p>That is the protection working. Run <code>git fetch</code>, look at what arrived, rebase onto it, and push again.</p>
+<p>Two details:</p>
+<ul>
+<li>Always write the full word. Never use plain <code>--force</code> out of habit, and never on <code>main</code>. GitHub can protect <code>main</code> against forced pushes, and many teams turn that on.</li>
+<li>The lease compares with your last <strong>fetch</strong>. If a tool fetched in the background and you never looked at the new commits, the lease passes. Run <code>git log origin/add-search</code> before you force if you share the branch.</li>
+</ul>
+<h2>The way back</h2>
+<p>A rewrite feels risky because you cannot see the old commits. They are still there.</p>
+<p><img alt="After git rebase main: add-search points at c56796d and dfe149f after Add footer, with HEAD. Below, the old commits 5d904fe and b9964cd drawn dashed, with a label ORIG_HEAD pointing at the old tip. A blue note says git reset --hard ORIG_HEAD puts add-search back." src="../../images/stage8/rewrite_rules/04_way_back.png" /></p>
+<p>Right after a rebase (or a merge, pull or reset), Git saves where <code>HEAD</code> was in a name called <strong><code>ORIG_HEAD</code></strong>. To undo the rebase you just made:</p>
+<pre><code class="language-bash">git reset --hard ORIG_HEAD
+</code></pre>
+<p>Your branch goes back to the old commits. <code>--hard</code> also resets your files, so commit or stash your work first.</p>
+<p><code>ORIG_HEAD</code> is overwritten by the next rebase, merge or reset. For anything older, use the <strong>reflog</strong>, a private log of every place <code>HEAD</code> has been. It is the subject of Stage 9. Old commits stay in Git for weeks before cleanup, so a bad rewrite is almost always fixable.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Rebasing <code>main</code>.</strong> Everyone&rsquo;s history depends on it. Rebase your feature branch onto <code>main</code>, not the other way round.</li>
+<li><strong>Using <code>--force</code> instead of <code>--force-with-lease</code>.</strong> One word longer, and it keeps a teammate&rsquo;s work safe.</li>
+<li><strong>Rewriting after a review has started.</strong> Reviewers comment on specific commits. If you squash during review, tell them, or wait until the review is done.</li>
+<li><strong>Forgetting the undo.</strong> <code>git reset --hard ORIG_HEAD</code> works only until your next rebase, merge or reset.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

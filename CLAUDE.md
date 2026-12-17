@@ -100,7 +100,7 @@ Stages 6, 7 and 11 use one private repo on the learner's own account, `git-learn
 
 GitHub exercises have no `seed/` folder and no solution script. Their exercise page's "Before you start" says `cd ~/git-learn-practice`, not the playground. To confirm a `gh` command, its `--json` fields and its `--jq` expression, run it read-only against a public repo that already has PRs, issues and releases, for example `gh pr list -R marks-mentorships/learn_terminal --state merged --json title,headRefName`. Never create, edit or merge anything.
 
-Every `gh` rule must name the repo: `gh ... -R "$(gh api user -q .login)/git-learn-practice" --json ... --jq ...`. Without `-R`, `gh` reads the course clone (`marks-mentorships/learn_git_github`) and the check can pass falsely. Local state is checked with `git_output` and `repo: "~/git-learn-practice"`. Confirm every `gh` flag with `gh <command> --help` before using it. These exercises have no solution script and cannot run in tests.
+Every `gh` rule must name the repo: `gh ... -R "$(gh api user -q .login)/git-learn-practice" --json ... --jq ...`. Two commands take it differently: `gh repo view` takes the repo as a positional argument, and `gh api` takes the login inside the path (`repos/$(gh api user -q .login)/git-learn-practice/...`). Without `-R`, `gh` reads the course clone (`marks-mentorships/learn_git_github`) and the check can pass falsely. Local state is checked with `git_output` and `repo: "~/git-learn-practice"`. Confirm every `gh` flag with `gh <command> --help` before using it. These exercises have no solution script and cannot run in tests.
 
 ## Quizzes
 

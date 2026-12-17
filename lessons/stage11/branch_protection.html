@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Branch protection and rulesets</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Branch protection and rulesets</h1>
+<p><code>main</code> is the branch everyone trusts. If one bad push lands there, everyone who pulls gets the problem. <strong>Rules</strong> let a repo owner say how <code>main</code> may change. GitHub then enforces the rules for everyone except people you put on a bypass list.</p>
+<p>This is a lesson with no exercise. The reason is in the plan table below.</p>
+<h2>Where the rules live</h2>
+<p>GitHub has two tools for this:</p>
+<ul>
+<li><strong>Rulesets</strong> are the newer one. You find them in <strong>Settings &gt; Rules &gt; Rulesets</strong>.</li>
+<li><strong>Branch protection rules</strong> are the older one, in <strong>Settings &gt; Branches</strong>.</li>
+</ul>
+<p>Both do the same job for the rules in this lesson. Use rulesets when you have a choice.</p>
+<p><img alt="A row of repo tabs with Settings highlighted. In the Settings sidebar, Rules is highlighted. An arrow leads to a Rulesets box, then a blue arrow to a New ruleset box with New branch ruleset. The caption reads Settings, Rules, Rulesets." src="../../images/stage11/branch_protection/01_settings_path.png" /></p>
+<p>To make one: open the repo on github.com (<code>gh browse</code> works on Mac and WSL), click <strong>Settings</strong>, then <strong>Rules</strong>, then <strong>Rulesets</strong>, then <strong>New ruleset</strong>, then <strong>New branch ruleset</strong>. Give it a name such as <code>protect-main</code>, set <strong>Enforcement status</strong> to <strong>Active</strong>, and add <code>main</code> as a target branch. Then choose rules. GitHub changes the menu names now and then. The idea stays the same.</p>
+<h2>The rules to know</h2>
+<p><img alt="A ruleset called protect-main with five ticked rules: require a pull request before merging, require approvals 1, require status checks to pass with the name check highlighted, block force pushes, restrict deletions. A blue arrow connects the check name to the job called check in ci.yml." src="../../images/stage11/branch_protection/03_rule_list.png" /></p>
+<ul>
+<li><strong>Require a pull request before merging.</strong> Nobody pushes straight to <code>main</code>. Every change comes in through a pull request, like the ones you made in Stage 7.</li>
+<li><strong>Require approvals.</strong> A pull request needs one or more approving reviews. The author cannot approve their own pull request, so a solo repo usually leaves this off.</li>
+<li><strong>Require status checks to pass.</strong> The pull request cannot merge until the checks you name are green. The name is the <strong>job name</strong> from your workflow. Your <code>ci.yml</code> has a job called <code>check</code>, so you would type <code>check</code>. This is what makes the CI from the last exercise useful: a red run blocks the merge.</li>
+<li><strong>Block force pushes.</strong> Nobody can rewrite <code>main</code>. A force push overwrites the commits on GitHub. On a shared branch it can destroy other people&rsquo;s work.</li>
+<li><strong>Restrict deletions.</strong> Nobody can delete <code>main</code>.</li>
+</ul>
+<p>Rulesets also have a <strong>bypass list</strong>. You can let repo admins skip the rules. On a repo you own alone, this is how you keep a way out.</p>
+<p><img alt="Two rows. Without rules, git push goes straight to main. With a ruleset, git push hits a highlighted barrier labelled blocked. The only road to main, in blue, goes from a branch and pull request, through ci passes and 1 approval, to merge." src="../../images/stage11/branch_protection/02_gate_on_main.png" /></p>
+<h2>Which repos get rules</h2>
+<p>The GitHub docs say that rulesets are available in public repositories with GitHub Free, and in public and private repositories with GitHub Pro, GitHub Team and GitHub Enterprise Cloud. The same sentence covers protected branches. This comes from the availability note on GitHub&rsquo;s <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets">About rulesets</a> page.</p>
+<p><img alt="A table of plans against repo types. Free: public repo yes, private repo not available (highlighted). Pro or Team: public yes, private yes. A blue label git-learn-practice is here points at the Free and private cell." src="../../images/stage11/branch_protection/04_plan_grid.png" /></p>
+<p>Your <code>git-learn-practice</code> repo is private, and you are on the Free plan, so the rules would not apply to it. That is why this stage has no exercise for them. The course does not ask you to make a repo public or to pay.</p>
+<p>When you work in a team on a paid plan, or on a public project of your own, set these up on day one. If you do not know your plan, ask the person who owns the GitHub organization.</p>
+<h2>What you do not need to remember</h2>
+<p>You do not need to set rules for this course. Remember the idea: GitHub can refuse a push, a force push, a deletion, or a merge with a red check. If a push to someone&rsquo;s <code>main</code> is rejected with a message about &ldquo;protected branch&rdquo; or &ldquo;repository rule violations&rdquo;, that is a rule doing its job. Open a pull request instead.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Typing the wrong check name.</strong> The rule needs the job name (<code>check</code>), not the workflow name (<code>CI</code>) and not the file name. GitHub lists checks that have run in the repo, so run the workflow once before you set the rule.</li>
+<li><strong>Locking yourself out.</strong> Requiring approvals on a repo with one person means nobody can merge. Require a pull request and status checks, and leave approvals at 0, or use the bypass list.</li>
+<li><strong>Leaving the ruleset on Disabled.</strong> A ruleset does nothing until <strong>Enforcement status</strong> is <strong>Active</strong>.</li>
+<li><strong>Expecting rules on a private Free repo.</strong> See the plan table. The docs list the feature for public repos only on the Free plan.</li>
+<li><strong>Trying to fix a rejected push with <code>--force</code>.</strong> A force push is also blocked on protected branches. Make a branch and a pull request.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

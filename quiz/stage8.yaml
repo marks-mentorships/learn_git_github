@@ -1,0 +1,169 @@
+topic: stage8
+questions:
+  - id: stage8_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You have unfinished edits and must switch branches. Which command puts them aside?"
+    options:
+      a: "`git reset --hard`"
+      b: "`git stash`"
+      c: "`git revert HEAD`"
+      d: "`git checkout .`"
+    answer: b
+    explanation: |
+      `git stash` saves your uncommitted edits on a shelf and leaves a clean folder. `git reset --hard` and `git checkout .` throw the edits away, and `git revert` is about commits, not edits.
+    related_item: stash_work
+
+  - id: stage8_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is the difference between `git stash pop` and `git stash apply`?"
+    options:
+      a: "`pop` also removes the entry from the stash list, `apply` keeps it"
+      b: "`apply` also removes the entry from the stash list, `pop` keeps it"
+      c: "`pop` restores only new files, `apply` only edited files"
+      d: "There is no difference, they are two names for one command"
+    answer: a
+    explanation: |
+      Both bring the edits back. `pop` drops the entry after it succeeds. `apply` leaves it on the shelf, so you can use it again or remove it later with `git stash drop`.
+    related_item: stash_work
+
+  - id: stage8_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You created a new file `notes.txt` and edited `search.html`. You run `git stash`. What happens to `notes.txt`?"
+    options:
+      a: "It is deleted"
+      b: "It is stashed along with the edit"
+      c: "It stays in the folder, because it is untracked"
+      d: "Git refuses to stash anything"
+    answer: c
+    explanation: |
+      Plain `git stash` takes changes to tracked files only. Add `-u` (`--include-untracked`) to put new files on the shelf too.
+    related_item: stash_work
+
+  - id: stage8_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You are on `add-search` and run `git rebase main`. What happens?"
+    options:
+      a: "`main` is moved on top of your commits"
+      b: "A merge commit is added to `add-search`"
+      c: "`main` and `add-search` are deleted and recreated"
+      d: "Your commits are replayed on top of `main`'s tip"
+    answer: d
+    explanation: |
+      Rebase takes the commits that only your branch has and replays them after `main`'s latest commit. `main` does not move, and no merge commit is made.
+    related_item: rebase_branch
+
+  - id: stage8_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "After a successful rebase, your commits have the same messages. What else is true?"
+    options:
+      a: "They have new hashes, because their parents changed"
+      b: "They keep their old hashes"
+      c: "They are marked with a rebase tag"
+      d: "They are copied to a backup branch"
+    answer: a
+    explanation: |
+      A commit hash covers the commit's parent. Replaying a commit on a new parent makes a new commit, so the hash changes even when the change and the message are identical.
+    related_item: rebase_branch
+
+  - id: stage8_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A rebase stops with a conflict. You fixed the file and ran `git add`. What is the next command?"
+    options:
+      a: "`git commit`"
+      b: "`git merge --continue`"
+      c: "`git rebase --continue`"
+      d: "`git push`"
+    answer: c
+    explanation: |
+      `git rebase --continue` records the fixed commit and replays the next one. If you want to cancel instead, `git rebase --abort` puts the branch back as it was.
+    related_item: rebase_branch
+
+  - id: stage8_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "In the todo list of `git rebase -i`, which word melts a commit into the one above it and drops its message?"
+    options:
+      a: "`pick`"
+      b: "`reword`"
+      c: "`drop`"
+      d: "`fixup`"
+    answer: d
+    explanation: |
+      `fixup` keeps the changes and throws away the message. `squash` also melts the commit but lets you edit the combined message. `drop` deletes the commit's changes entirely.
+    related_item: squash_commits
+
+  - id: stage8_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "In `git rebase -i HEAD~4`, where is the oldest of the four commits in the todo list?"
+    options:
+      a: "On the first line"
+      b: "On the last line"
+      c: "Wherever Git picks, the order is random"
+      d: "It is not shown, only the newest three are"
+    answer: a
+    explanation: |
+      The list runs oldest to newest, from top to bottom, the opposite of `git log`. That is why `squash` and `fixup` melt a line into the line above it.
+    related_item: squash_commits
+
+  - id: stage8_09
+    difficulty: hard
+    type: multiple_choice
+    prompt: "`release-1.0` has a bug fix that `main` needs, and two other commits it does not. Which command gets only the fix onto `main`?"
+    options:
+      a: "`git merge release-1.0`, while on `main`"
+      b: "`git cherry-pick <fix hash>`, while on `main`"
+      c: "`git rebase release-1.0`, while on `main`"
+      d: "`git stash pop`, while on `main`"
+    answer: b
+    explanation: |
+      Cherry-pick copies one commit onto the branch you are on and makes a new commit with a new hash. Merge and rebase would bring the other release commits too.
+    related_item: cherry_pick
+
+  - id: stage8_10
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does the `-x` option of `git cherry-pick` add?"
+    options:
+      a: "A flag that skips conflicts"
+      b: "A second copy on another branch"
+      c: "A line naming the source commit"
+      d: "A check that the commit has no tests missing"
+    answer: c
+    explanation: |
+      `-x` appends `(cherry picked from commit <hash>)` to the message. It is a trail, so people can find the original later.
+    related_item: cherry_pick
+
+  - id: stage8_11
+    difficulty: hard
+    type: multiple_choice
+    prompt: "You rebased `add-search`, which only you use, after pushing it. A plain `git push` is rejected. What is the safe fix?"
+    options:
+      a: "`git push --force`"
+      b: "`git push --force-with-lease`"
+      c: "Delete the branch on GitHub and rename it"
+      d: "`git pull`, then merge the old commits back"
+    answer: b
+    explanation: |
+      Your rewritten branch no longer continues what GitHub has, so a forced push is needed. `--force-with-lease` refuses if somebody pushed to the branch since you last fetched. Plain `--force` would erase their work.
+    related_item: rewrite_rules
+
+  - id: stage8_12
+    difficulty: hard
+    type: multiple_choice
+    prompt: "Which commits are safe to rewrite with amend or rebase?"
+    options:
+      a: "Any commit on `main`, once the tests pass"
+      b: "Commits that teammates have already pulled"
+      c: "Commits only you have, such as ones not yet pushed"
+      d: "Only the very first commit of a project"
+    answer: c
+    explanation: |
+      Rewriting makes new commits with new hashes. If nobody else has the old ones, nothing breaks. Once teammates build on them, rewriting forces everyone to untangle two histories.
+    related_item: rewrite_rules

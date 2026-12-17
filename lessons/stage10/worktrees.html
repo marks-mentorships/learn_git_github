@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git worktree</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git worktree</h1>
+<p>You are halfway through an edit on <code>main</code>. A bug report comes in, and the fix belongs on the branch <code>hotfix</code>. Git will not switch branches over your half-done work. The usual answer is <code>git stash</code>. A <strong>worktree</strong> is another answer: a second folder with a second branch checked out, from the same repo.</p>
+<p><img alt="Two folders. app/ has branch main and a half-done edit to about.txt and holds the real .git folder. hotfix/ has branch hotfix and a .git file that points back to app/.git. Both arrows lead to one shared history." src="../../images/stage10/worktrees/01_two_folders.png" /></p>
+<h2>Add a worktree</h2>
+<p>Run this inside the repo folder:</p>
+<pre><code class="language-bash">git worktree add ../hotfix hotfix
+</code></pre>
+<pre><code>Preparing worktree (checking out 'hotfix')
+HEAD is now at 19edd18 Add about text
+</code></pre>
+<ul>
+<li><code>git worktree add</code> makes a new folder and checks a branch out in it.</li>
+<li><code>../hotfix</code> is the path of the new folder. <code>..</code> means &ldquo;next to the current folder&rdquo;, so it sits beside <code>app/</code>.</li>
+<li><code>hotfix</code> is the existing branch to check out there.</li>
+</ul>
+<p>To make a new branch at the same time, add <code>-b</code>: <code>git worktree add -b fix-tax ../fix-tax</code>.</p>
+<p>The new folder is a normal project folder. Its <code>.git</code> is a small file that points back to the real one in <code>app/.git</code>. There is still only one history, so a commit made in either folder is visible from both.</p>
+<h2>Why not stash?</h2>
+<p><img alt="Two lists of steps. With stash: git stash, git switch hotfix, fix it and commit, git switch main, git stash pop. With a worktree: git worktree add ../hotfix hotfix, fix it and commit in ../hotfix, git worktree remove ../hotfix. The note says your edit in app/ never moved." src="../../images/stage10/worktrees/02_stash_vs_worktree.png" /></p>
+<p>With a worktree your half-done edit stays exactly where it was. Nothing is put away, so nothing can be forgotten or conflict when you bring it back. It also helps when you want to run two branches side by side, for example to compare two versions of an app.</p>
+<h2>See your worktrees</h2>
+<pre><code class="language-bash">git worktree list
+</code></pre>
+<pre><code>/Users/sam/learn_git_github/playground/worktrees/app     19edd18 [main]
+/Users/sam/learn_git_github/playground/worktrees/hotfix  19edd18 [hotfix]
+</code></pre>
+<p><img alt="The output of git worktree list: one line per folder with the folder path, the short commit hash and the branch in square brackets. The hotfix line is highlighted." src="../../images/stage10/worktrees/03_worktree_list.png" /></p>
+<p>Your paths start differently (<code>/home/sam/...</code> on WSL). Each line is a folder, the commit it is on, and its branch.</p>
+<h2>Work in it, then remove it</h2>
+<p><code>cd</code> into the new folder and work as usual: edit, <code>git add</code>, <code>git commit</code>. Those commits go on <code>hotfix</code>.</p>
+<p>When the work is merged and you no longer need the folder:</p>
+<pre><code class="language-bash">git worktree remove ../hotfix
+</code></pre>
+<ul>
+<li>It deletes the folder and forgets the worktree. The branch and its commits stay.</li>
+<li>It refuses if the folder has changes you have not committed. Add <code>--force</code> only if you really want to throw them away.</li>
+<li>If you deleted the folder by hand instead, run <code>git worktree prune</code> to clean up Git&rsquo;s list.</li>
+</ul>
+<h2>One branch, one folder</h2>
+<p>Git lets a branch be checked out in only one worktree at a time. Two folders on the same branch could overwrite each other&rsquo;s work.</p>
+<p><img alt="A box app/ on branch main and a box hotfix/ on branch hotfix. Running git switch hotfix inside app/ fails with: fatal: 'hotfix' is already used by worktree at an earlier path." src="../../images/stage10/worktrees/04_one_branch_one_folder.png" /></p>
+<p>If you try, Git stops with a message such as <code>fatal: 'hotfix' is already used by worktree at ...</code>. Older Git versions say <code>already checked out at</code> instead. Remove the other worktree first, or use a different branch.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Ran the command outside the repo.</strong> <code>fatal: not a git repository</code> means you are not inside the repo folder. <code>cd</code> into <code>app</code> first.</li>
+<li><strong>Path without <code>../</code>.</strong> <code>git worktree add hotfix hotfix</code> puts the new folder inside the current one. Put it beside the repo with <code>../hotfix</code>.</li>
+<li><strong>Deleted the folder with <code>rm</code> or Finder.</strong> The branch stays locked until you run <code>git worktree prune</code>.</li>
+<li><strong>Branch is already in use.</strong> Each branch can live in one folder only. Run <code>git worktree list</code> to see where.</li>
+<li><strong>WSL: worktree under <code>/mnt/c</code>.</strong> Keep both folders in your Linux home. Windows folders are slow and mix up file permissions.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

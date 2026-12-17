@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Your practice repo on GitHub</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Your practice repo on GitHub</h1>
+<h2>Goal</h2>
+<p>Create a private repo called <code>git-learn-practice</code> on your GitHub account. Clone it to <code>~/git-learn-practice</code>. Commit a <code>README.md</code> and push <code>main</code>.</p>
+<h2>Before you start</h2>
+<p>This exercise works on your own GitHub account, not in the course playground. Use a terminal tab (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + T</strong>, pick Ubuntu) and go to your home folder:</p>
+<pre><code class="language-bash">cd ~
+</code></pre>
+<p>Check that you are logged in to GitHub:</p>
+<pre><code class="language-bash">gh auth status
+</code></pre>
+<p>You should see <code>Logged in to github.com</code>. If not, go back to learn_terminal and run <code>gh auth login</code>.</p>
+<h2>Steps</h2>
+<p><strong>1. Create the repo and clone it.</strong> Run this from <code>~</code>.</p>
+<pre><code class="language-bash">gh repo create git-learn-practice --private --clone
+</code></pre>
+<p><strong>2. Go into the clone.</strong> It is empty.</p>
+<pre><code class="language-bash">cd ~/git-learn-practice
+git remote -v
+</code></pre>
+<p>You should see two <code>origin</code> lines that end in <code>git-learn-practice.git</code>.</p>
+<p><strong>3. Write the README and commit it.</strong></p>
+<pre><code class="language-bash">printf '# git-learn-practice\n' &gt; README.md
+git add README.md
+git commit -m &quot;Add README&quot;
+</code></pre>
+<p><strong>4. Push <code>main</code> and set the upstream.</strong></p>
+<pre><code class="language-bash">git push -u origin main
+</code></pre>
+<p><strong>5. Look at it on GitHub.</strong> The page should list <code>README.md</code> and say Private.</p>
+<pre><code class="language-bash">gh browse
+</code></pre>
+<p><strong>6.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>A repo named <code>git-learn-practice</code> exists on your GitHub account and is private.</li>
+<li><code>~/git-learn-practice</code> has an <code>origin</code> that points to your repo.</li>
+<li><code>README.md</code> is on GitHub&rsquo;s <code>main</code> branch.</li>
+<li>Your local <code>main</code> tracks <code>origin/main</code>.</li>
+<li>Your local <code>main</code> and <code>origin/main</code> are level (ahead 0, behind 0).</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Name already exists on this account</code></td>
+<td>The repo exists from an earlier try. Run <code>cd ~</code> and <code>gh repo clone git-learn-practice</code>, then continue at step 3.</td>
+</tr>
+<tr>
+<td><code>gh: command not found</code> or <code>not logged in</code></td>
+<td>Finish <code>gh auth login</code> from learn_terminal first.</td>
+</tr>
+<tr>
+<td><code>error: src refspec main does not match any</code></td>
+<td>You have no commit yet. Do step 3, then push.</td>
+</tr>
+<tr>
+<td><code>git branch --show-current</code> prints <code>master</code></td>
+<td>Run <code>git branch -M main</code>, then <code>git push -u origin main</code>.</td>
+</tr>
+<tr>
+<td><code>fatal: not a git repository</code></td>
+<td>You are not inside <code>~/git-learn-practice</code>. Run <code>cd ~/git-learn-practice</code>.</td>
+</tr>
+<tr>
+<td>The verifier says the repo is not private</td>
+<td>Run <code>gh repo edit git-learn-practice --visibility private --accept-visibility-change-consequences</code>, or change it under Settings on github.com.</td>
+</tr>
+<tr>
+<td><code>Permission denied</code> on push</td>
+<td>Your login is not set up. Run <code>gh auth status</code> and fix it as in learn_terminal.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>You now have a practice repo. The next two exercises and Stages 7 and 11 reuse it. Press <code>n</code> to move on.</p>
+</body>
+</html>

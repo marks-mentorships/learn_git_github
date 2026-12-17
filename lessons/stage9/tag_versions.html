@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tags: name a version</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Tags: name a version</h1>
+<h2>A tag is a fixed name</h2>
+<p>A branch name moves every time you commit. A <strong>tag</strong> never moves. It marks one commit for good, so people can say &ldquo;version 1.0&rdquo; and mean the same code forever. Teams tag releases.</p>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<pre><code>0f9ae69 Start 1.1 work
+dbadfc7 Release prep 1.0
+1f78e10 Add export
+aa3f522 Add search
+5852261 Release prep 0.9
+8a66ff9 Add login
+e83164a Add app skeleton
+</code></pre>
+<p><img alt="Six commits in a row. Tag v0.9 points at 5852261 Release prep 0.9 and tag v1.0.0 points at dbadfc7 Release prep 1.0, both highlighted. The branch main points at the newest commit, 0f9ae69. The tags stay put while main moves on." src="../../images/stage9/tag_versions/01_tags_on_commits.png" /></p>
+<h2>Two kinds of tag</h2>
+<p><strong>Lightweight tag.</strong> Just a name on a commit:</p>
+<pre><code class="language-bash">git tag v0.9 5852261
+</code></pre>
+<ul>
+<li><code>git tag</code> creates a tag.</li>
+<li><code>v0.9</code> is the name.</li>
+<li><code>5852261</code> is the commit to mark. Leave it out and Git tags the commit you are on (<code>HEAD</code>).</li>
+</ul>
+<p><strong>Annotated tag.</strong> A tag with its own record: who made it, when, and a message:</p>
+<pre><code class="language-bash">git tag -a v1.0.0 -m &quot;Version 1.0.0&quot; dbadfc7
+</code></pre>
+<ul>
+<li><code>-a</code> makes it annotated.</li>
+<li><code>-m "..."</code> is the message. Without <code>-m</code>, Git opens your editor.</li>
+</ul>
+<p>Use annotated tags for releases. GitHub releases (Stage 11) are built on them. Use lightweight tags for private bookmarks.</p>
+<p><img alt="Two boxes. Lightweight: the name v0.9 points at commit 5852261 Release prep 0.9. It is just a name on a commit, and cat-file -t prints commit. Annotated: a tag object holding tag v1.0.0, Sam Lee, 2026-01-05 and the message Version 1.0.0 points at commit dbadfc7. cat-file -t prints tag." src="../../images/stage9/tag_versions/02_light_vs_annotated.png" /></p>
+<h2>List and inspect tags</h2>
+<pre><code class="language-bash">git tag -l
+</code></pre>
+<pre><code>v0.9
+v1.0.0
+</code></pre>
+<p>Pattern: <code>git tag -l "v1.*"</code>. Show what a tag points at:</p>
+<pre><code class="language-bash">git show v1.0.0
+</code></pre>
+<pre><code>tag v1.0.0
+Tagger: Sam Lee &lt;sam@example.com&gt;
+Date:   Thu Dec 17 14:00:45 2026 +0700
+
+Version 1.0.0
+
+commit dbadfc7eb3112cac210d6a41f449969d2b3df0f5
+Author: Sam Lee &lt;sam@example.com&gt;
+Date:   Mon Jan 5 10:06:00 2026 +0000
+
+    Release prep 1.0
+...
+</code></pre>
+<p>An annotated tag shows its own header first. <code>Tagger</code> and <code>Date</code> are your name and the moment you made the tag. For a lightweight tag, <code>git show v0.9</code> goes straight to the commit.</p>
+<p>To see which kind a tag is:</p>
+<pre><code class="language-bash">git cat-file -t v0.9
+git cat-file -t v1.0.0
+</code></pre>
+<pre><code>commit
+tag
+</code></pre>
+<p><code>git log --oneline --decorate</code> also shows <code>(tag: v1.0.0)</code> next to commits. <code>git tag -n</code> prints each tag&rsquo;s message.</p>
+<h2>Use a tag</h2>
+<p>A tag works wherever a hash works:</p>
+<pre><code class="language-bash">git log -1 --format=%s v1.0.0
+git switch --detach v0.9
+</code></pre>
+<p>The second command puts <code>HEAD</code> on that release, a detached HEAD. Get back with <code>git switch main</code>.</p>
+<h2>Tags are not pushed by default</h2>
+<p><code>git push</code> sends commits and branches. It does <strong>not</strong> send tags. Your teammates cannot see <code>v1.0.0</code> until you push it by name:</p>
+<pre><code class="language-bash">git push origin v1.0.0
+</code></pre>
+<p>Stage 11 does this with the practice repo and makes a GitHub release. To remove a tag you made by mistake, use <code>git tag -d v0.9</code>.</p>
+<p><img alt="Your laptop holds main, v0.9 and v1.0.0. GitHub holds main only, with a highlighted note no tags here. git push sends the commits. git push origin v1.0.0, in blue, is how a tag travels. Stage 11 pushes tags." src="../../images/stage9/tag_versions/03_not_pushed.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Tagging the wrong commit.</strong> With no hash, the tag goes on <code>HEAD</code>. Run <code>git log --oneline</code> first, and name the commit.</li>
+<li><strong>Expecting <code>git push</code> to send tags.</strong> Push each one by name.</li>
+<li><strong>Using a lightweight tag for a release.</strong> It has no date, author or message. Add <code>-a</code> and <code>-m</code>.</li>
+<li><strong>Reusing a tag name.</strong> Git refuses with <code>already exists</code>. Pick a new version, or delete the old tag if nobody has it yet.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

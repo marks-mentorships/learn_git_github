@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Your practice repo on GitHub</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Your practice repo on GitHub</h1>
+<h2>One repo for the next three stages</h2>
+<p>You will make one repo on your own GitHub account and use it for Stages 6, 7 and 11. Each exercise builds on the one before. The repo is called <code>git-learn-practice</code>. It is <strong>private</strong>: only you can see it. Nothing you do there affects anyone else.</p>
+<p>You will only create it and clone it once. The folder lives at <code>~/git-learn-practice</code>, in your home folder, not inside the course folder.</p>
+<h2>One command makes the repo and the clone</h2>
+<p>You met <code>gh</code> in learn_terminal. It can create a repo on GitHub and clone it in one go. Run it from your home folder:</p>
+<pre><code class="language-bash">cd ~
+gh repo create git-learn-practice --private --clone
+</code></pre>
+<ul>
+<li><code>gh repo create git-learn-practice</code> makes a new repo with that name on your account.</li>
+<li><code>--private</code> keeps it hidden from everyone else.</li>
+<li><code>--clone</code> copies it to a new folder in the current directory. That is why you run it from <code>~</code>.</li>
+</ul>
+<pre><code class="language-text">✓ Created repository sam/git-learn-practice on github.com
+  https://github.com/sam/git-learn-practice
+Cloning into 'git-learn-practice'...
+warning: You appear to have cloned an empty repository.
+</code></pre>
+<p>The warning is expected. The repo has no commits yet.</p>
+<p><img alt="A command gh repo create git-learn-practice --private --clone with two arrows. Arrow 1 creates a private empty repo on github.com. Arrow 2 clones it to ~/git-learn-practice. A blue arrow marks origin as the link from the clone back to GitHub." src="../../images/stage6/practice_repo/01_create_clone.png" /></p>
+<p>The clone already has <code>origin</code> set. Check it:</p>
+<pre><code class="language-bash">cd ~/git-learn-practice
+git remote -v
+</code></pre>
+<pre><code class="language-text">origin  https://github.com/sam/git-learn-practice.git (fetch)
+origin  https://github.com/sam/git-learn-practice.git (push)
+</code></pre>
+<h2>Make the first commit and push it</h2>
+<p>An empty repo has no <code>main</code> yet. The first commit creates it. Make a <code>README.md</code>, commit it, and push:</p>
+<pre><code class="language-bash">printf '# git-learn-practice\n' &gt; README.md
+git add README.md
+git commit -m &quot;Add README&quot;
+git push -u origin main
+</code></pre>
+<pre><code class="language-text">To https://github.com/sam/git-learn-practice.git
+ * [new branch]      main -&gt; main
+branch 'main' set up to track 'origin/main'.
+</code></pre>
+<p><code>* [new branch]</code> means GitHub had no <code>main</code> and now has one. Your hashes will differ from the ones in the pictures.</p>
+<p><img alt="Left, your laptop with README.md and commit c7e9a02 Add README on main. Right, GitHub after the push with README.md and the same commit. A blue arrow labelled git push -u origin main joins them." src="../../images/stage6/practice_repo/02_first_push.png" /></p>
+<h2>What -u does</h2>
+<p><code>-u</code> links your local <code>main</code> to <code>origin/main</code> (its upstream). You only need it on the first push of a branch. After that, <code>git push</code>, <code>git pull</code> and <code>git status</code> need no extra words.</p>
+<p><img alt="Left, first time: git push -u origin main, where origin is the remote, main is the branch, and -u remembers the pair, linking main and origin/main with two blue arrows. Right, every time after: git push, git pull and git status need no names." src="../../images/stage6/practice_repo/03_upstream.png" /></p>
+<h2>See it on GitHub</h2>
+<p>Open the repo in your browser:</p>
+<pre><code class="language-bash">gh browse
+</code></pre>
+<p>You should see <code>README.md</code> and a <strong>Private</strong> label next to the repo name. If no browser opens (this can happen on WSL), run <code>gh browse --no-browser</code>. It prints the URL, and you paste it into any browser.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Running <code>gh repo create</code> in the wrong folder.</strong> The clone lands in whatever folder you are in. Go to <code>~</code> first.</li>
+<li><strong>Making the repo public.</strong> <code>--private</code> matters. Public means everyone on the internet can read it.</li>
+<li><strong>Skipping the commit.</strong> <code>git push</code> on an empty repo says <code>error: src refspec main does not match any</code>. There is nothing to push yet. Commit first.</li>
+<li><strong>Leaving out <code>-u</code>.</strong> The push still works, but later <code>git pull</code> asks you to name the remote and branch.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

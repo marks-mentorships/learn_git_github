@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Squash four commits into one</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Squash four commits into one</h1>
+<h2>Goal</h2>
+<p><code>add-footer</code> has four messy commits: &ldquo;wip&rdquo;, &ldquo;wip 2&rdquo;, &ldquo;fix typo&rdquo; and &ldquo;really done&rdquo;. Turn them into one commit called <strong>Add footer</strong>. The files at the tip must not change.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + T</strong>, pick Ubuntu). Go to the exercise folder:</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/squash_commits
+</code></pre>
+<p>Press <code>x</code> in the course window any time to get a fresh copy of this folder. The setup also made a tag <code>before-squash</code> on the old tip. The verifier compares your result with it. Do not delete it.</p>
+<h2>Steps</h2>
+<p><strong>1. Look at the log.</strong> Four commits sit on top of <code>Add about page</code>.</p>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<pre><code class="language-text">1cf16ea (HEAD -&gt; add-footer, tag: before-squash) really done
+4bdc5f5 fix typo
+1886810 wip 2
+1c63d8b wip
+15b7505 (main) Add about page
+5dcd98d Add home page
+</code></pre>
+<p><strong>2. Open the interactive rebase</strong> for the last 4 commits.</p>
+<pre><code class="language-bash">git rebase -i HEAD~4
+</code></pre>
+<p><strong>3. Edit the todo list.</strong> Change the first word of each line, so it reads:</p>
+<pre><code class="language-text">reword 1c63d8b wip
+fixup 1886810 wip 2
+fixup 4bdc5f5 fix typo
+fixup 1cf16ea really done
+</code></pre>
+<p>Leave the hashes and the rest of each line alone. Save and close.</p>
+<ul>
+<li><strong>nano:</strong> <strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong>.</li>
+<li><strong>VS Code:</strong> save the file, then close its tab.</li>
+</ul>
+<p><strong>4. Write the new message.</strong> Git opens the editor again with <code>wip</code>. Replace it with <code>Add footer</code>, then save and close the same way.</p>
+<p><strong>5. Check.</strong> One commit, with your message, on top of <code>Add about page</code>.</p>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<p><strong>6. Prove the files did not change.</strong> The next command prints nothing.</p>
+<pre><code class="language-bash">git diff --name-only before-squash add-footer
+</code></pre>
+<p><strong>7.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>add-footer</code> has exactly one commit that <code>main</code> lacks.</li>
+<li>That commit&rsquo;s subject is exactly <code>Add footer</code>.</li>
+<li>The files on <code>add-footer</code> are the same as at the tag <code>before-squash</code>.</li>
+<li>The tag <code>before-squash</code> still exists.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You are stuck in nano</td>
+<td><strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong>.</td>
+</tr>
+<tr>
+<td><code>cannot 'fixup' without a previous commit</code></td>
+<td>The top line must be <code>reword</code> or <code>pick</code>. Edit the list again.</td>
+</tr>
+<tr>
+<td>The editor did not open again for the message</td>
+<td>You used <code>fixup</code> on every line, including the first. Run <code>git commit --amend -m "Add footer"</code>.</td>
+</tr>
+<tr>
+<td>Rebase stopped with a conflict</td>
+<td>Run <code>git rebase --abort</code>, press <code>x</code>, and start again. Do not reorder the lines.</td>
+</tr>
+<tr>
+<td>The subject is still <code>wip</code></td>
+<td>Run <code>git commit --amend -m "Add footer"</code>.</td>
+</tr>
+<tr>
+<td>The verifier says the files differ</td>
+<td>Press <code>x</code> and start again. Squash must not change files.</td>
+</tr>
+<tr>
+<td><code>fatal: not a git repository</code></td>
+<td>You are in the wrong folder. Run the <code>cd</code> command from &ldquo;Before you start&rdquo;.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

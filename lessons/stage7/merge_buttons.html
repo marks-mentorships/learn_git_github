@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Merge, squash or rebase?</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Merge, squash or rebase?</h1>
+<h2>Three buttons</h2>
+<p>On a PR page, the green <strong>Merge pull request</strong> button has an arrow next to it. It offers three ways to merge:</p>
+<ul>
+<li><strong>Create a merge commit</strong> (<code>gh pr merge --merge</code>)</li>
+<li><strong>Squash and merge</strong> (<code>gh pr merge --squash</code>)</li>
+<li><strong>Rebase and merge</strong> (<code>gh pr merge --rebase</code>)</li>
+</ul>
+<p>All three put the PR&rsquo;s changes into <code>main</code>. They differ in what the history of <code>main</code> looks like afterwards. To see it, take one small project. <code>main</code> has three commits. The branch <code>add-search</code> has two more commits, and <code>main</code> also got <code>Add contact page</code> after the branch started. Here is what each button leaves behind. The hashes come from a sample run, yours will differ.</p>
+<p><img alt="A dropdown on a PR page: the Merge pull request button with an arrow, and below it three options: Create a merge commit (keeps every commit plus a join), Squash and merge (many commits become 1, highlighted), Rebase and merge (replays commits, no join). Under each, the matching gh pr merge flag." src="../../images/stage7/merge_buttons/01_three_buttons.png" /></p>
+<h2>1. Create a merge commit</h2>
+<p>GitHub does a three-way merge, the same as <code>git merge --no-ff</code> on your computer. Every commit of the branch stays, and a new <strong>merge commit</strong> joins the two lines.</p>
+<pre><code class="language-bash">git log --oneline --graph
+</code></pre>
+<pre><code class="language-text">*   d455706 Merge pull request #3 from sam/add-search
+|\
+| * 1c352fa Add search styles
+| * a9d7c7b Add search page
+* | e684b94 Add contact page
+|/
+* 42d319a Add about page
+* 1cc74f5 Add home page
+</code></pre>
+<p>The merge commit has two parents. Its message is <code>Merge pull request #3 from sam/add-search</code>.</p>
+<p><img alt="Commit boxes: 42d319a Add about page on the left, e684b94 Add contact page above and a9d7c7b Add search page then 1c352fa Add search styles below, and a highlighted merge commit d455706 Merge pull request #3 with arrows to both e684b94 and 1c352fa, labelled two parents." src="../../images/stage7/merge_buttons/02_merge_commit.png" /></p>
+<ul>
+<li><strong>Good:</strong> nothing is rewritten. You see exactly when the PR landed and every step of the work.</li>
+<li><strong>Bad:</strong> the graph gets busy. Every PR adds a loop and a merge commit.</li>
+</ul>
+<h2>2. Squash and merge</h2>
+<p>GitHub takes all the commits of the branch and makes <strong>one</strong> new commit on <code>main</code> with the same final changes. The branch&rsquo;s own commits do not reach <code>main</code>.</p>
+<pre><code class="language-text">* b71840d Add search (#3)
+* e684b94 Add contact page
+* 42d319a Add about page
+* 1cc74f5 Add home page
+</code></pre>
+<p>The message is the PR title with the PR number added. (If the PR has just one commit, GitHub uses that commit&rsquo;s message.) You can edit the message before you confirm.</p>
+<p><img alt="Top row: main with 42d319a Add about page, e684b94 Add contact page and a highlighted b71840d Add search (#3), labelled one commit, one parent. Bottom row: the branch add-search with a9d7c7b Add search page and 1c352fa Add search styles, with a note that these two never reach main." src="../../images/stage7/merge_buttons/03_squash.png" /></p>
+<ul>
+<li><strong>Good:</strong> <code>main</code> is one line, one commit per PR. To undo a PR, you revert one commit. Messy work-in-progress commits like <code>fix typo again</code> disappear.</li>
+<li><strong>Bad:</strong> the detail is gone from <code>main</code>. You cannot cherry-pick a single step of the work. And Git does not see your local branch as merged (see Stage 4: <code>git branch -d</code> refuses, <code>git branch -D</code> forces).</li>
+</ul>
+<h2>3. Rebase and merge</h2>
+<p>GitHub copies each commit of the branch onto the tip of <code>main</code>, one after the other, and moves <code>main</code> forward. Nothing joins, nothing is squashed.</p>
+<pre><code class="language-text">* 1886287 Add search styles
+* 4d9ed6a Add search page
+* e684b94 Add contact page
+* 42d319a Add about page
+* 1cc74f5 Add home page
+</code></pre>
+<p>The graph is a straight line, with every commit of the branch. But those commits are <strong>copies</strong>. They have new hashes (<code>4d9ed6a</code> instead of <code>a9d7c7b</code>), because a commit&rsquo;s hash depends on its parent, and the parent changed. Stage 8 teaches rebase in full.</p>
+<p><img alt="A straight line of five commits: 42d319a Add about page, e684b94 Add contact page, and two highlighted new commits 4d9ed6a Add search page and 1886287 Add search styles. Below, the old commits a9d7c7b and 1c352fa with arrows up to their copies, labelled copied as new commits." src="../../images/stage7/merge_buttons/04_rebase.png" /></p>
+<ul>
+<li><strong>Good:</strong> a straight, readable history with each commit kept.</li>
+<li><strong>Bad:</strong> hashes change, so your local copy of the branch no longer matches <code>main</code>. Delete the branch after the merge and do not reuse it. If the branch cannot be replayed without a conflict, GitHub greys this button out.</li>
+</ul>
+<h2>Which one do teams pick?</h2>
+<table>
+<thead>
+<tr>
+<th>Team habit</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Small PRs, one idea each, messy commit messages along the way</td>
+<td><strong>Squash and merge</strong>. The most common choice.</td>
+</tr>
+<tr>
+<td>Long-lived branches where each commit matters, or you need to show when a branch landed</td>
+<td><strong>Create a merge commit</strong></td>
+</tr>
+<tr>
+<td>Careful commits, each one clean and tested, and a team that wants a straight line</td>
+<td><strong>Rebase and merge</strong></td>
+</tr>
+</tbody>
+</table>
+<p>There is no right answer. Use the style the repo asks for. If you are unsure, squash.</p>
+<p>A repo owner can allow only some of the buttons. Go to the repo <strong>Settings</strong>, then <strong>General</strong>, scroll to <strong>Pull Requests</strong>, and tick or untick <strong>Allow merge commits</strong>, <strong>Allow squash merging</strong> and <strong>Allow rebase merging</strong>. If only one is allowed, the button shows only that one. If you try <code>gh pr merge --merge</code> when it is off, you get an error that says the style is not allowed.</p>
+<p><strong>Mac:</strong> run <code>gh browse --settings</code> to open the Settings page.</p>
+<p><strong>WSL:</strong> run <code>gh browse --settings -n</code> and open the address it prints in Windows.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Picking a style because the button is green.</strong> The default button is the one the repo set. Read the label before you click.</li>
+<li><strong>Reusing a branch after a squash or rebase merge.</strong> Your old commits are not in <code>main</code>. Start a new branch from <code>main</code>.</li>
+<li><strong>Using merge commits and expecting a straight line.</strong> You get loops. That is how that style looks.</li>
+<li><strong>Thinking squash loses your work.</strong> The final changes are all in <code>main</code>. Only the step-by-step commits are left out.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

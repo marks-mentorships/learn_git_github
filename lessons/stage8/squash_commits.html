@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Squash commits with interactive rebase</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Squash commits with interactive rebase</h1>
+<h2>The problem</h2>
+<p>You worked on a footer all afternoon and committed often. The log looks like this:</p>
+<pre><code class="language-text">1cf16ea really done
+4bdc5f5 fix typo
+1886810 wip 2
+1c63d8b wip
+15b7505 Add about page
+</code></pre>
+<p>Four commits, one idea. Nobody reviewing your PR needs to read &ldquo;wip&rdquo;. You want one commit called &ldquo;Add footer&rdquo;, with the same final files.</p>
+<p><strong>Squashing</strong> means melting several commits into one. You do it with <strong>interactive rebase</strong>.</p>
+<p><img alt="Top: a line of five commits, Add about page, wip, wip 2, fix typo, really done. Bottom: Add about page followed by one commit, Add footer. A blue arrow labelled rebase -i HEAD~4 joins them. A note says the diff against the old tip is empty." src="../../images/stage8/squash_commits/01_four_to_one.png" /></p>
+<h2>Open the todo list</h2>
+<pre><code class="language-bash">git rebase -i HEAD~4
+</code></pre>
+<ul>
+<li><code>-i</code> means interactive: Git shows you a plan before it does anything.</li>
+<li><code>HEAD~4</code> means &ldquo;the last 4 commits&rdquo;. Git rewrites those four and leaves older ones alone.</li>
+</ul>
+<p>Git opens your editor (the one you set in <code>ready_check</code>) with a <strong>todo list</strong>. The <strong>oldest</strong> commit is on top, the opposite of <code>git log</code>:</p>
+<pre><code class="language-text">pick 1c63d8b wip
+pick 1886810 wip 2
+pick 4bdc5f5 fix typo
+pick 1cf16ea really done
+
+# Rebase 15b7505..1cf16ea onto 15b7505 (4 commands)
+# ...
+</code></pre>
+<p>Newer Git versions write <code># wip</code> with a <code>#</code> before each subject. It does not matter.</p>
+<p>Each line is a command: the word, the commit, its message. Git runs the list from top to bottom. You edit the <strong>first word</strong> of each line.</p>
+<p><img alt="The todo file in nano: four lines starting with pick. A swipe highlights the word pick on each line. Under it, the edited version: reword on wip, then fixup on the other three." src="../../images/stage8/squash_commits/02_todo.png" /></p>
+<h2>The five words</h2>
+<p><img alt="A table of the todo words. pick keeps the commit. reword keeps it and changes the message. squash melds it into the commit above and lets you edit both messages. fixup melds it into the commit above and drops its message. drop deletes the commit." src="../../images/stage8/squash_commits/03_commands.png" /></p>
+<p>You can type <code>p</code>, <code>r</code>, <code>s</code>, <code>f</code> or <code>d</code> instead of the full word. The list also teaches the rule: <code>squash</code> and <code>fixup</code> always melt a commit into the line <strong>above</strong> it. The top line cannot be <code>squash</code> or <code>fixup</code>.</p>
+<h2>Squash four commits into &ldquo;Add footer&rdquo;</h2>
+<p>Keep the top commit, give it a good message, and fixup the rest into it:</p>
+<pre><code class="language-text">reword 1c63d8b wip
+fixup 1886810 wip 2
+fixup 4bdc5f5 fix typo
+fixup 1cf16ea really done
+</code></pre>
+<p>Save and close the todo file:</p>
+<p><strong>nano (default):</strong> <strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong>.</p>
+<p><strong>VS Code</strong> (if <code>ready_check</code> set <code>code --wait</code>): the todo opens as a tab. Press <strong>Cmd + S</strong> (Mac) or <strong>Ctrl + S</strong> (WSL), then close the tab with <strong>Cmd + W</strong> or <strong>Ctrl + W</strong>. Git waits for you to close it.</p>
+<p>Git starts working through the list. At <code>reword</code> it opens the editor again with the old message <code>wip</code>. Replace it with:</p>
+<pre><code class="language-text">Add footer
+</code></pre>
+<p>Save and close again. Git finishes:</p>
+<pre><code class="language-text">Successfully rebased and updated refs/heads/add-footer.
+</code></pre>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<pre><code class="language-text">03c39da (HEAD -&gt; add-footer) Add footer
+15b7505 (main) Add about page
+5dcd98d Add home page
+</code></pre>
+<p>Your hash will differ. The four commits became one.</p>
+<p><strong>squash instead of fixup:</strong> <code>squash</code> keeps every message. Git opens the editor once at the end with all four messages stacked. Delete what you do not want and write the one subject you do. Use <code>squash</code> when the old messages hold something worth keeping.</p>
+<h2>If you get lost</h2>
+<ul>
+<li><strong>Wrong list, or you want to start over:</strong> delete every line of the todo and save, or run <code>git rebase --abort</code> while the rebase is running. The branch goes back as it was.</li>
+<li><strong>After it finished and you hate the result:</strong> <code>git reset --hard ORIG_HEAD</code> puts the branch back. The next lesson explains it.</li>
+<li><strong>Same files, any route:</strong> <code>git reset --soft HEAD~4</code> followed by <code>git commit -m "Add footer"</code> gives the same result without an editor. <code>--soft</code> moves the branch back and keeps all your changes staged.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Putting <code>fixup</code> on the top line.</strong> Git says &ldquo;cannot &lsquo;fixup&rsquo; without a previous commit&rdquo;. Make the top line <code>pick</code> or <code>reword</code>.</li>
+<li><strong>Counting <code>HEAD~N</code> wrong.</strong> Use <code>git log --oneline</code> first. Count the commits you want to melt.</li>
+<li><strong>Squashing commits that were already pushed.</strong> The remote copy still has the four old commits, and a plain <code>git push</code> is rejected. See &ldquo;Rewriting history safely&rdquo;.</li>
+<li><strong>Leaving the message as <code>wip</code>.</strong> The whole point is a clean message. Use <code>reword</code>, or edit the squash message.</li>
+<li><strong>Closing the editor without saving.</strong> Git reads the file when the editor exits. Save first.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

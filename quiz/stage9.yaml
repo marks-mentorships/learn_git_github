@@ -1,0 +1,167 @@
+topic: stage9
+questions:
+  - id: stage9_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You ran `git reset --hard HEAD~1` and the last commit vanished from `git log`. Which command lists it so you can get its hash?"
+    options:
+      a: "`git log --all`"
+      b: "`git reflog`"
+      c: "`git status`"
+      d: "`git revert HEAD`"
+    answer: b
+    explanation: |
+      `git reflog` is the diary of where `HEAD` has been, so the commit you reset away is still listed. `git log` follows branches, and no branch reaches the lost commit any more.
+    related_item: reflog_rescue
+
+  - id: stage9_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`git reflog` shows `f109120 HEAD@{1}: commit: Add pricing page`. You want to keep that commit without moving `main`. Which command?"
+    options:
+      a: "`git reset --hard f109120`"
+      b: "`git revert f109120`"
+      c: "`git tag rescue f109120`"
+      d: "`git branch rescue f109120`"
+    answer: d
+    explanation: |
+      `git branch rescue <hash>` puts a new branch name on the lost commit and leaves `main` alone. `reset --hard` would move your current branch and rewrite your files. A tag would also keep the commit, but a branch is what you can commit on and merge.
+    related_item: reflog_rescue
+
+  - id: stage9_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A teammate lost a commit on their own laptop. Your `git reflog` has no line for it. Why can't your reflog help them?"
+    options:
+      a: "It is local, so it only knows your own computer"
+      b: "It is wiped by every git push to GitHub"
+      c: "It only keeps entries made on the main branch"
+      d: "Only the owner of the repo is allowed to read it"
+    answer: a
+    explanation: |
+      The reflog lives in your own `.git` folder. `git push` does not send it and a fresh clone starts empty. Entries also expire, after 90 days by default.
+    related_item: reflog_rescue
+
+  - id: stage9_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A bug appeared somewhere in the last 100 commits. About how many tests does `git bisect` need to find the first bad commit?"
+    options:
+      a: "About 7"
+      b: "About 50"
+      c: "About 100"
+      d: "About 25"
+    answer: a
+    explanation: |
+      Bisect halves the range with every test: 100, 50, 25, 12, 6, 3, 2, 1. That is about seven steps, because binary search grows with the logarithm of the number of commits.
+    related_item: bisect_bug
+
+  - id: stage9_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You are bisecting. You test the commit Git picked, and the bug is there. Which command do you run?"
+    options:
+      a: "`git bisect skip`"
+      b: "`git bisect good`"
+      c: "`git bisect bad`"
+      d: "`git bisect reset`"
+    answer: c
+    explanation: |
+      The bug is present, so the commit is bad. `bad` tells Git the bug is in this commit or an earlier one in the range. `good` is for a commit where the code works. `reset` ends the whole bisect.
+    related_item: bisect_bug
+
+  - id: stage9_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`git bisect run ./check.sh` calls the script on each commit. What does a script exit code of `0` tell Git?"
+    options:
+      a: "The commit is bad"
+      b: "The commit cannot be tested, skip it"
+      c: "Stop the bisect"
+      d: "The commit is good"
+    answer: d
+    explanation: |
+      Exit code `0` means good. Codes `1` to `127` (except `125`) mean bad. `125` means skip this commit. Your script only has to exit with the right number.
+    related_item: bisect_bug
+
+  - id: stage9_07
+    difficulty: easy
+    type: multiple_choice
+    prompt: "`git status` prints `HEAD detached at 8a66ff9`. What does it mean?"
+    options:
+      a: "The repository is damaged"
+      b: "HEAD points at a commit, not at a branch"
+      c: "Your last commit failed"
+      d: "You have merge conflicts"
+    answer: b
+    explanation: |
+      Detached means `HEAD` points straight at a commit instead of a branch name. It happens when you check out a hash or a tag, and during a bisect. It is not an error.
+    related_item: detached_head
+
+  - id: stage9_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You are on a detached HEAD and made a commit you want to keep. What do you run before you leave?"
+    options:
+      a: "`git commit --amend`"
+      b: "`git switch main`"
+      c: "`git push`"
+      d: "`git switch -c my-work`"
+    answer: d
+    explanation: |
+      `git switch -c my-work` makes a branch at the current commit and attaches `HEAD` to it. If you switch to `main` first, no name points at the commit and it is easy to lose.
+    related_item: detached_head
+
+  - id: stage9_09
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You checked out the tag `v1.0.0` to run the old release. You never made a branch. Is it safe to do `git switch main` afterwards?"
+    options:
+      a: "No, switching away deletes the tag v1.0.0"
+      b: "No, git deletes the release files for good"
+      c: "Yes, you made no commits, so nothing is lost"
+      d: "Yes, but only after running git bisect reset"
+    answer: c
+    explanation: |
+      Looking around on a detached HEAD changes nothing. The tag stays, and `git switch main` takes you back. Git only warns you when you leave commits behind.
+    related_item: detached_head
+
+  - id: stage9_10
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which command makes an annotated tag called `v1.0.0` on the commit `dbadfc7`?"
+    options:
+      a: "`git tag v1.0.0 dbadfc7`"
+      b: "`git tag --list v1.0.0 dbadfc7`"
+      c: "`git branch -f v1.0.0 dbadfc7`"
+      d: "`git tag -a v1.0.0 dbadfc7`"
+    answer: d
+    explanation: |
+      `-a` makes the tag annotated. Add `-m "message"` to skip the editor that Git opens for the message. Without `-a`, `git tag v1.0.0 dbadfc7` makes a lightweight tag, which is only a name. `--list` shows tags and `branch` makes a branch.
+    related_item: tag_versions
+
+  - id: stage9_11
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`git cat-file -t v0.9` prints `commit`. What kind of tag is `v0.9`?"
+    options:
+      a: "An annotated tag"
+      b: "A lightweight tag"
+      c: "A branch"
+      d: "A remote tag"
+    answer: b
+    explanation: |
+      A lightweight tag is just a name that points straight at a commit, so `cat-file -t` reports `commit`. An annotated tag is its own object, so it reports `tag`.
+    related_item: tag_versions
+
+  - id: stage9_12
+    difficulty: medium
+    type: multiple_choice
+    prompt: "After you create the tag `v1.0.0`, a plain `git push` sends it to GitHub."
+    options:
+      a: "True"
+      b: "False"
+    answer: b
+    explanation: |
+      `git push` sends commits and branches only. Push a tag by name with `git push origin v1.0.0`. Stage 11 does that.
+    related_item: tag_versions

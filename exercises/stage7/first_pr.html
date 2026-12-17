@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Open a pull request</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Open a pull request</h1>
+<h2>Goal</h2>
+<p>Add an <code>about.md</code> file on a new branch called <code>add-about</code>, push the branch, and open a pull request titled <code>Add about page</code> into <code>main</code>. Leave the PR open. You merge it in the next exercise.</p>
+<h2>Before you start</h2>
+<p>This exercise uses your practice repo, not a playground folder. Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + T</strong>, pick Ubuntu). Go to the repo:</p>
+<pre><code class="language-bash">cd ~/git-learn-practice
+</code></pre>
+<p>You should have <code>README.md</code>, <code>notes.md</code> and <code>todo.md</code> on <code>main</code>, all pushed in Stage 6.</p>
+<h2>Steps</h2>
+<p><strong>1. Update <code>main</code>.</strong> Start every branch from an up-to-date <code>main</code>.</p>
+<pre><code class="language-bash">git switch main &amp;&amp; git pull
+</code></pre>
+<p>It should print <code>Already up to date.</code></p>
+<p><strong>2. Make the branch.</strong></p>
+<pre><code class="language-bash">git switch -c add-about
+</code></pre>
+<p><strong>3. Write <code>about.md</code>.</strong> This puts two lines in a new file.</p>
+<pre><code class="language-bash">printf '# About\n\nThis repo is where I practise Git and GitHub.\n' &gt; about.md
+</code></pre>
+<p><strong>4. Commit it.</strong></p>
+<pre><code class="language-bash">git add about.md
+git commit -m &quot;Add about page&quot;
+</code></pre>
+<p><strong>5. Push the branch with <code>-u</code>.</strong></p>
+<pre><code class="language-bash">git push -u origin add-about
+</code></pre>
+<p>The output ends with <code>branch 'add-about' set up to track 'origin/add-about'.</code></p>
+<p><strong>6. Open the PR.</strong> Pick one way.</p>
+<ul>
+<li><strong>With <code>gh</code>:</strong></li>
+</ul>
+<pre><code class="language-bash">gh pr create --title &quot;Add about page&quot; --body &quot;Adds about.md with a short description of the repo.&quot;
+</code></pre>
+<ul>
+<li><strong>On the web:</strong> run <code>gh browse</code> (WSL: <code>gh browse -n</code>), click <strong>Compare &amp; pull request</strong>, keep the title <code>Add about page</code>, and press <strong>Create pull request</strong>.</li>
+</ul>
+<p><strong>7. See it.</strong></p>
+<pre><code class="language-bash">gh pr list
+</code></pre>
+<p>You should see one open PR called <code>Add about page</code> from <code>add-about</code>.</p>
+<p><strong>8.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>Your practice repo <code>git-learn-practice</code> has an <strong>open</strong> pull request whose branch is <code>add-about</code>.</li>
+<li>That PR is titled exactly <code>Add about page</code>.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a pull request for branch "add-about" into branch "main" already exists</code></td>
+<td>You already opened it. Run <code>gh pr list</code> and move on.</td>
+</tr>
+<tr>
+<td><code>you must first push the current branch to a remote</code></td>
+<td>Run <code>git push -u origin add-about</code>, then <code>gh pr create</code> again.</td>
+</tr>
+<tr>
+<td><code>fatal: A branch named 'add-about' already exists</code></td>
+<td>Run <code>git switch add-about</code> and carry on from step 3.</td>
+</tr>
+<tr>
+<td><code>gh pr create</code> asks &ldquo;Where should we push the &lsquo;add-about&rsquo; branch?&rdquo;</td>
+<td>You skipped step 5. Pick <code>origin</code>, or press <code>Ctrl + C</code> and run the push yourself.</td>
+</tr>
+<tr>
+<td>The verifier says there is no open PR titled <code>Add about page</code></td>
+<td>The title is different. Run <code>gh pr edit --title "Add about page"</code>.</td>
+</tr>
+<tr>
+<td>The verifier says the PR is not open</td>
+<td>The PR was merged or closed. Run <code>gh pr list --state all</code>. If it is closed, run <code>gh pr reopen add-about</code>.</td>
+</tr>
+<tr>
+<td><code>gh: no git remotes found</code> or it names a different repo</td>
+<td>You are in the wrong folder. Run the <code>cd</code> command from &ldquo;Before you start&rdquo;.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Leave the PR open. Press <code>n</code> to move on.</p>
+</body>
+</html>

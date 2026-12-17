@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Tag two releases</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Tag two releases</h1>
+<h2>Goal</h2>
+<p>A small project has seven commits. Two of them prepare releases. Tag the commit <code>Release prep 0.9</code> with a <strong>lightweight</strong> tag <code>v0.9</code>, and the commit <code>Release prep 1.0</code> with an <strong>annotated</strong> tag <code>v1.0.0</code>.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows: <strong>Ctrl + Shift + T</strong>, pick Ubuntu).</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/tag_versions
+git log --oneline
+git tag -l
+</code></pre>
+<p>You see seven commits and no tags.</p>
+<h2>Steps</h2>
+<p><strong>1. Find the two commits.</strong> Note the hash of <code>Release prep 0.9</code> and of <code>Release prep 1.0</code>.</p>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<p><strong>2. Make the lightweight tag.</strong> Replace <code>HASH09</code> with the hash of <code>Release prep 0.9</code>.</p>
+<pre><code class="language-bash">git tag v0.9 HASH09
+</code></pre>
+<p><strong>3. Make the annotated tag.</strong> Replace <code>HASH10</code> with the hash of <code>Release prep 1.0</code>.</p>
+<pre><code class="language-bash">git tag -a v1.0.0 -m &quot;Version 1.0.0&quot; HASH10
+</code></pre>
+<p><strong>4. Check them.</strong></p>
+<pre><code class="language-bash">git tag -l
+git show v1.0.0
+git cat-file -t v0.9
+git cat-file -t v1.0.0
+git log --oneline --decorate
+</code></pre>
+<p>You should see <code>commit</code> for <code>v0.9</code> and <code>tag</code> for <code>v1.0.0</code>. In the log, <code>(tag: v0.9)</code> sits on <code>Release prep 0.9</code> and <code>(tag: v1.0.0)</code> on <code>Release prep 1.0</code>.</p>
+<p><strong>5.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>v0.9</code> is a lightweight tag: <code>git cat-file -t v0.9</code> prints <code>commit</code>.</li>
+<li><code>v0.9</code> points at the commit <code>Release prep 0.9</code>.</li>
+<li><code>v1.0.0</code> is an annotated tag: <code>git cat-file -t v1.0.0</code> prints <code>tag</code>.</li>
+<li><code>v1.0.0</code> points at the commit <code>Release prep 1.0</code>.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fatal: tag 'v0.9' already exists</code></td>
+<td>Delete it with <code>git tag -d v0.9</code> and make it again on the right commit.</td>
+</tr>
+<tr>
+<td><code>cat-file -t v1.0.0</code> prints <code>commit</code></td>
+<td>You left out <code>-a</code>. Run <code>git tag -d v1.0.0</code> and use <code>git tag -a v1.0.0 -m "Version 1.0.0" HASH10</code>.</td>
+</tr>
+<tr>
+<td>The tag is on <code>Start 1.1 work</code></td>
+<td>You did not name a commit, so Git used <code>HEAD</code>. Delete the tag and give the hash.</td>
+</tr>
+<tr>
+<td>Git opens an editor</td>
+<td>You left out <code>-m</code>. Type a message, save and close. In <code>nano</code>, press <strong>Ctrl + O</strong>, <strong>Enter</strong>, then <strong>Ctrl + X</strong>.</td>
+</tr>
+<tr>
+<td><code>fatal: Failed to resolve ... as a valid ref</code></td>
+<td>The hash has a typo. Copy it from <code>git log --oneline</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>x</code> any time you want a fresh copy of the playground folder. Press <code>n</code> to move on.</p>
+</body>
+</html>

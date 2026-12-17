@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tags and releases on GitHub</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Tags and releases on GitHub</h1>
+<p>In Stage 9 you made a <strong>tag</strong>: a name stuck on one commit, such as <code>v1.0.0</code>. It lived on your laptop. Now you will send it to GitHub and turn it into a <strong>release</strong>.</p>
+<p><img alt="Three commits in a row, with a tag box v1.0.0 pointing at the newest one. A blue arrow labelled built on leads to a highlighted Release v1.0.0 card with a What's Changed list and source code downloads." src="../../images/stage11/releases/01_tag_vs_release.png" /></p>
+<ul>
+<li>A <strong>tag</strong> is a name on one commit. It is part of the Git history.</li>
+<li>A <strong>release</strong> is a page on github.com built on a tag. It has a title, notes about what changed, and files to download.</li>
+</ul>
+<p>A release needs a tag, but a tag does not need a release. People use releases to say &ldquo;this version is ready to use&rdquo;.</p>
+<h2>Make an annotated tag</h2>
+<pre><code class="language-bash">git tag -a v1.0.0 -m &quot;First release&quot;
+</code></pre>
+<ul>
+<li><code>-a</code> makes an <strong>annotated</strong> tag. It stores who tagged, when, and your message.</li>
+<li><code>-m</code> is the message.</li>
+</ul>
+<p>Check what you made:</p>
+<pre><code class="language-bash">git cat-file -t v1.0.0
+</code></pre>
+<pre><code>tag
+</code></pre>
+<p><code>tag</code> means annotated. A plain <code>git tag v1.0.0</code> makes a <strong>lightweight</strong> tag and prints <code>commit</code>. Releases should use annotated tags.</p>
+<h2>Send the tag to GitHub</h2>
+<p>A normal <code>git push</code> never sends tags. Push the tag by name:</p>
+<pre><code class="language-bash">git push origin v1.0.0
+</code></pre>
+<pre><code> * [new tag]         v1.0.0 -&gt; v1.0.0
+</code></pre>
+<p><code>git push origin --tags</code> sends every tag you have. It is faster to type, and it also sends tags you forgot about. Prefer the name.</p>
+<h2>Create the release</h2>
+<pre><code class="language-bash">gh release create v1.0.0 --title &quot;v1.0.0&quot; --generate-notes --verify-tag
+</code></pre>
+<ul>
+<li><code>v1.0.0</code> is the tag the release is built on.</li>
+<li><code>--title "v1.0.0"</code> is the heading on the page.</li>
+<li><code>--generate-notes</code> asks GitHub to write the notes. It lists the pull requests merged since the last release, with their authors. Pushes that did not go through a pull request do not appear.</li>
+<li><code>--verify-tag</code> stops if the tag is not on GitHub yet. Without it, <code>gh</code> makes a plain tag for you on the newest commit. That is a lightweight tag you did not choose.</li>
+</ul>
+<p><code>gh</code> prints the address of the new page:</p>
+<pre><code>https://github.com/your-name/git-learn-practice/releases/tag/v1.0.0
+</code></pre>
+<p>Open it with <code>gh release view v1.0.0 --web</code>. Every release also gets <strong>Source code</strong> downloads (zip and tar.gz). GitHub builds them from the tag.</p>
+<p><img alt="Three boxes left to right. Step 1, tag: git tag -a v1.0.0 -m &quot;First release&quot;, on your laptop. Step 2, push the tag: git push origin v1.0.0, now GitHub has it. Step 3, release: gh release create v1.0.0 with title and generate-notes, the page on github.com, highlighted." src="../../images/stage11/releases/03_three_steps.png" /></p>
+<h2>Version numbers</h2>
+<p>Most projects number versions as <strong>MAJOR.MINOR.PATCH</strong>. This is called <strong>semantic versioning</strong>.</p>
+<p><img alt="The version 1.4.2 split into three parts, with the first digit highlighted. Under it: MAJOR breaks old users, example 1.4.2 to 2.0.0. MINOR is a new feature where the old still works, example 1.4.2 to 1.5.0. PATCH is a bug fix only, example 1.4.2 to 1.4.3." src="../../images/stage11/releases/02_semver.png" /></p>
+<ul>
+<li><strong>PATCH</strong> goes up for a bug fix. <code>1.4.2</code> becomes <code>1.4.3</code>.</li>
+<li><strong>MINOR</strong> goes up for a new feature that does not break anything. <code>1.4.2</code> becomes <code>1.5.0</code>. PATCH goes back to 0.</li>
+<li><strong>MAJOR</strong> goes up for a change that can break people who use your project. <code>1.4.2</code> becomes <code>2.0.0</code>.</li>
+</ul>
+<p>Your first release is <code>v1.0.0</code>. The <code>v</code> is part of the tag name, by habit. It is not part of the number.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Lightweight tag by mistake.</strong> <code>git tag v1.0.0</code> without <code>-a</code> prints <code>commit</code> from <code>git cat-file -t</code>. Delete it with <code>git tag -d v1.0.0</code> and make it again with <code>-a</code>.</li>
+<li><strong>Forgot to push the tag.</strong> The release page then has no tag to point at, or <code>--verify-tag</code> stops you. Run <code>git push origin v1.0.0</code>.</li>
+<li><strong><code>fatal: tag 'v1.0.0' already exists</code>.</strong> You made it already. Check with <code>git tag -l</code>. To redo it, delete it with <code>git tag -d v1.0.0</code> first.</li>
+<li><strong>Tagging the wrong commit.</strong> A tag sits on the commit you have checked out. Run <code>git switch main</code> and <code>git pull</code> first.</li>
+<li><strong><code>release not found</code> when you view it.</strong> Check the spelling of the tag. It is case sensitive: <code>v1.0.0</code>, not <code>V1.0.0</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Merge a pull request</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Merge a pull request</h1>
+<h2>Goal</h2>
+<p>Squash-merge your open PR <code>Add about page</code>, delete its branch, and pull the result so <code>about.md</code> is on your local <code>main</code>.</p>
+<h2>Before you start</h2>
+<p>This exercise uses your practice repo. Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + T</strong>, pick Ubuntu) and go to the repo:</p>
+<pre><code class="language-bash">cd ~/git-learn-practice
+</code></pre>
+<p>The PR from the last exercise must still be open. Check:</p>
+<pre><code class="language-bash">gh pr list
+</code></pre>
+<p>You should see <code>Add about page</code> on branch <code>add-about</code>.</p>
+<h2>Steps</h2>
+<p><strong>1. Merge the PR.</strong> This squashes the commit into <code>main</code> and deletes the branch.</p>
+<pre><code class="language-bash">gh pr merge add-about --squash --delete-branch
+</code></pre>
+<p>It prints three lines that start with a check mark: <code>Squashed and merged</code>, <code>Deleted local branch</code>, <code>Deleted remote branch</code>.</p>
+<p><strong>2. Go to <code>main</code> and pull.</strong></p>
+<pre><code class="language-bash">git switch main
+git pull
+</code></pre>
+<p>You should see <code>Fast-forward</code> and <code>about.md | 3 +++</code>.</p>
+<p><strong>3. Check the files.</strong></p>
+<pre><code class="language-bash">ls
+</code></pre>
+<p><code>about.md</code> is in the list.</p>
+<p><strong>4. Check the history.</strong> The newest commit is <code>Add about page (#1)</code>, and the branch is gone.</p>
+<pre><code class="language-bash">git log --oneline -3
+git branch
+</code></pre>
+<p>Only <code>main</code> is left in <code>git branch</code>.</p>
+<p><strong>5.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>Your practice repo <code>git-learn-practice</code> has a <strong>merged</strong> pull request from the branch <code>add-about</code>, titled <code>Add about page</code>.</li>
+<li><code>about.md</code> is on your <strong>local</strong> <code>main</code>.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>no pull requests found for branch "add-about"</code></td>
+<td>The PR was already merged on the website, or you are in the wrong folder. Run <code>gh pr list --state all</code>.</td>
+</tr>
+<tr>
+<td><code>gh</code> asks &ldquo;What merge method would you like to use?&rdquo;</td>
+<td>You left out <code>--squash</code>. Pick <strong>Squash and merge</strong> with the arrow keys.</td>
+</tr>
+<tr>
+<td>The verifier says the PR is not merged</td>
+<td>Run <code>gh pr list --state open</code>. If it is still open, run the merge command again.</td>
+</tr>
+<tr>
+<td>The verifier says <code>about.md</code> is not on <code>main</code></td>
+<td>You did not pull. Run <code>git switch main</code> and <code>git pull</code>.</td>
+</tr>
+<tr>
+<td><code>error: Your local changes would be overwritten</code> on pull</td>
+<td>You have uncommitted edits. Run <code>git status</code>, commit or restore them, then pull.</td>
+</tr>
+<tr>
+<td><code>fatal: not a git repository</code></td>
+<td>You are in the wrong folder. Run the <code>cd</code> command from &ldquo;Before you start&rdquo;.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

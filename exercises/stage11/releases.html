@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Publish release v1.0.0</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Publish release v1.0.0</h1>
+<h2>Goal</h2>
+<p>Tag the current <code>main</code> of <code>git-learn-practice</code> as <code>v1.0.0</code> with an annotated tag, push the tag, and create a GitHub release from it.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + T</strong>, pick Ubuntu). This exercise uses your practice repo, not the playground:</p>
+<pre><code class="language-bash">cd ~/git-learn-practice
+</code></pre>
+<p>There is no seeded folder, so <code>x</code> has nothing to reset.</p>
+<h2>Steps</h2>
+<p><strong>1. Start from an up-to-date <code>main</code>.</strong></p>
+<pre><code class="language-bash">git switch main
+git pull
+</code></pre>
+<p><strong>2. Make an annotated tag.</strong></p>
+<pre><code class="language-bash">git tag -a v1.0.0 -m &quot;First release&quot;
+</code></pre>
+<p><strong>3. Confirm it is annotated.</strong> The answer must be <code>tag</code>, not <code>commit</code>.</p>
+<pre><code class="language-bash">git cat-file -t v1.0.0
+</code></pre>
+<p><strong>4. Push the tag.</strong></p>
+<pre><code class="language-bash">git push origin v1.0.0
+</code></pre>
+<p><strong>5. Create the release.</strong></p>
+<pre><code class="language-bash">gh release create v1.0.0 --title &quot;v1.0.0&quot; --generate-notes --verify-tag
+</code></pre>
+<p><code>gh</code> prints the address of the release page.</p>
+<p><strong>6. Look at it.</strong></p>
+<pre><code class="language-bash">gh release view v1.0.0 --web
+</code></pre>
+<p>This opens your browser on the release page. If nothing opens, copy the address from step 5.</p>
+<p><strong>7.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>In <code>~/git-learn-practice</code>, <code>v1.0.0</code> is an annotated tag.</li>
+<li>GitHub has the annotated tag <code>v1.0.0</code> for <code>git-learn-practice</code>, so you pushed it.</li>
+<li>A release named by the tag <code>v1.0.0</code> exists in your <code>git-learn-practice</code> repo.</li>
+<li>The release is published, not a draft.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fatal: tag 'v1.0.0' already exists</code></td>
+<td>The tag is there already. Check it with <code>git cat-file -t v1.0.0</code>. If it says <code>commit</code>, delete it with <code>git tag -d v1.0.0</code> and redo step 2.</td>
+</tr>
+<tr>
+<td>Step 3 prints <code>commit</code></td>
+<td>You made a lightweight tag. Run <code>git tag -d v1.0.0</code>, then step 2 again with <code>-a</code>.</td>
+</tr>
+<tr>
+<td>Step 5 says the tag does not exist</td>
+<td>You skipped step 4. Run <code>git push origin v1.0.0</code>, then step 5.</td>
+</tr>
+<tr>
+<td><code>a release with the same tag name already exists</code></td>
+<td>The release is done. Run <code>gh release view v1.0.0</code> to see it, then press <code>v</code>.</td>
+</tr>
+<tr>
+<td><code>git push</code> of the tag is rejected</td>
+<td>A tag named <code>v1.0.0</code> is already on GitHub. Run <code>git push origin --delete v1.0.0</code>, then push again.</td>
+</tr>
+<tr>
+<td>The verifier says <code>release not found</code></td>
+<td>Check you are not in the wrong repo: <code>gh repo view --json name --jq .name</code> must print <code>git-learn-practice</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

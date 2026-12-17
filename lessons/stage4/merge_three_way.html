@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Merge commits</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Merge commits</h1>
+<h2>When both branches moved</h2>
+<p>In the last page, only the branch had new commits. Real teams are busier. While <code>add-search</code> was being built, someone also added a contact page to <code>main</code>. Now both lines have commits the other lacks.</p>
+<p><img alt="A fork. 15b7505 is the parent of bb23581 on main and of 5d904fe, then b9964cd, on add-search. After the merge, a new commit 5430c9d on main has two arrows: one to bb23581 and one to b9964cd." src="../../images/stage4/merge_three_way/01_two_parents.png" /></p>
+<p><code>main</code> cannot slide forward: it has its own commit. So Git makes a new commit whose job is to join the two lines. This is a <strong>merge commit</strong>. It has <strong>two parents</strong>: the tip of <code>main</code> and the tip of <code>add-search</code>.</p>
+<h2>Run the merge</h2>
+<p>Stand on <code>main</code>, then merge:</p>
+<pre><code class="language-bash">git switch main
+git merge add-search
+</code></pre>
+<p>Git opens your editor (<code>nano</code>, from the setup in Stage 0) with a ready message:</p>
+<pre><code>Merge branch 'add-search'
+# Please enter a commit message to explain why this merge is necessary,
+# especially if it merges an updated upstream into a topic branch.
+#
+# Lines starting with '#' will be ignored, and an
+# empty message aborts the commit.
+</code></pre>
+<p>The first line is a good message. Keep it, or change it.</p>
+<ul>
+<li><strong>Save:</strong> press <strong>Ctrl + O</strong>, then <strong>Enter</strong>.</li>
+<li><strong>Exit:</strong> press <strong>Ctrl + X</strong>.</li>
+</ul>
+<p>This works the same on Mac and WSL. If your editor is VS Code (<code>code --wait</code>), save the tab and close it.</p>
+<p><img alt="The nano editor showing the merge message, with notes: keep or change the first line, Ctrl+O then Enter to save, Ctrl+X to exit, or skip the editor with git merge add-search --no-edit." src="../../images/stage4/merge_three_way/03_editor_screen.png" /></p>
+<p>To skip the editor and accept the ready message, add <code>--no-edit</code>:</p>
+<pre><code class="language-bash">git merge add-search --no-edit
+</code></pre>
+<p>Either way, Git prints:</p>
+<pre><code>Merge made by the 'ort' strategy.
+ search.css  | 1 +
+ search.html | 2 ++
+ 2 files changed, 3 insertions(+)
+ create mode 100644 search.css
+ create mode 100644 search.html
+</code></pre>
+<p><code>ort</code> is just the name of Git&rsquo;s default merge method.</p>
+<p>Why did this go smoothly? The two branches changed <strong>different files</strong>. Git can combine them without help. When both change the same lines, you get a conflict. That is Stage 5.</p>
+<h2>See the result</h2>
+<pre><code class="language-bash">git log --oneline --graph
+</code></pre>
+<pre><code>*   5430c9d (HEAD -&gt; main) Merge branch 'add-search'
+|\
+| * b9964cd (add-search) Add search styles
+| * 5d904fe Add search page
+* | bb23581 Add contact page
+|/
+* 15b7505 Add about page
+* 5dcd98d Add home page
+</code></pre>
+<p>Read it from the top:</p>
+<ul>
+<li><code>*</code> is a commit. The top one is the merge commit.</li>
+<li><code>|\</code> is where the line <strong>forks</strong> into two: the merge commit&rsquo;s two parents.</li>
+<li>The left column is <code>main</code>. The right column is <code>add-search</code>.</li>
+<li><code>|/</code> is where the two lines <strong>start from</strong> the same commit.</li>
+</ul>
+<p><img alt="The git log graph with the merge commit on top, a fork opening at the backslash and closing at the slash, and labels for main work and add-search work." src="../../images/stage4/merge_three_way/02_log_graph_map.png" /></p>
+<p>Check the parents yourself:</p>
+<pre><code class="language-bash">git log -1 --format=%p
+</code></pre>
+<pre><code>bb23581 b9964cd
+</code></pre>
+<p>Two hashes: two parents.</p>
+<p>Now <code>main</code> has both sets of files:</p>
+<pre><code class="language-bash">ls
+</code></pre>
+<pre><code>about.html  contact.html  index.html  search.css  search.html
+</code></pre>
+<p><img alt="The files of main before the merge (index, about, contact), the files of add-search (search.html, search.css), and main after the merge holding all five." src="../../images/stage4/merge_three_way/04_both_in_main.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Closing the editor with an empty message.</strong> Git aborts the commit. The merge is half done. Run <code>git merge --continue</code>, or give up with <code>git merge --abort</code>.</li>
+<li><strong>Merging from the wrong side.</strong> The branch you stand on receives the work. Run <code>git switch main</code> first.</li>
+<li><strong>Panic at the editor.</strong> It is only a text file with a suggested message. Save and exit.</li>
+<li><strong>Thinking the branch is gone.</strong> <code>add-search</code> still exists after the merge. A later page shows how to delete it.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

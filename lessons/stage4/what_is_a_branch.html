@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>What a branch is</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>What a branch is</h1>
+<h2>Why branches exist</h2>
+<p>You have a working website. You want to try a new footer, but the site must keep working while you try. A <strong>branch</strong> gives you a safe side lane: you change things there, and the main line stays as it was.</p>
+<p>Branches are cheap in Git. Teams make one for every small task.</p>
+<h2>A branch is a label on a commit</h2>
+<p>A commit is a snapshot with a parent: the commit before it. Commits form a chain. A branch is a <strong>movable label</strong> stuck on one commit in that chain. Nothing more.</p>
+<p><code>main</code> is the name of the branch you have used so far. It is not special. It is just the label Git creates first.</p>
+<p><img alt="Three commits in a row, 5dcd98d, f205f96 and 14f373a. A label called main sits on the newest one, and a label called HEAD points at main." src="../../images/stage4/what_is_a_branch/01_label_on_commit.png" /></p>
+<p><strong>HEAD</strong> is a second label. It says which branch you are on right now. In the picture, <code>HEAD -&gt; main</code> means &ldquo;you are on main&rdquo;.</p>
+<h2>A new commit moves the label</h2>
+<p>When you commit, Git adds the new commit on top of the commit you are on. Then it slides the current branch&rsquo;s label forward to the new commit. The old commits do not move.</p>
+<p><img alt="Before: main sits on 14f373a. After git commit -m &quot;Add footer&quot;: a new commit 71d2ea4 exists and the HEAD -&gt; main label has slid forward to it." src="../../images/stage4/what_is_a_branch/02_commit_moves_label.png" /></p>
+<p>Only the branch you are on moves. Every other branch keeps its label where it was.</p>
+<h2>See your branches</h2>
+<pre><code class="language-bash">git branch
+</code></pre>
+<pre><code>* main
+</code></pre>
+<ul>
+<li>The list shows every branch.</li>
+<li>The <code>*</code> marks the branch you are on (where HEAD points).</li>
+</ul>
+<p>Add <code>-v</code> to see the commit each label sits on:</p>
+<pre><code class="language-bash">git branch -v
+</code></pre>
+<pre><code>* main 14f373a Add about page
+</code></pre>
+<p>After you make a second branch, both show up:</p>
+<pre><code>* add-footer 71d2ea4 Add footer
+  main       14f373a Add about page
+</code></pre>
+<h2>Make a branch and move onto it</h2>
+<pre><code class="language-bash">git switch -c add-footer
+</code></pre>
+<ul>
+<li><code>git switch</code> moves HEAD to another branch.</li>
+<li><code>-c</code> means &ldquo;create it first&rdquo;. The new label starts on the commit you are on now.</li>
+</ul>
+<p>To move to a branch that already exists, leave out <code>-c</code>:</p>
+<pre><code class="language-bash">git switch main
+git switch add-footer
+</code></pre>
+<p>To jump back to the branch you were on before, use a dash:</p>
+<pre><code class="language-bash">git switch -
+</code></pre>
+<p><img alt="HEAD sits on main at first. After git switch, HEAD sits on add-footer. The commits are the same, only the label HEAD moved." src="../../images/stage4/what_is_a_branch/03_two_branches_head.png" /></p>
+<p><strong>Older guides</strong> write <code>git checkout add-footer</code> and <code>git checkout -b add-footer</code>. They do the same job. <code>git switch</code> is the newer, clearer command, so this course uses it.</p>
+<p>Branch names are lowercase with dashes: <code>add-footer</code>, <code>fix-typo</code>. No spaces.</p>
+<h2>Your files change when you switch</h2>
+<p>Your folder always shows the branch you are on. When you switch, Git swaps the files in your folder to match the other branch. A file that only exists on <code>add-footer</code> disappears when you go back to <code>main</code>, and comes back when you return.</p>
+<p><img alt="Two folder cards. On main the folder holds index.html, style.css and about.html. On add-footer it also holds footer.html. Arrows labelled git switch go both ways between them." src="../../images/stage4/what_is_a_branch/04_switch_changes_files.png" /></p>
+<p>What about edits you have not committed? Git tries to carry them along. If the same file is different on the other branch, Git refuses to switch and tells you why. The next page shows that case. The safe habit: commit before you switch.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Thinking a branch is a copy of the folder.</strong> It is only a label. Making a branch takes no extra disk space.</li>
+<li><strong>Committing on the wrong branch.</strong> Run <code>git status</code> first. Its first line says <code>On branch ...</code>.</li>
+<li><strong>Running <code>git branch add-footer</code> and expecting to move.</strong> That makes the label but you stay where you are. Use <code>git switch -c add-footer</code> to make it and move in one step.</li>
+<li><strong>Spaces in a branch name.</strong> Use dashes.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

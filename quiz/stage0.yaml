@@ -1,0 +1,139 @@
+topic: stage0_setup
+questions:
+  - id: stage0_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is the difference between Git and GitHub?"
+    options:
+      a: "They are two names for the same program, one for each system"
+      b: "GitHub is the tool on your computer and Git is the website"
+      c: "Git keeps history on your computer, GitHub hosts repos online"
+      d: "Git only works on Mac, and GitHub only works on Windows"
+    answer: c
+    explanation: |
+      Git is the history tool that runs on your computer. GitHub is a website that hosts Git repos and adds pull requests, issues and Actions. You can use Git without GitHub.
+    related_item: welcome
+
+  - id: stage0_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is `gh`?"
+    options:
+      a: "A Git command that shows the history of a file"
+      b: "A package manager that installs tools on a Mac"
+      c: "A setting stored inside the file ~/.gitconfig"
+      d: "GitHub's command-line tool, which runs in your terminal"
+    answer: d
+    explanation: |
+      `gh` is the GitHub CLI. It opens pull requests, creates repos and checks Actions from the terminal. It is a separate program from `git`.
+    related_item: welcome
+
+  - id: stage0_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You need an internet connection to make a commit."
+    options:
+      a: "True"
+      b: "False"
+    answer: b
+    explanation: |
+      A commit is saved on your own computer. You only need the internet to push to or pull from GitHub.
+    related_item: welcome
+
+  - id: stage0_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "In the course window, which key checks your work on an exercise?"
+    options:
+      a: "`n`"
+      b: "`v`"
+      c: "`x`"
+      d: "`h`"
+    answer: b
+    explanation: |
+      `v` runs the verifier. `n` moves on once the exercise passes, `h` shows hints, and `x` gives you a fresh playground folder.
+    related_item: welcome
+
+  - id: stage0_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Where do you type the Git commands for an exercise?"
+    options:
+      a: "In a second terminal tab, in playground/<exercise>/"
+      b: "In the course window, right after pressing `l`"
+      c: "In your web browser, on the page of the lesson"
+      d: "In PowerShell, if you are on a Windows computer"
+    answer: a
+    explanation: |
+      The course window only listens for its keys. Do the work in a second tab. On Windows, that tab is Ubuntu, not PowerShell.
+    related_item: welcome
+
+  - id: stage0_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`which git` prints /opt/homebrew/bin/git, and Apple's git also exists at /usr/bin/git. Which one runs when you type `git`?"
+    options:
+      a: "Apple's, because Apple built it first"
+      b: "Neither, because Git refuses to choose"
+      c: "Homebrew's, since its folder is first in PATH"
+      d: "Both of them, one after the other"
+    answer: c
+    explanation: |
+      The shell searches the folders in `PATH` from left to right and runs the first match. Homebrew's folder comes before `/usr/bin`, so its git wins.
+    related_item: git_on_mac
+
+  - id: stage0_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `core.editor` set?"
+    options:
+      a: "The language that Git prints its messages in"
+      b: "The tool that formats your code before a commit"
+      c: "The browser that opens when you visit GitHub"
+      d: "The program Git opens when it needs a message"
+    answer: d
+    explanation: |
+      `git commit` without `-m` opens the editor so you can write the message. `nano` runs inside the terminal. With `code --wait`, Git waits for you to close the file in VS Code.
+    related_item: ready_check
+
+  - id: stage0_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "With `pull.rebase false`, what does a plain `git pull` do when your branch and GitHub both have new commits?"
+    options:
+      a: "Throws away your own local commits"
+      b: "Joins the two histories with a merge commit"
+      c: "Replays your commits on top of GitHub's"
+      d: "Does nothing and just prints an error"
+    answer: b
+    explanation: |
+      `pull.rebase false` means pull is fetch plus merge. Stage 8 shows `git pull --rebase`, which replays your commits instead.
+    related_item: ready_check
+
+  - id: stage0_09
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which Git version fails the ready check?"
+    options:
+      a: "2.25.1"
+      b: "2.34.1"
+      c: "2.43.0"
+      d: "3.0.0"
+    answer: a
+    explanation: |
+      The course needs Git 2.34 or newer for `git switch`, `git restore` and `git init -b`. Ubuntu 20.04 ships 2.25.1, so add the git-core PPA to get a newer one.
+    related_item: ready_check
+
+  - id: stage0_10
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why set `init.defaultBranch main`?"
+    options:
+      a: "Git refuses to make a repo without it"
+      b: "It makes every commit a bit faster"
+      c: "New repos start on `main`, as on GitHub"
+      d: "It logs you in to your GitHub account"
+    answer: c
+    explanation: |
+      Git's old default branch name is `master`. GitHub uses `main`. Setting `main` makes your local repos match, so pushes and PRs need no renaming.
+    related_item: ready_check

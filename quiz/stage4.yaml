@@ -1,0 +1,153 @@
+topic: stage4
+questions:
+  - id: stage4_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is a branch in Git?"
+    options:
+      a: "A full copy of your project folder"
+      b: "A separate repository on GitHub"
+      c: "A movable label that points at one commit"
+      d: "A list of files you plan to change"
+    answer: c
+    explanation: |
+      A branch is only a name attached to one commit. Making a branch copies nothing, so it is instant and costs no extra space.
+    related_item: what_is_a_branch
+
+  - id: stage4_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You are on `main` and run `git commit`. Which label moves forward to the new commit?"
+    options:
+      a: "Every branch"
+      b: "Only `main`, the branch you are on"
+      c: "Only the oldest branch"
+      d: "None, labels never move"
+    answer: b
+    explanation: |
+      Git slides the label of the current branch to the new commit. Other branches stay where they were. HEAD still points at `main`.
+    related_item: what_is_a_branch
+
+  - id: stage4_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `HEAD -> add-footer` mean in `git log` output?"
+    options:
+      a: "You are on the branch add-footer right now"
+      b: "add-footer is the newest branch ever made"
+      c: "add-footer has been merged into main"
+      d: "add-footer is a remote branch"
+    answer: a
+    explanation: |
+      HEAD says which branch you are on. The next commit you make goes on that branch.
+    related_item: what_is_a_branch
+
+  - id: stage4_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which command creates the branch `add-footer` and moves you onto it?"
+    options:
+      a: "`git branch add-footer`"
+      b: "`git switch add-footer`"
+      c: "`git new add-footer`"
+      d: "`git switch -c add-footer`"
+    answer: d
+    explanation: |
+      `-c` means create. `git branch add-footer` makes the label but leaves you where you are. `git switch add-footer` fails if the branch does not exist yet.
+    related_item: branch_switch
+
+  - id: stage4_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You switch from `add-footer` back to `main`, and `footer.html` vanishes from your folder. What happened?"
+    options:
+      a: "Git deleted the file for good, because main never had it"
+      b: "The file moved to the trash"
+      c: "Git hid it because it is a secret file"
+      d: "Nothing lost: it returns when you switch back"
+    answer: d
+    explanation: |
+      Git swaps the files in your folder to match the branch you switch to. `footer.html` is committed on `add-footer`, so it comes back with `git switch add-footer`.
+    related_item: branch_switch
+
+  - id: stage4_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You are on `fix-typo` and run `git merge main`. Git says `Already up to date.` Why?"
+    options:
+      a: "The merge failed"
+      b: "main has no commits that fix-typo lacks"
+      c: "You must be on main to merge anything"
+      d: "fix-typo is deleted"
+    answer: b
+    explanation: |
+      You merge into the branch you stand on. Here `fix-typo` is the receiver, and `main` has nothing new for it. To bring `fix-typo` into `main`, switch to `main` first.
+    related_item: merge_fast_forward
+
+  - id: stage4_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "When can Git do a fast-forward merge?"
+    options:
+      a: "When main has no new commits of its own"
+      b: "Only when both branches changed the same file at once"
+      c: "Whenever you pass `--no-edit`"
+      d: "Never, it needs a merge commit"
+    answer: a
+    explanation: |
+      If the branch you are on is simply behind the other one, Git slides its label forward. No new commit is made. If both branches have new commits, Git builds a merge commit.
+    related_item: merge_fast_forward
+
+  - id: stage4_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "How many parents does a merge commit have?"
+    options:
+      a: "None"
+      b: "One"
+      c: "Two"
+      d: "As many as there are files"
+    answer: c
+    explanation: |
+      A merge commit points at the tip of each branch it joins. In `git log --graph` that is the fork you see below it. `git log -1 --format=%p` prints both parent hashes.
+    related_item: merge_three_way
+
+  - id: stage4_09
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`git merge add-search` opens your editor with the text `Merge branch 'add-search'`. What should you do to finish?"
+    options:
+      a: "Delete all the text, then exit"
+      b: "Type a long essay about every file that changed"
+      c: "Run `git reset` in another tab"
+      d: "Save the message and exit"
+    answer: d
+    explanation: |
+      The first line is the commit message, and it is fine as it is. An empty message aborts the commit. To skip the editor next time, use `git merge add-search --no-edit`.
+    related_item: merge_three_way
+
+  - id: stage4_10
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`git branch -d experiment` prints `error: the branch 'experiment' is not fully merged`. What should you do?"
+    options:
+      a: "Run `git branch -D experiment` straight away, it is only a warning"
+      b: "Check the work first, use -D only if you are sure"
+      c: "Reinstall Git"
+      d: "Switch to experiment and run `git branch -d` again"
+    answer: b
+    explanation: |
+      The error means `experiment` has commits that no other branch has. `-D` would leave them on no branch. Merge the branch first if you want to keep the work, or use `-D` when you are sure.
+    related_item: tidy_branches
+
+  - id: stage4_11
+    difficulty: hard
+    type: multiple_choice
+    prompt: "Deleting the branch `add-footer` with `git branch -d` removes the commit `Add footer` from `main`'s history."
+    options:
+      a: "True"
+      b: "False"
+    answer: b
+    explanation: |
+      Deleting a branch deletes only its label. The commit stays in `main`'s history because `main` already contains it. That is why `-d` only works on merged branches.
+    related_item: tidy_branches

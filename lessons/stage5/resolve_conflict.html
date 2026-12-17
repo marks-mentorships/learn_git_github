@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Resolve a conflict step by step</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Resolve a conflict step by step</h1>
+<p>You know the three markers. Now you fix a real one. This page shows each step with the same cafe menu you will use in the exercise, so you can compare what you see.</p>
+<h2>Step 1: Start the merge and see the conflict</h2>
+<p>You are on <code>main</code>. Merge the other branch:</p>
+<pre><code class="language-bash">git merge price-update
+</code></pre>
+<pre><code class="language-text">Auto-merging menu.txt
+CONFLICT (content): Merge conflict in menu.txt
+Automatic merge failed; fix conflicts and then commit the result.
+</code></pre>
+<p>Check what is unresolved:</p>
+<pre><code class="language-bash">git status --short
+</code></pre>
+<pre><code class="language-text">UU menu.txt
+</code></pre>
+<p><code>UU</code> means &ldquo;unmerged, modified on both sides&rdquo;.</p>
+<h2>Step 2: Decide what the file should say</h2>
+<p>A conflict is a question for people, not for Git. Ask the owners if you are not sure. In this case the answer is:</p>
+<ul>
+<li>keep the branch&rsquo;s new price, <code>Coffee 3.50</code></li>
+<li>keep the new item that <code>main</code> added, <code>Muffin 3.00</code></li>
+</ul>
+<h2>Step 3: Edit the file</h2>
+<p>You can use any editor. Pick one.</p>
+<p><strong>VS Code</strong> (Mac and WSL): run <code>code menu.txt</code>. Click <strong>Accept Incoming Change</strong> above the conflict. VS Code removes the markers and <code>Coffee 3.20</code>, and keeps <code>Coffee 3.50</code>. Save with <strong>Cmd + S</strong> (Mac) or <strong>Ctrl + S</strong> (WSL).</p>
+<p><img alt="VS Code's four buttons next to a conflict in menu.txt: Accept Current keeps Coffee 3.20, Accept Incoming keeps Coffee 3.50, Accept Both keeps both lines, Compare shows both sides." src="../../images/stage5/resolve_conflict/01_vscode_buttons.png" /></p>
+<p><strong>nano:</strong> run <code>nano menu.txt</code>. Move to a line you want to delete and press <strong>Ctrl + K</strong> to cut it. Do that for the three marker lines and the line you do not want. Save with <strong>Ctrl + O</strong>, <strong>Enter</strong>, then exit with <strong>Ctrl + X</strong>.</p>
+<p>By hand, the file goes from this:</p>
+<pre><code class="language-text">Cafe menu
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+Coffee 3.20
+=======
+Coffee 3.50
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; price-update
+Tea 2.50
+Bagel 4.00
+Muffin 3.00
+</code></pre>
+<p>to this:</p>
+<pre><code class="language-text">Cafe menu
+Coffee 3.50
+Tea 2.50
+Bagel 4.00
+Muffin 3.00
+</code></pre>
+<p><img alt="Two copies of menu.txt side by side. On the left, the marker lines and Coffee 3.20 are crossed out. On the right, the finished file with Coffee 3.50 highlighted and no markers." src="../../images/stage5/resolve_conflict/02_edit_by_hand.png" /></p>
+<p>Check that no marker is left:</p>
+<pre><code class="language-bash">grep -n -E '^(&lt;&lt;&lt;&lt;&lt;&lt;&lt;|=======|&gt;&gt;&gt;&gt;&gt;&gt;&gt;)' menu.txt
+</code></pre>
+<p>It must print nothing. (<code>grep</code> exits with an error code when it finds nothing. That is fine here.)</p>
+<h2>Step 4: Stage the file</h2>
+<pre><code class="language-bash">git add menu.txt
+git status
+</code></pre>
+<pre><code class="language-text">On branch main
+All conflicts fixed but you are still merging.
+  (use &quot;git commit&quot; to conclude merge)
+
+Changes to be committed:
+    modified:   menu.txt
+</code></pre>
+<p>&ldquo;All conflicts fixed&rdquo; is the message you want.</p>
+<h2>Step 5: Commit the merge</h2>
+<pre><code class="language-bash">git commit --no-edit
+</code></pre>
+<pre><code class="language-text">[main fca8e98] Merge branch 'price-update'
+</code></pre>
+<p>Without <code>--no-edit</code>, Git opens your editor with the message pre-filled. Save and close it to accept. In nano that is <strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong>. In VS Code, close the tab.</p>
+<p>Look at the result:</p>
+<pre><code class="language-bash">git log --oneline --graph
+</code></pre>
+<pre><code class="language-text">*   fca8e98 Merge branch 'price-update'
+|\
+| * e724e26 Raise coffee price to 3.50
+* | 6859a6c Add muffin and a coffee deal
+|/
+* c43b34f Add menu
+</code></pre>
+<p>The merge commit has <strong>two parents</strong>: the old tip of <code>main</code> and the tip of <code>price-update</code>.</p>
+<p><img alt="A commit graph read left to right: Add menu, then two commits on main and price-update, joining in a merge commit labelled HEAD -&gt; main with two parents." src="../../images/stage5/resolve_conflict/03_merge_commit.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>git commit</code> before <code>git add</code>.</strong> Git refuses: <code>Committing is not possible because you have unmerged files.</code> Run <code>git add</code> first.</li>
+<li><strong>A marker line left behind.</strong> Even one <code>=======</code> breaks the file. Run the <code>grep</code> above.</li>
+<li><strong>Editing the wrong file.</strong> <code>git status</code> tells you which files are unmerged.</li>
+<li><strong>Ending in the editor.</strong> If Git opens an editor and you are stuck, nano: <strong>Ctrl + X</strong>. Vim: type <code>:wq</code> and press <strong>Enter</strong>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

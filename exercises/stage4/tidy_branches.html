@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Delete the merged branches, keep the rest</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Delete the merged branches, keep the rest</h1>
+<h2>Goal</h2>
+<p>The folder has four branches: <code>main</code>, <code>add-footer</code>, <code>fix-typo</code> and <code>experiment</code>. Two of them are merged into <code>main</code>. Delete those two. Keep <code>experiment</code>, which has work that <code>main</code> does not.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + T</strong>, pick Ubuntu). Go to the exercise folder:</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/tidy_branches
+</code></pre>
+<p>Press <code>x</code> in the course window any time to get a fresh copy of this folder.</p>
+<h2>Steps</h2>
+<p><strong>1. See all branches.</strong></p>
+<pre><code class="language-bash">git branch -v
+</code></pre>
+<p><strong>2. Make sure you are on <code>main</code>.</strong></p>
+<pre><code class="language-bash">git switch main
+</code></pre>
+<p><strong>3. List the branches that are merged into <code>main</code>.</strong></p>
+<pre><code class="language-bash">git branch --merged
+</code></pre>
+<p>You should see <code>add-footer</code>, <code>fix-typo</code> and <code>main</code>. Ignore <code>main</code>.</p>
+<p><strong>4. Delete the two merged branches.</strong> Use the safe <code>-d</code>.</p>
+<pre><code class="language-bash">git branch -d add-footer fix-typo
+</code></pre>
+<p><strong>5. Try the safe delete on <code>experiment</code>, to see Git refuse.</strong> Do not use <code>-D</code>.</p>
+<pre><code class="language-bash">git branch -d experiment
+</code></pre>
+<p><strong>6. Check what is left.</strong> You should see <code>experiment</code> and <code>main</code>.</p>
+<pre><code class="language-bash">git branch
+</code></pre>
+<p><strong>7.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>add-footer</code> is gone.</li>
+<li><code>fix-typo</code> is gone.</li>
+<li><code>experiment</code> still exists, with its own commit that <code>main</code> does not have.</li>
+<li><code>main</code> still has the <code>Add footer</code> commit.</li>
+<li>You are on <code>main</code>.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>error: the branch 'experiment' is not fully merged</code></td>
+<td>That is correct. Do not delete <code>experiment</code>.</td>
+</tr>
+<tr>
+<td><code>error: cannot delete branch 'main' used by worktree</code></td>
+<td>You tried to delete the branch you are on. Do not delete <code>main</code>.</td>
+</tr>
+<tr>
+<td>You deleted <code>experiment</code></td>
+<td>Press <code>x</code> for a fresh copy, then do the steps again.</td>
+</tr>
+<tr>
+<td><code>error: branch 'add-footer' not found</code></td>
+<td>It is already deleted. Move on to the next branch.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to finish the stage. A short quiz follows.</p>
+</body>
+</html>

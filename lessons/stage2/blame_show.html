@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git blame and git show</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git blame and git show</h1>
+<h2>Who wrote this line?</h2>
+<p><code>git log</code> tells you who changed a <strong>file</strong>. Often you need to know who wrote one <strong>line</strong>. <strong><code>git blame</code></strong> answers that. It prints the file with a tag in front of every line: the commit that last changed that line, the author, the date, and the line number.</p>
+<pre><code class="language-bash">git blame -L 7,11 cart.py
+</code></pre>
+<pre><code>3dbee419 (Priya Shah    2026-01-09 10:00:00 +0000  7)     subtotal = sum(items)  # add up the prices
+32a402af (Diego Alvarez 2026-01-07 10:00:00 +0000  8)     if member:
+32a402af (Diego Alvarez 2026-01-07 10:00:00 +0000  9)         discount = 0.5
+b242432d (Mei Chen      2026-01-12 10:00:00 +0000 10)         subtotal = round(subtotal * (1 - discount), 2)
+1da9592a (Priya Shah    2026-01-06 10:00:00 +0000 11)     return round(subtotal * (1 + TAX_RATE), 2)
+</code></pre>
+<ul>
+<li><code>git blame cart.py</code> blames the whole file.</li>
+<li><code>-L 7,11</code> limits the output to lines 7 to 11. <code>-L 9,9</code> shows one line.</li>
+<li>The name &ldquo;blame&rdquo; is a joke. It is a tool for finding who to ask, not who to scold.</li>
+</ul>
+<p><img alt="Five lines of git blame output as columns: commit, author, date, line number and the line itself. The line discount = 0.5 is highlighted and its author, Diego Alvarez, is circled in blue." src="../../images/stage2/blame_show/01_blame_columns.png" /></p>
+<h2>A line has one author, a file has many</h2>
+<p>Look at the output again. The line <code>discount = 0.5</code> belongs to Diego. The line above it was changed by Priya and the line below it by Mei. If you ask for the latest commit on the file, you get the wrong person:</p>
+<pre><code class="language-bash">git log -n 1 --format=&quot;%an: %s&quot; -- cart.py
+</code></pre>
+<pre><code>Mei Chen: Round the discounted price
+</code></pre>
+<p>Mei&rsquo;s commit touched the file last, and even a line next to the discount. She did not write <code>discount = 0.5</code>. Use <code>git blame</code> for line questions.</p>
+<p><img alt="Two boxes. On the left, git blame cart.py gives a name per line, with Diego circled on the discount line. On the right, git log -1 -- cart.py gives a single name for the whole file, Mei Chen, with the subject Round the discounted price." src="../../images/stage2/blame_show/02_blame_vs_log.png" /></p>
+<h2>Open the commit with git show</h2>
+<p>Blame gives you a hash. Copy it and use <strong><code>git show</code></strong> to open the whole commit: who, when, the message, and the lines it changed.</p>
+<pre><code class="language-bash">git show 32a402af
+</code></pre>
+<pre><code>commit 32a402afa7d185b48cce0d41848f4f64f1f2e425
+Author: Diego Alvarez &lt;diego@example.com&gt;
+Date:   Wed Jan 7 10:00:00 2026 +0000
+
+    Add member discount
+
+diff --git a/cart.py b/cart.py
+index 7d0b592..8e16627 100644
+--- a/cart.py
++++ b/cart.py
+@@ -3,6 +3,9 @@
+ TAX_RATE = 0.08
+
+
+-def total(items):
++def total(items, member=False):
+     subtotal = sum(items)
++    if member:
++        discount = 0.5
++        subtotal = subtotal * (1 - discount)
+     return round(subtotal * (1 + TAX_RATE), 2)
+</code></pre>
+<p>Now you know who added the line, when, and the message they wrote. <code>git show</code> with no hash shows the newest commit.</p>
+<p><img alt="Two steps. First box: git blame -L 9,9 cart.py prints 32a402af, Diego Alvarez, the date, line 9 and discount = 0.5. A blue arrow labelled copy the hash points to the second box: git show 32a402af prints the commit with author, date, subject Add member discount and the added line discount = 0.5, highlighted." src="../../images/stage2/blame_show/03_blame_then_show.png" /></p>
+<h2>Follow one file through time</h2>
+<p>To see every commit that changed a file, with the changes inside:</p>
+<pre><code class="language-bash">git log -p -- cart.py
+</code></pre>
+<p>Git prints the newest commit first. Press <code>q</code> to leave the pager. Read it from the top and look for the commit that <strong>added</strong> the line you care about (a <code>+</code> line).</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Using <code>git log -1 -- file</code> to find who wrote a line.</strong> It gives the last person to touch the file, not the line.</li>
+<li><strong>Blaming the wrong person.</strong> A line may have moved, been reformatted, or been edited nearby. Run <code>git show &lt;hash&gt;</code> and check that the <code>+</code> line in the diff is the line you asked about.</li>
+<li><strong>Giving a hash as the answer.</strong> Answers here are names. Copy the author&rsquo;s full name.</li>
+<li><strong>Forgetting <code>-L</code>.</strong> On a long file, blame prints every line. Narrow it with <code>-L start,end</code>.</li>
+<li><strong>Stuck in the pager.</strong> Press <code>q</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

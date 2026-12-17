@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git reset: move the branch back</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git reset: move the branch back</h1>
+<h2>What reset does</h2>
+<p>Sometimes the last few commits are a mistake and you want them gone, as if they never happened. <strong><code>git reset</code></strong> moves the current branch back to an older commit. The commits after that point are no longer on the branch.</p>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<pre><code>f7dafb4 Experiment: rewrite totals
+886048d Experiment: new layout
+8d76f21 Add tax column
+08e8cad Add food row
+3cc81fc Add budget file
+</code></pre>
+<p>The last two commits are a broken experiment. The good work ends at <code>8d76f21</code>.</p>
+<p><img alt="Five commits in a row. main points at f7dafb4. After git reset HEAD~2, main points at 8d76f21, Add tax column. The two Experiment commits have dashed outlines: they are no longer on main." src="../../images/stage3/reset_commits/01_branch_moves.png" /></p>
+<h2>Say where to go back to</h2>
+<p>Two ways to name the target commit:</p>
+<pre><code class="language-bash">git reset --hard HEAD~2
+git reset --hard 8d76f21
+</code></pre>
+<ul>
+<li><code>HEAD</code> is the commit you are on now.</li>
+<li><code>HEAD~2</code> means &ldquo;two commits before HEAD&rdquo;. <code>HEAD~1</code> is the parent. <code>HEAD~3</code> is three back.</li>
+<li>A hash works too. Copy it from <code>git log --oneline</code>.</li>
+</ul>
+<p><img alt="The same five commits labelled HEAD~4, HEAD~3, HEAD~2, HEAD~1 and HEAD from left to right. The commit 8d76f21, Add tax column, is HEAD~2 and is highlighted as the place to go back to." src="../../images/stage3/reset_commits/04_head_tilde.png" /></p>
+<h2>Three kinds of reset</h2>
+<p>Every kind moves the branch. They differ in what happens to the <strong>changes</strong> from the commits you removed.</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Staging area</th>
+<th>Files in your folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--soft</code></td>
+<td>keeps the changes, staged</td>
+<td>unchanged</td>
+</tr>
+<tr>
+<td><code>--mixed</code> (the default)</td>
+<td>changes are unstaged</td>
+<td>unchanged</td>
+</tr>
+<tr>
+<td><code>--hard</code></td>
+<td>cleared</td>
+<td><strong>reset to match the commit</strong></td>
+</tr>
+</tbody>
+</table>
+<p>After <code>git reset HEAD~2</code> on this history, <code>git status --porcelain</code> shows:</p>
+<pre><code>--soft:   M  budget.csv
+          A  layout.md
+--mixed:   M budget.csv
+          ?? layout.md
+--hard:   (nothing, the folder is clean)
+</code></pre>
+<ul>
+<li><code>--soft</code> is &ldquo;undo the commit, keep everything ready to commit again&rdquo;. It is how you merge the last few commits into one.</li>
+<li><code>--mixed</code> is &ldquo;undo the commit and the <code>git add</code>, keep my edits&rdquo;. Use it to commit the same work in smaller pieces.</li>
+<li><code>--hard</code> is &ldquo;forget this work completely&rdquo;. Use it for an experiment you want gone.</li>
+</ul>
+<p><img alt="Three panels, one per kind. git reset --soft HEAD~2: porcelain shows M budget.csv and A layout.md, changes kept and staged. --mixed: shows M in the second column and ?? layout.md, changes kept but not staged. --hard: nothing, changes thrown away." src="../../images/stage3/reset_commits/02_three_kinds.png" /></p>
+<h2>Warning: <code>--hard</code> throws work away</h2>
+<p><code>--hard</code> also overwrites the files in your folder. Edits that you never committed are gone, and Git cannot bring them back.</p>
+<p>Commits are safer. Git keeps a private diary of where <code>HEAD</code> has been, called the <strong>reflog</strong>:</p>
+<pre><code class="language-bash">git reflog
+</code></pre>
+<pre><code>8d76f21 HEAD@{0}: reset: moving to HEAD~2
+f7dafb4 HEAD@{1}: commit: Experiment: rewrite totals
+886048d HEAD@{2}: commit: Experiment: new layout
+8d76f21 HEAD@{3}: commit: Add tax column
+</code></pre>
+<p>The commits you reset away are still listed there, so you can get them back. Stage 9 shows how.</p>
+<p><img alt="Left: a budget.csv with an uncommitted line gas,50,5. After git reset --hard it is gone, no way back. Right: the git reflog output still lists the Experiment commits, so git remembers committed work." src="../../images/stage3/reset_commits/03_hard_danger.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Using <code>--hard</code> with edits you still want.</strong> Run <code>git status</code> first. Commit or stash anything you care about.</li>
+<li><strong>Resetting commits that you already pushed.</strong> Other people may have them. Use <code>git revert</code> for shared commits (next lesson).</li>
+<li><strong>Counting wrong.</strong> <code>HEAD~2</code> removes two commits. Run <code>git log --oneline</code> and count before you run it.</li>
+<li><strong>Expecting <code>--hard</code> to delete new untracked files.</strong> A file that was never committed stays. Only files that Git tracks are reset.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

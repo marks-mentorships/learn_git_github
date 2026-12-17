@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Discard one file's edits, unstage another</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Discard one file&rsquo;s edits, unstage another</h1>
+<h2>Goal</h2>
+<p>Two files have changes. <code>plan.txt</code> has bad edits you want to throw away. <code>todo.txt</code> has good edits that you staged by mistake. Throw away the first and unstage the second, keeping its edits.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows: <strong>Ctrl + Shift + T</strong>, pick Ubuntu).</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/restore_files
+git status
+</code></pre>
+<p>You should see <code>todo.txt</code> under &ldquo;Changes to be committed&rdquo; and <code>plan.txt</code> under &ldquo;Changes not staged for commit&rdquo;.</p>
+<h2>Steps</h2>
+<p><strong>1. Look at the bad edits.</strong></p>
+<pre><code class="language-bash">git diff plan.txt
+</code></pre>
+<p><strong>2. Throw them away.</strong></p>
+<pre><code class="language-bash">git restore plan.txt
+</code></pre>
+<p><strong>3. Unstage <code>todo.txt</code> and keep its edits.</strong></p>
+<pre><code class="language-bash">git restore --staged todo.txt
+</code></pre>
+<p><strong>4. Check the result.</strong></p>
+<pre><code class="language-bash">git status --porcelain
+</code></pre>
+<p>You should see only <code>M todo.txt</code>.</p>
+<p><strong>5.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>plan.txt</code> has no changes (it matches the last commit).</li>
+<li><code>todo.txt</code> is modified but not staged.</li>
+<li><code>todo.txt</code> still contains the lines <code>- coffee</code> and <code>- bread</code>.</li>
+<li>There is still exactly one commit. You did not commit anything.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>todo.txt</code> has no coffee and bread any more</td>
+<td>You discarded its edits. Press <code>x</code> for a fresh copy of the playground folder and start again.</td>
+</tr>
+<tr>
+<td><code>M  todo.txt</code> (letter in the first column)</td>
+<td>It is still staged. Run <code>git restore --staged todo.txt</code>.</td>
+</tr>
+<tr>
+<td><code>plan.txt</code> still shows <code>M</code></td>
+<td>Run <code>git restore plan.txt</code>.</td>
+</tr>
+<tr>
+<td>You made a commit</td>
+<td>Press <code>x</code> for a fresh copy and do not run <code>git commit</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>x</code> any time you want a fresh copy of the playground folder. Press <code>n</code> to move on.</p>
+</body>
+</html>

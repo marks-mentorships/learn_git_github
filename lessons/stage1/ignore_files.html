@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>.gitignore</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>.gitignore</h1>
+<h2>Files Git should not track</h2>
+<p>Some files belong in your folder but not in your history:</p>
+<ul>
+<li><strong>Secrets</strong>: <code>.env</code> files with passwords and API keys. Once pushed, a secret is hard to take back.</li>
+<li><strong>Logs and caches</strong>: <code>debug.log</code>, <code>__pycache__/</code>. Git would list them as untracked noise forever.</li>
+<li><strong>Build output</strong>: <code>build/</code>, <code>dist/</code>, <code>node_modules/</code>. They can be rebuilt from the source.</li>
+</ul>
+<p>A file called <code>.gitignore</code> lists what Git should leave alone. Put it in the repo, and commit it, so the whole team shares the same rules.</p>
+<p><img alt="Five files from a folder pass through a gitignore filter that lists .env, *.log, __pycache__/ and build/. Only app.py comes out on the other side, as the file git sees." src="../../images/stage1/ignore_files/01_filter.png" /></p>
+<h2>Write one</h2>
+<p>The exercise folder has <code>app.py</code> committed. Look at it:</p>
+<pre><code class="language-bash">git status
+</code></pre>
+<pre><code>On branch main
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+    .env
+    __pycache__/
+    build/
+    debug.log
+
+nothing added to commit but untracked files present (use &quot;git add&quot; to track)
+</code></pre>
+<p>Create <code>.gitignore</code> with one pattern per line:</p>
+<pre><code>.env
+*.log
+__pycache__/
+build/
+</code></pre>
+<p>Now the junk is gone from the status, and <code>.gitignore</code> itself shows up:</p>
+<pre><code>Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+    .gitignore
+</code></pre>
+<p>Commit it like any file:</p>
+<pre><code class="language-bash">git add .gitignore
+git commit -m &quot;Add gitignore&quot;
+</code></pre>
+<h2>Patterns</h2>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.env</code></td>
+<td>a file or folder with that name, anywhere in the repo</td>
+</tr>
+<tr>
+<td><code>*.log</code></td>
+<td>any name that ends in <code>.log</code> (<code>*</code> matches any characters)</td>
+</tr>
+<tr>
+<td><code>build/</code></td>
+<td>a folder named <code>build</code> and everything in it (the trailing <code>/</code> means folder)</td>
+</tr>
+<tr>
+<td><code>!keep.log</code></td>
+<td>an exception: do not ignore this one, even if an earlier pattern matched</td>
+</tr>
+<tr>
+<td><code># note</code></td>
+<td>a comment, ignored by Git</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="A table of gitignore patterns with their meanings: .env one file by name, *.log any file ending in .log, build/ a folder and everything in it, !keep.log except this one with a highlight, and a hash comment." src="../../images/stage1/ignore_files/02_patterns.png" /></p>
+<p>Order matters. The last pattern that matches wins, so put <code>!keep.log</code> after <code>*.log</code>.</p>
+<p>Start <code>.gitignore</code> from the common templates at github.com/github/gitignore when you begin a real project.</p>
+<h2>Ask Git why a file is ignored</h2>
+<pre><code class="language-bash">git check-ignore -v debug.log
+</code></pre>
+<pre><code>.gitignore:2:*.log  debug.log
+</code></pre>
+<ul>
+<li><code>check-ignore</code> tells you if a path is ignored.</li>
+<li><code>-v</code> shows which file, line number and pattern matched.</li>
+<li>It prints nothing and exits with an error when the path is not ignored.</li>
+</ul>
+<p>If a file you expect to see is missing from <code>git status</code>, run this on it.</p>
+<h2>.gitignore does not untrack files</h2>
+<p><code>.gitignore</code> only affects files Git is <strong>not</strong> tracking yet. If <code>.env</code> was committed before you wrote the rule, Git keeps tracking it. To stop tracking while keeping the file on disk:</p>
+<pre><code class="language-bash">git rm --cached .env
+git commit -m &quot;Stop tracking .env&quot;
+</code></pre>
+<pre><code>rm '.env'
+</code></pre>
+<ul>
+<li><code>git rm</code> removes a file from Git.</li>
+<li><code>--cached</code> removes it from the staging area only. The file stays in your folder.</li>
+</ul>
+<p><img alt="On the left, a repository holding app.py and .env even after .env is added to gitignore. An arrow labelled git rm --cached .env leads to the repository without .env, while the working tree still has both files and a note that old commits still contain the secret." src="../../images/stage1/ignore_files/03_already_tracked.png" /></p>
+<p>This does not erase the old commits. A secret that was pushed once is still in the history. If it was real, change the password or key.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Writing the pattern but forgetting to commit <code>.gitignore</code>.</strong> Teammates then do not get the rules.</li>
+<li><strong>Expecting <code>.gitignore</code> to hide a tracked file.</strong> Use <code>git rm --cached</code>.</li>
+<li><strong>A trailing space or a typo</strong> in a pattern, such as <code>*.logs</code>. Test it with <code>git check-ignore -v &lt;path&gt;</code>.</li>
+<li><strong>Ignoring a file after you pushed a secret.</strong> Rotate the secret. Ignoring is not enough.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git init and git status</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git init and git status</h1>
+<h2>What is a repository?</h2>
+<p>A <strong>repository</strong> (or <strong>repo</strong>) is a project folder that Git is watching. Git keeps the history of the folder in a hidden folder inside it, called <code>.git</code>.</p>
+<ul>
+<li>Your files (<code>index.html</code>, <code>style.css</code>) stay where they are. You edit them as usual.</li>
+<li>The <code>.git</code> folder holds every saved snapshot (commit), the branch names, and the repo&rsquo;s settings.</li>
+<li>Delete <code>.git</code> and the folder is just a normal folder again. The history is gone, the files stay.</li>
+</ul>
+<p><img alt="A project folder with three files and a highlighted hidden .git folder, with an arrow to a box that lists what .git holds: HEAD, config, objects and refs." src="../../images/stage1/git_init/01_hidden_git.png" /></p>
+<p>You never edit <code>.git</code> by hand. Git commands do it for you.</p>
+<h2>Turn a folder into a repo</h2>
+<pre><code class="language-bash">git init
+</code></pre>
+<p><code>git init</code> creates the <code>.git</code> folder in the folder you are in. Run it once per project.</p>
+<p>In the exercise you will run it in <code>playground/git_init</code>. First, look at what Git says before you do.</p>
+<h2>Git looks upward</h2>
+<p>Open a second terminal tab and go to the exercise folder:</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/git_init
+git status
+</code></pre>
+<p>You may expect an error such as &ldquo;not a git repository&rdquo;. Instead you see:</p>
+<pre><code>On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+</code></pre>
+<p>This is the status of the <strong>course&rsquo;s own repo</strong>, <code>learn_git_github</code>. Git does not only look in the current folder for <code>.git</code>. It checks the folder, then its parent, then the parent&rsquo;s parent, until it finds one.</p>
+<p><img alt="Three nested folders: learn_git_github has a .git and is marked found it, playground and git_init have none, and an arrow goes up from git_init to learn_git_github." src="../../images/stage1/git_init/02_walk_up.png" /></p>
+<p>Which repo are you in? Ask Git:</p>
+<pre><code class="language-bash">git rev-parse --show-toplevel
+</code></pre>
+<ul>
+<li><code>rev-parse</code> asks Git a question about the repo.</li>
+<li><code>--show-toplevel</code> prints the folder that holds the <code>.git</code> Git found.</li>
+</ul>
+<p>It prints the course folder, for example <code>/home/sam/learn_git_github</code> (on a Mac it starts with <code>/Users/</code>). That is not what you want. The exercise folder should be its own repo.</p>
+<h2>Run git init, then git status</h2>
+<pre><code class="language-bash">git init
+</code></pre>
+<pre><code>Initialized empty Git repository in /home/sam/learn_git_github/playground/git_init/.git/
+</code></pre>
+<p>Check again:</p>
+<pre><code class="language-bash">git rev-parse --show-toplevel
+git status
+</code></pre>
+<pre><code>/home/sam/learn_git_github/playground/git_init
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+    README.md
+    index.html
+    style.css
+
+nothing added to commit but untracked files present (use &quot;git add&quot; to track)
+</code></pre>
+<ul>
+<li><code>On branch main</code>: you are on the branch <code>main</code>. The setting <code>init.defaultBranch main</code> from the ready check makes new repos start there.</li>
+<li><code>No commits yet</code>: nothing is saved yet.</li>
+<li><strong>Untracked files</strong>: files Git sees in the folder but does not follow. The next lessons turn them into commits.</li>
+</ul>
+<p><img alt="The git_init folder with a new highlighted .git folder, an arrow to git status output that says On branch main, No commits yet and lists three untracked files." src="../../images/stage1/git_init/03_after_init.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Running <code>git init</code> in the wrong folder.</strong> Check with <code>pwd</code> first. If you ran it in your home folder, every file below it becomes part of one huge repo. To undo a <code>git init</code> you just ran by mistake, delete the <code>.git</code> folder it made in that folder. Check with <code>pwd</code> before you delete anything.</li>
+<li><strong>Running <code>git init</code> inside an existing repo.</strong> You get a repo inside a repo, which confuses Git. Use <code>git rev-parse --show-toplevel</code> before you init.</li>
+<li><strong>Hiding <code>.git</code>.</strong> <code>ls</code> does not show it. Use <code>ls -a</code>.</li>
+<li><strong>Deleting <code>.git</code> to &ldquo;clean up&rdquo;.</strong> That erases the whole history.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

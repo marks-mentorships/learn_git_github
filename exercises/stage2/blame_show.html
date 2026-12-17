@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Who added the bug?</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Who added the bug?</h1>
+<h2>Goal</h2>
+<p>The shop gives members a discount, but a member&rsquo;s total looks far too low. The bug is the line <code>discount = 0.5</code> in <code>cart.py</code>. It means 50 percent off, not 5. Find <strong>who added that line</strong> and write the full name into an answer file.</p>
+<p>Two other people edited lines next to it later, so the last person to touch the file is the wrong answer.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong>:</p>
+<ul>
+<li><strong>Mac:</strong> <strong>Cmd + T</strong>.</li>
+<li><strong>Windows (WSL):</strong> <strong>Ctrl + Shift + T</strong>, in an <strong>Ubuntu</strong> tab.</li>
+</ul>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/blame_show
+</code></pre>
+<h2>Steps</h2>
+<p><strong>1. Read the file.</strong></p>
+<pre><code class="language-bash">cat -n cart.py
+</code></pre>
+<p>Find the line number of <code>discount = 0.5</code>.</p>
+<p><strong>2. Blame that region.</strong> Use the line numbers from step 1, a few lines either side. If the output fills the screen, press <code>q</code>.</p>
+<pre><code class="language-bash">git blame -L 7,11 cart.py
+</code></pre>
+<p><strong>3. Find the hash on the <code>discount = 0.5</code> line</strong> and open the commit. Replace <code>HASH</code> with the first 7 or 8 characters from the blame output.</p>
+<pre><code class="language-bash">git show HASH
+</code></pre>
+<p>Check the <code>+</code> lines in the diff. You should see <code>discount = 0.5</code> added.</p>
+<p><strong>4. Write the author&rsquo;s full name</strong> into the answer file, from the course folder. Replace <code>THE-NAME</code> and keep the quotes:</p>
+<pre><code class="language-bash">cd ~/learn_git_github
+echo &quot;THE-NAME&quot; &gt; answers/blame_show.txt
+</code></pre>
+<p><strong>5.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>answers/blame_show.txt</code> holds the full name of the author who added the line <code>discount = 0.5</code>.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>answer does not match yet</code></td>
+<td>You may have named the author of a nearby line, or the last person to touch the file. Run <code>git blame -L 9,9 cart.py</code> and read the name on the <code>discount</code> line.</td>
+</tr>
+<tr>
+<td>Name is right but still fails</td>
+<td>Write the full name with a capital letter and a space, with no extra text.</td>
+</tr>
+<tr>
+<td><code>answers/blame_show.txt not found</code></td>
+<td>Run the <code>echo</code> command from <code>~/learn_git_github</code>, not from the playground folder.</td>
+</tr>
+<tr>
+<td><code>fatal: no such path 'cart.py'</code></td>
+<td>You are in the wrong folder. Run <code>cd ~/learn_git_github/playground/blame_show</code>.</td>
+</tr>
+<tr>
+<td>The terminal looks stuck</td>
+<td>You are in the pager. Press <code>q</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>You have finished the exercises of Stage 2. Press <code>n</code> for the last lesson, then the quiz.</p>
+</body>
+</html>

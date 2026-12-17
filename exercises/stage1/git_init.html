@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Make a folder a repo</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Make a folder a repo</h1>
+<h2>Goal</h2>
+<p>The folder <code>playground/git_init</code> has three files and no repo. Turn it into its own repo on the branch <code>main</code>.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + T</strong>, pick Ubuntu). Then:</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/git_init
+ls
+</code></pre>
+<p>You should see <code>README.md</code>, <code>index.html</code> and <code>style.css</code>. If the folder is messy, go back to the course window and press <code>x</code> for a fresh copy.</p>
+<h2>Steps</h2>
+<p><strong>1. See which repo Git finds now.</strong> It is the course repo, not this folder.</p>
+<pre><code class="language-bash">git rev-parse --show-toplevel
+</code></pre>
+<p><strong>2. Create the repo.</strong></p>
+<pre><code class="language-bash">git init
+</code></pre>
+<p><strong>3. Check again.</strong> The path should now end in <code>playground/git_init</code>.</p>
+<pre><code class="language-bash">git rev-parse --show-toplevel
+</code></pre>
+<p><strong>4. Read the status.</strong> You should see <code>No commits yet</code> and three untracked files.</p>
+<pre><code class="language-bash">git status
+</code></pre>
+<p><strong>5.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>Git&rsquo;s top-level folder for <code>playground/git_init</code> is <code>playground/git_init</code> itself, so the folder has its own <code>.git</code>.</li>
+<li>The current branch is <code>main</code>.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rev-parse</code> still prints the course folder</td>
+<td>You are in the wrong folder, or you skipped <code>git init</code>. Run <code>pwd</code>, then <code>cd ~/learn_git_github/playground/git_init</code> and <code>git init</code>.</td>
+</tr>
+<tr>
+<td>The branch is <code>master</code></td>
+<td>Run <code>git branch -m main</code> in the folder. Then check <code>git config --global init.defaultBranch</code> prints <code>main</code>.</td>
+</tr>
+<tr>
+<td><code>fatal: not a git repository</code></td>
+<td>Run <code>git init</code> first.</td>
+</tr>
+<tr>
+<td>The folder is a mess</td>
+<td>Press <code>x</code> in the course window for a fresh copy and start again.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

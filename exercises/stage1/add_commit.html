@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Make two commits</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Make two commits</h1>
+<h2>Goal</h2>
+<p>The folder <code>playground/add_commit</code> is a repo with no commits. It holds <code>index.html</code>, <code>style.css</code> and <code>notes-to-self.txt</code>. Make two commits, one file each, and keep the private notes out.</p>
+<table>
+<thead>
+<tr>
+<th>Commit</th>
+<th>Subject</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Add homepage</code></td>
+<td><code>index.html</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Add stylesheet</code></td>
+<td><code>style.css</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + T</strong>, pick Ubuntu). Then:</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/add_commit
+git status
+</code></pre>
+<p>You should see three untracked files. If the folder is messy, press <code>x</code> in the course window for a fresh copy.</p>
+<h2>Steps</h2>
+<p><strong>1. Stage the homepage.</strong></p>
+<pre><code class="language-bash">git add index.html
+</code></pre>
+<p><strong>2. Check the status.</strong> Only <code>index.html</code> should be under &ldquo;Changes to be committed&rdquo;.</p>
+<pre><code class="language-bash">git status
+</code></pre>
+<p><strong>3. Commit it.</strong></p>
+<pre><code class="language-bash">git commit -m &quot;Add homepage&quot;
+</code></pre>
+<p><strong>4. Stage and commit the stylesheet.</strong></p>
+<pre><code class="language-bash">git add style.css
+git commit -m &quot;Add stylesheet&quot;
+</code></pre>
+<p><strong>5. Read the history.</strong> You should see two lines.</p>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<p><strong>6. Check that the notes are still untracked.</strong></p>
+<pre><code class="language-bash">git status
+</code></pre>
+<p><strong>7.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>The repo has exactly two commits.</li>
+<li>Their subjects are <code>Add homepage</code> and then <code>Add stylesheet</code>.</li>
+<li>The first commit contains only <code>index.html</code>.</li>
+<li>The second commit contains only <code>style.css</code>.</li>
+<li><code>notes-to-self.txt</code> is not tracked and is still untracked (nothing else is modified or staged).</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The first commit also has <code>style.css</code> or the notes</td>
+<td>You used <code>git add .</code>. Press <code>x</code> in the course window for a fresh copy and start again.</td>
+</tr>
+<tr>
+<td>A subject is misspelled</td>
+<td>The subject is the message in quotes. Run <code>git commit --amend -m "Add stylesheet"</code> to fix the latest commit.</td>
+</tr>
+<tr>
+<td><code>nothing to commit</code></td>
+<td>Nothing is staged. Run <code>git add &lt;file&gt;</code> first.</td>
+</tr>
+<tr>
+<td>The notes file is tracked</td>
+<td>Press <code>x</code> for a fresh copy and redo the steps, naming each file.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

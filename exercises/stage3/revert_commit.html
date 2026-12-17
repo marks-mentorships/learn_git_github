@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Revert a bad commit</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Revert a bad commit</h1>
+<h2>Goal</h2>
+<p>The commit <code>Change button color to red</code> was a mistake. Two good commits (<code>Add footer</code> and <code>Add contact link</code>) came after it. Undo the red change with <code>git revert</code>. Keep every commit in the history.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows: <strong>Ctrl + Shift + T</strong>, pick Ubuntu).</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/revert_commit
+git log --oneline
+cat button.css
+</code></pre>
+<p>You should see four commits and <code>color: red;</code>.</p>
+<h2>Steps</h2>
+<p><strong>1. Find the hash of the bad commit.</strong></p>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<p>Copy the 7 characters at the start of the line <code>Change button color to red</code>.</p>
+<p><strong>2. Revert it.</strong> Replace <code>&lt;hash&gt;</code> with the one you copied.</p>
+<pre><code class="language-bash">git revert --no-edit &lt;hash&gt;
+</code></pre>
+<p><strong>3. Check the result.</strong></p>
+<pre><code class="language-bash">git log --oneline
+cat button.css
+</code></pre>
+<p>You should see five commits. The newest is <code>Revert "Change button color to red"</code>, and the button is blue again.</p>
+<p><strong>4.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>The newest commit is <code>Revert "Change button color to red"</code>, made by <code>git revert</code> (its message says <code>This reverts commit ...</code>).</li>
+<li><code>button.css</code> has <code>color: blue;</code> again.</li>
+<li><code>Add footer</code>, <code>Add contact link</code> and the original <code>Change button color to red</code> are all still in the history.</li>
+<li>There are exactly five commits.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only the 4 original commits</td>
+<td>The revert did not finish. Run <code>git status</code>. If it says &ldquo;revert in progress&rdquo;, run <code>git revert --continue</code>.</td>
+</tr>
+<tr>
+<td>nano opened and you are stuck</td>
+<td><strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong> to save and leave.</td>
+</tr>
+<tr>
+<td>Footer and contact link are missing</td>
+<td>You used <code>git reset</code>. Press <code>x</code> for a fresh copy and use <code>git revert</code>.</td>
+</tr>
+<tr>
+<td><code>error: could not revert</code></td>
+<td>Check you copied the hash of <code>Change button color to red</code>, not another commit. Run <code>git revert --abort</code>, then try again.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>x</code> any time you want a fresh copy of the playground folder. Press <code>n</code> to move on.</p>
+</body>
+</html>

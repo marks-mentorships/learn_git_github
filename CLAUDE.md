@@ -98,6 +98,8 @@ Stages 6, 7 and 11 use one private repo on the learner's own account, `git-learn
 | actions_ci | `.github/workflows/ci.yml`, push to `main` | latest `ci.yml` run concluded `success` |
 | releases | annotated tag `v1.0.0`, push it, `gh release create v1.0.0` | release `v1.0.0` exists |
 
+GitHub exercises have no `seed/` folder and no solution script. Their exercise page's "Before you start" says `cd ~/git-learn-practice`, not the playground. To confirm a `gh` command, its `--json` fields and its `--jq` expression, run it read-only against a public repo that already has PRs, issues and releases, for example `gh pr list -R marks-mentorships/learn_terminal --state merged --json title,headRefName`. Never create, edit or merge anything.
+
 Every `gh` rule must name the repo: `gh ... -R "$(gh api user -q .login)/git-learn-practice" --json ... --jq ...`. Without `-R`, `gh` reads the course clone (`marks-mentorships/learn_git_github`) and the check can pass falsely. Local state is checked with `git_output` and `repo: "~/git-learn-practice"`. Confirm every `gh` flag with `gh <command> --help` before using it. These exercises have no solution script and cannot run in tests.
 
 ## Quizzes
@@ -111,7 +113,8 @@ Load the `draw-like-me` skill and follow its style. The pipeline is already here
 - One file per drawing: `drawings/src/stageN/<id>/NN_name.js`. The first line is `// size: 2000x900` (2000 wide, 800 to 1200 high). The second line is a comment that says what the reader should understand.
 - Helpers are preloaded from `drawings/helpers.js`: `rect`, `ell`, `line`, `curve`, `arrow`, `highlight` (violet swipe, drawn before the ink on top of it), `text(s, x, y, size, anchor, color)`, `person(...)`, `signature()`, and the colours `INK`, `BLUE`, `VIOLET`. End every drawing with `signature();`.
 - Render: `uv run python drawings/render.py drawings/src/stageN/<id>/NN_name.js`. Output goes to `images/stageN/<id>/NN_name.png`.
-- Open every PNG with the Read tool. Check that no text is cut off or overlaps, that arrows point at the right thing, and that the git data is correct. Fix it and render again until it is clean.
+- Open every PNG with the Read tool. Check that no text is cut off or overlaps, that arrows point at the right thing, and that the git data is correct. Fix it and render again until it is clean. After every re-render, open the PNG again: a fix often moves something else.
+- Seeded commits have the same hashes on every machine, so a lesson may show them exactly. Commits the learner makes get different hashes; say so where it matters.
 - Draw real git data: short hashes (`a3f9c1e`), branch names, commit subjects, file lines, `HEAD ->` pointers, `<<<<<<<` markers. Commit graphs read left to right, oldest first. Use one or two violet swipes on the point and at most one blue accent.
 - 3 or 4 drawings per lesson page. Link them as `![alt text that describes the picture](../../images/stageN/<id>/NN_name.png)`. The alt text says what the picture shows, not "diagram".
 

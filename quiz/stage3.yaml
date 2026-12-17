@@ -1,0 +1,167 @@
+topic: stage3
+questions:
+  - id: stage3_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You edited `notes.txt`, did not run `git add`, and the edits are wrong. Which command throws them away?"
+    options:
+      a: "`git restore notes.txt`"
+      b: "`git restore --staged notes.txt`"
+      c: "`git revert notes.txt`"
+      d: "`git commit --amend notes.txt`"
+    answer: a
+    explanation: |
+      `git restore <file>` copies the saved version back over your edits. `--staged` only touches the staging area. The edits are gone for good, because they were never committed.
+    related_item: restore_files
+
+  - id: stage3_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You ran `git add todo.txt` by mistake and want it out of the staging area, but you want to keep your edits. Which command?"
+    options:
+      a: "`git restore todo.txt`"
+      b: "`git reset --hard`"
+      c: "`git restore --staged todo.txt`"
+      d: "`git revert todo.txt`"
+    answer: c
+    explanation: |
+      `--staged` unstages the file and leaves the edits in your folder. Plain `git restore todo.txt` would throw the edits away. The old name for this command was `git reset HEAD todo.txt`.
+    related_item: restore_files
+
+  - id: stage3_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`git status --porcelain` prints ` M todo.txt` (a space, then M). What does it mean?"
+    options:
+      a: "Modified and staged"
+      b: "Modified but not staged"
+      c: "A new untracked file"
+      d: "Deleted and staged"
+    answer: b
+    explanation: |
+      The first column is the staging area and the second column is the working folder. A space in the first column and `M` in the second means the file changed but is not staged. `M ` (M in the first column) means staged.
+    related_item: restore_files
+
+  - id: stage3_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You committed, then noticed `hours.md` is missing from that commit. You have not pushed. Which commands fix it?"
+    options:
+      a: "`git add hours.md` then `git commit --amend --no-edit`"
+      b: "`git add hours.md` then `git revert HEAD`"
+      c: "`git commit --amend` alone, which picks up hours.md too"
+      d: "`git reset --hard` then `git add hours.md`"
+    answer: a
+    explanation: |
+      Amend only includes what is staged, so stage the file first. `--no-edit` keeps the old message. Without `git add`, the untracked file is left out.
+    related_item: amend_commit
+
+  - id: stage3_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`git commit --amend` edits the old commit in place, so its hash stays the same."
+    options:
+      a: "True"
+      b: "False"
+    answer: b
+    explanation: |
+      Amend makes a new commit and moves the branch to it, so the hash changes. That is why you must not amend a commit that you already pushed: your copy and the shared copy become two different commits.
+    related_item: amend_commit
+
+  - id: stage3_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You want to undo your last 2 commits but keep all their changes staged, ready to commit again. Which command?"
+    options:
+      a: "`git reset --hard HEAD~2`"
+      b: "`git reset --mixed HEAD~2`"
+      c: "`git revert HEAD~2`"
+      d: "`git reset --soft HEAD~2`"
+    answer: d
+    explanation: |
+      `--soft` moves the branch back and leaves the changes staged. `--mixed` (the default) leaves them unstaged. `--hard` throws them away. It is the usual way to squash a few commits into one.
+    related_item: reset_commits
+
+  - id: stage3_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `HEAD~2` mean?"
+    options:
+      a: "The commit two commits before HEAD"
+      b: "The second commit ever made"
+      c: "Two files changed in HEAD"
+      d: "The commit two commits after HEAD"
+    answer: a
+    explanation: |
+      `HEAD` is the commit you are on. `HEAD~1` is its parent and `HEAD~2` is the parent of the parent. You can also give a hash from `git log --oneline` instead.
+    related_item: reset_commits
+
+  - id: stage3_08
+    difficulty: hard
+    type: multiple_choice
+    prompt: "You have an uncommitted edit to a tracked file and run `git reset --hard HEAD~1`. What happens to the edit?"
+    options:
+      a: "It stays as an unstaged change"
+      b: "It stays, staged"
+      c: "It can be found with git reflog"
+      d: "It is gone and cannot be recovered"
+    answer: d
+    explanation: |
+      `--hard` overwrites your files to match the target commit. Git never saved an uncommitted edit, so the reflog has nothing for it. The reflog only lists commits.
+    related_item: reset_commits
+
+  - id: stage3_09
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A bad commit was pushed yesterday and your team has pulled it. Which command removes its effect safely?"
+    options:
+      a: "`git reset --hard HEAD~1`, then push"
+      b: "`git commit --amend`, then push"
+      c: "`git restore --staged .`"
+      d: "`git revert <hash>`, then push"
+    answer: d
+    explanation: |
+      `revert` adds a new commit that cancels the old one and rewrites nothing, so a normal push and pull work. `reset` and `--amend` rewrite history and would make everyone's copy differ.
+    related_item: revert_commit
+
+  - id: stage3_10
+    difficulty: medium
+    type: multiple_choice
+    prompt: "After `git revert b3a398b`, what is true about the history?"
+    options:
+      a: "`b3a398b` is deleted"
+      b: "A new commit is added, `b3a398b` stays"
+      c: "The commits after `b3a398b` are deleted"
+      d: "The branch moves back to `b3a398b`"
+    answer: b
+    explanation: |
+      Revert never removes anything. It adds a commit that does the opposite of `b3a398b`, and the later commits stay. The log shows a new `Revert "..."` commit on top.
+    related_item: revert_commit
+
+  - id: stage3_11
+    difficulty: hard
+    type: multiple_choice
+    prompt: "Which of these commands rewrites history, so you should use it only on commits you have not pushed?"
+    options:
+      a: "`git revert <hash>`"
+      b: "`git commit --amend`"
+      c: "`git restore --staged <file>`"
+      d: "`git restore <file>`"
+    answer: b
+    explanation: |
+      `--amend` and `reset` replace commits. `restore` only changes files and the staging area, and `revert` only adds a commit. The first two are for local commits. Use revert once a commit is shared.
+    related_item: which_undo
+
+  - id: stage3_12
+    difficulty: hard
+    type: multiple_choice
+    prompt: "You ran `git reset --hard` and then realised you needed one of the commits you removed. Where do you look first?"
+    options:
+      a: "`git log --all`"
+      b: "`git status`"
+      c: "`git reflog`"
+      d: "`git diff HEAD`"
+    answer: c
+    explanation: |
+      The reflog is Git's diary of where `HEAD` has been. It still lists commits that no branch points to. Stage 9 shows how to get one back.
+    related_item: which_undo

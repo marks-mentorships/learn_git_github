@@ -186,6 +186,7 @@ SEED_ENV = {
     "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
     "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "init.defaultBranch", "GIT_CONFIG_VALUE_0": "main",
     "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C",
+    "GIT_DEFAULT_HASH": "sha1",  # git 3.0 may default to sha256; lessons and checks pin sha1 hashes
 }
 
 

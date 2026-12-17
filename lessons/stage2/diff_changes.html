@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git diff: see what changed</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git diff: see what changed</h1>
+<h2>Three places a change can live</h2>
+<p>Git keeps your files in three places:</p>
+<ol>
+<li>The <strong>working tree</strong>: the files you edit.</li>
+<li>The <strong>staging area</strong>: the changes you picked for the next commit (you filled it with <code>git add</code>).</li>
+<li>The <strong>last commit</strong>: the saved snapshot.</li>
+</ol>
+<p>A <strong>diff</strong> shows the difference between two of them. Which two depends on the flags.</p>
+<p><img alt="Three boxes: working tree, staging area and last commit, joined by git add and git commit arrows. Under the first two, a bracket labelled git diff. Under the last two, a bracket labelled git diff --staged, highlighted." src="../../images/stage2/diff_changes/01_three_places.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Compares</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git diff</code></td>
+<td>working tree with staging area (changes you have <strong>not</strong> staged)</td>
+</tr>
+<tr>
+<td><code>git diff --staged</code></td>
+<td>staging area with last commit (what the next commit will hold)</td>
+</tr>
+<tr>
+<td><code>git diff &lt;commit&gt; &lt;commit&gt;</code></td>
+<td>two commits</td>
+</tr>
+</tbody>
+</table>
+<p><code>git diff --staged</code> has a twin name, <code>git diff --cached</code>. They are the same.</p>
+<h2>Start with git status</h2>
+<pre><code class="language-bash">git status
+</code></pre>
+<pre><code>On branch main
+Changes not staged for commit:
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
+    modified:   checkout.py
+    modified:   tax.py
+
+no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)
+</code></pre>
+<p><code>git status</code> names the files. <code>git diff</code> shows the lines inside them.</p>
+<h2>Read a hunk</h2>
+<pre><code class="language-bash">git diff tax.py
+</code></pre>
+<pre><code>diff --git a/tax.py b/tax.py
+index 7743a85..63a9bad 100644
+--- a/tax.py
++++ b/tax.py
+@@ -1,2 +1,2 @@
+ def add_tax(price):
+-    return price * 1.8
++    return price * 1.08
+</code></pre>
+<p>One block of changed lines is a <strong>hunk</strong>. Read it from the top:</p>
+<ul>
+<li><code>--- a/tax.py</code> is the old version. <code>+++ b/tax.py</code> is the new one.</li>
+<li><code>@@ -1,2 +1,2 @@</code> says where the hunk is: the old file from line 1 for 2 lines, the new file from line 1 for 2 lines.</li>
+<li>A line starting with <code>-</code> was removed. A line starting with <code>+</code> was added.</li>
+<li>A line starting with a space is unchanged. Git shows it so you can see where you are.</li>
+<li>A changed line shows as one <code>-</code> line and one <code>+</code> line.</li>
+</ul>
+<p><img alt="The text of a diff in a box: file names, the @@ -1,2 +1,2 @@ line, an unchanged line, and the removed and added lines highlighted. Arrows on the right explain old and new file, the line numbers, context, and the minus and plus signs." src="../../images/stage2/diff_changes/02_read_hunk.png" /></p>
+<p>The hashes on the <code>index</code> line are not commit hashes, so ignore them.</p>
+<h2>A shorter view</h2>
+<pre><code class="language-bash">git diff --stat
+</code></pre>
+<pre><code> checkout.py | 1 +
+ tax.py      | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+</code></pre>
+<pre><code class="language-bash">git diff --name-only
+</code></pre>
+<pre><code>checkout.py
+tax.py
+</code></pre>
+<ul>
+<li><code>--stat</code> counts changed lines per file.</li>
+<li><code>--name-only</code> lists only file names. Scripts and the course checks use it.</li>
+</ul>
+<h2>Stage only what you want</h2>
+<p>You often finish a fix and find a leftover debug line in another file. You want the fix in the next commit, not the debug line. Stage only the fix:</p>
+<pre><code class="language-bash">git add tax.py
+git status --short
+</code></pre>
+<pre><code> M checkout.py
+M  tax.py
+</code></pre>
+<p>The two columns are staged and not staged. <code>M</code> in the first column means staged. <code>M</code> in the second column means edited but not staged.</p>
+<p>Now each diff answers a different question:</p>
+<pre><code class="language-bash">git diff --staged
+</code></pre>
+<p>shows the <code>tax.py</code> fix (what goes into the next commit). <code>git diff</code> shows only the debug print in <code>checkout.py</code>.</p>
+<p><img alt="Two boxes. The working tree holds tax.py, highlighted as the fix, and checkout.py with a leftover DEBUG print. A blue arrow labelled git add tax.py moves tax.py into the staging area. checkout.py is labelled stays here, not staged." src="../../images/stage2/diff_changes/03_stage_only_fix.png" /></p>
+<h2>Compare two commits</h2>
+<p>Give two commit hashes (or names like <code>HEAD~2</code>) to compare snapshots:</p>
+<pre><code class="language-bash">git log --oneline
+git diff f97187f 9a0d659 --stat
+</code></pre>
+<pre><code> checkout.py | 6 ++++++
+ tax.py      | 2 ++
+ 2 files changed, 8 insertions(+)
+</code></pre>
+<p>The older commit goes first. Swap them and every <code>+</code> becomes a <code>-</code>.</p>
+<p><img alt="Three commits on a line: f97187f Add README and price list, dfa94b6 Add tax calculation, 9a0d659 Add checkout. A bracket from the first to the last is labelled git diff f97187f 9a0d659 --stat. Below it the result: checkout.py 6 additions, tax.py 2 additions, highlighted." src="../../images/stage2/diff_changes/04_compare_commits.png" /></p>
+<h2>Bonus: stage part of a file</h2>
+<p>Sometimes one file holds both a fix and a debug line. <code>git add -p</code> walks through each hunk and asks:</p>
+<pre><code class="language-bash">git add -p checkout.py
+</code></pre>
+<pre><code>(1/1) Stage this hunk [y,n,q,a,d,e,p,P,?]?
+</code></pre>
+<ul>
+<li><code>y</code> stages the hunk. <code>n</code> skips it.</li>
+<li><code>q</code> quits and keeps what you already chose.</li>
+<li><code>s</code> splits a big hunk into smaller ones, when Git offers it.</li>
+<li><code>?</code> explains every letter.</li>
+</ul>
+<p>The exact letters in the prompt depend on your git version. Newer versions list more of them, and older ones list fewer. The common ones, <code>y</code>, <code>n</code>, <code>q</code> and <code>?</code>, are always there.</p>
+<p>If you stage a hunk by mistake, run <code>git restore --staged &lt;file&gt;</code> to unstage it. You learn more about undoing in Stage 3.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>git diff</code> prints nothing.</strong> The change is probably already staged. Run <code>git diff --staged</code>.</li>
+<li><strong><code>git diff</code> skips a new file.</strong> A file Git has never seen is untracked. It shows in <code>git status</code>, not in <code>git diff</code>, until you <code>git add</code> it.</li>
+<li><strong><code>git add .</code> stages the debug line too.</strong> Add files by name when you want only some of them.</li>
+<li><strong>Committed too early.</strong> This exercise checks the staging area. Do not run <code>git commit</code>.</li>
+<li><strong>Stuck in the pager.</strong> Press <code>q</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

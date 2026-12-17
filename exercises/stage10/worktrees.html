@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Fix a bug in a second worktree</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Fix a bug in a second worktree</h1>
+<h2>Goal</h2>
+<p>You are halfway through an edit to <code>about.txt</code> on <code>main</code>. The menu has a typo (<code>Capuccino</code>) that must be fixed on the branch <code>hotfix</code>. Make a worktree for <code>hotfix</code> in a folder next to <code>app</code>, fix the typo there, and commit it. Do not touch your half-done edit.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab). Go to the exercise folder, then into the repo:</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/worktrees/app
+</code></pre>
+<p>Press <code>x</code> in the course window any time to get a fresh copy of the whole <code>worktrees</code> folder.</p>
+<h2>Steps</h2>
+<p><strong>1. Look at where you are.</strong> You are on <code>main</code> with an edit you do not want to commit yet. The branch <code>hotfix</code> exists.</p>
+<pre><code class="language-bash">git status -sb
+git branch
+</code></pre>
+<pre><code>## main
+ M about.txt
+</code></pre>
+<p><strong>2. Add a worktree for <code>hotfix</code>.</strong> The new folder will be <code>playground/worktrees/hotfix</code>, next to <code>app</code>.</p>
+<pre><code class="language-bash">git worktree add ../hotfix hotfix
+</code></pre>
+<p><strong>3. List the worktrees.</strong> You should see two lines.</p>
+<pre><code class="language-bash">git worktree list
+</code></pre>
+<p><strong>4. Go into the new folder.</strong> Check the branch, then open <code>menu.txt</code>.</p>
+<pre><code class="language-bash">cd ../hotfix
+git status -sb
+cat menu.txt
+</code></pre>
+<p><strong>5. Fix the typo.</strong> Change <code>Capuccino</code> to <code>Cappuccino</code> with <code>nano menu.txt</code> (save with <strong>Ctrl + O</strong>, <strong>Enter</strong>, exit with <strong>Ctrl + X</strong>). Or replace the whole file at once:</p>
+<pre><code class="language-bash">printf 'Espresso 2.50\nCappuccino 3.50\nLatte 3.80\n' &gt; menu.txt
+git diff
+</code></pre>
+<p><strong>6. Commit the fix.</strong> The message must be exactly <code>Fix cappuccino typo</code>. Your hash will differ from the one in the book.</p>
+<pre><code class="language-bash">git commit -am &quot;Fix cappuccino typo&quot;
+</code></pre>
+<p><strong>7. Go back and check that your edit is still there.</strong> <code>about.txt</code> is still modified. You never stashed anything. Leave the worktree in place.</p>
+<pre><code class="language-bash">cd ../app
+git status -sb
+git log --oneline hotfix
+</code></pre>
+<p><strong>8.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>git worktree list</code> shows a worktree at <code>playground/worktrees/hotfix</code>.</li>
+<li>That worktree has the branch <code>hotfix</code> checked out.</li>
+<li>The newest commit on <code>hotfix</code> has the subject <code>Fix cappuccino typo</code>.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fatal: not a git repository</code></td>
+<td>You are not inside <code>app</code>. Run <code>cd ~/learn_git_github/playground/worktrees/app</code>.</td>
+</tr>
+<tr>
+<td><code>fatal: ... is already used by worktree</code></td>
+<td>The worktree exists already. Run <code>git worktree list</code> and use that folder.</td>
+</tr>
+<tr>
+<td><code>fatal: '../hotfix' already exists</code></td>
+<td>A folder with that name is in the way. Press <code>x</code> for a fresh copy and start again.</td>
+</tr>
+<tr>
+<td>The verifier says the worktree is missing</td>
+<td>Run <code>git worktree add ../hotfix hotfix</code> from inside <code>app</code>, not from <code>worktrees</code>.</td>
+</tr>
+<tr>
+<td>The verifier says the subject is wrong</td>
+<td>Run <code>git commit --amend -m "Fix cappuccino typo"</code> inside <code>../hotfix</code>.</td>
+</tr>
+<tr>
+<td><code>nothing to commit</code></td>
+<td>The file was not changed. Fix <code>menu.txt</code> first, then run <code>git commit -am</code> again.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Clean up if you like. This removes the folder but keeps the branch and its commit. Then press <code>n</code> to move on.</p>
+<pre><code class="language-bash">git worktree remove ../hotfix
+</code></pre>
+</body>
+</html>

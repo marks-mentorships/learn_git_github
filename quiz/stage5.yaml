@@ -1,0 +1,139 @@
+topic: stage5
+questions:
+  - id: stage5_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "When does Git report a merge conflict?"
+    options:
+      a: "When the two branches do not have the same name"
+      b: "When both branches edit the same lines differently"
+      c: "When one branch has more commits than the other"
+      d: "When you run `git merge` on a branch with no changes"
+    answer: b
+    explanation: |
+      Git merges changes in different files or different parts of a file on its own. It stops only when it cannot decide between two edits to the same lines, or when one branch edits a file the other deleted.
+    related_item: why_conflicts
+
+  - id: stage5_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "In a conflicted file, what is between `<<<<<<< HEAD` and `=======`?"
+    options:
+      a: "The version from the branch you are on"
+      b: "The version from the branch you are merging in"
+      c: "The version from the common ancestor commit"
+      d: "A backup copy that Git deletes later"
+    answer: a
+    explanation: |
+      The top half is your side (`HEAD`, the branch you stand on). The bottom half, between `=======` and `>>>>>>> branch-name`, is the other branch.
+    related_item: why_conflicts
+
+  - id: stage5_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "After you edit a conflicted file and remove every marker, what must you do before `git commit`?"
+    options:
+      a: "Run `git merge --abort`"
+      b: "Delete the other branch first"
+      c: "Run `git add` on the file"
+      d: "Run `git push` to send the file"
+    answer: c
+    explanation: |
+      `git add <file>` tells Git the conflict in that file is resolved. Then `git commit` (or `git merge --continue`) finishes the merge.
+    related_item: resolve_conflict
+
+  - id: stage5_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You committed a file that still contains `<<<<<<< HEAD`. What happened?"
+    options:
+      a: "Git refused the commit with an error"
+      b: "Git removed the markers for you"
+      c: "Git kept only your side of the conflict"
+      d: "Git kept the markers as plain text"
+    answer: d
+    explanation: |
+      The markers are ordinary text. `git add` does not check them, so a file with markers can be committed. Search for `<<<<<<<` before you add.
+    related_item: resolve_conflict
+
+  - id: stage5_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A merge is half done and you want to go back to how things were before. Which command?"
+    options:
+      a: "`git merge --abort`"
+      b: "`git reset --soft`"
+      c: "`git branch -d`"
+      d: "`git restore --staged .`"
+    answer: a
+    explanation: |
+      `git merge --abort` cancels the merge in progress and restores every file. It only works before the merge is committed.
+    related_item: ours_theirs
+
+  - id: stage5_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You are on `main` and run `git merge redesign`. Which branch does `--theirs` mean?"
+    options:
+      a: "`main`"
+      b: "The remote `origin/main`"
+      c: "`redesign`"
+      d: "Whichever branch has more commits"
+    answer: c
+    explanation: |
+      Ours is the branch you stand on (`main`, also `HEAD`). Theirs is the branch you merge in (`redesign`).
+    related_item: ours_theirs
+
+  - id: stage5_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `git checkout --ours config.json` do during a conflicted merge?"
+    options:
+      a: "Keeps your branch's whole version of it"
+      b: "Replaces the file with the other branch's version"
+      c: "Keeps both versions in the file"
+      d: "Aborts the merge"
+    answer: a
+    explanation: |
+      It overwrites the file with the version from your side. It takes the whole file, not one block. You still need `git add config.json` afterwards.
+    related_item: ours_theirs
+
+  - id: stage5_08
+    difficulty: easy
+    type: multiple_choice
+    prompt: "`git status` during a conflict lists `both modified: menu.txt`. The file is already resolved because Git says it merged everything."
+    options:
+      a: "True"
+      b: "False"
+    answer: b
+    explanation: |
+      `both modified` under "Unmerged paths" means the file still has a conflict. It is resolved only after you edit it and run `git add`.
+    related_item: why_conflicts
+
+  - id: stage5_09
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A VS Code conflict shows buttons above it. Which one keeps the branch you are merging in?"
+    options:
+      a: "Accept Current Change, then save"
+      b: "Accept Incoming Change"
+      c: "Accept Both Changes"
+      d: "Compare Changes in a side-by-side view"
+    answer: b
+    explanation: |
+      Current is your side (`HEAD`). Incoming is the branch you merge. Compare only shows the two sides. After you click, save the file and run `git add`.
+    related_item: resolve_conflict
+
+  - id: stage5_10
+    difficulty: hard
+    type: multiple_choice
+    prompt: "How many parents does the commit made by finishing a conflicted merge have?"
+    options:
+      a: "One, because you resolved it by hand"
+      b: "Two, one for each side merged"
+      c: "Zero, because it is a fresh start"
+      d: "Three, one for each marker"
+    answer: b
+    explanation: |
+      A merge commit always has two parents, whether Git merged cleanly or you fixed a conflict. `git log --graph` shows the two lines joining.
+    related_item: resolve_conflict

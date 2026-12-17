@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Detached HEAD</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Detached HEAD</h1>
+<h2>What HEAD points at</h2>
+<p><code>HEAD</code> is the pointer for &ldquo;where you are now&rdquo;. Normally it points at a <strong>branch</strong>, and the branch points at a commit. When you commit, the branch moves forward and <code>HEAD</code> goes with it.</p>
+<p>A <strong>detached HEAD</strong> means <code>HEAD</code> points straight at a commit, with no branch in between.</p>
+<p><img alt="Two pictures. Normal: HEAD points at main, and main points at commit 0f9ae69 Start 1.1 work. Detached: HEAD, highlighted, points straight at commit 8a66ff9 Add login, while main stays at 0f9ae69." src="../../images/stage9/detached_head/01_head_two_ways.png" /></p>
+<h2>How you get there</h2>
+<p>You detach on purpose to look at an old commit:</p>
+<pre><code class="language-bash">git switch --detach 8a66ff9
+</code></pre>
+<pre><code>HEAD is now at 8a66ff9 Add login
+</code></pre>
+<p><code>git checkout 8a66ff9</code> does the same. Check where you are:</p>
+<pre><code class="language-bash">git status
+</code></pre>
+<pre><code>HEAD detached at 8a66ff9
+nothing to commit, working tree clean
+</code></pre>
+<p>Your folder now holds the files exactly as they were in that commit. This is a safe way to look around, run old code or compare. Nothing is lost, and <code>main</code> has not moved.</p>
+<h2>The warning</h2>
+<p>Checking out a tag does the same, because a tag names one commit. Git explains it:</p>
+<pre><code class="language-bash">git checkout v1.0.0
+</code></pre>
+<pre><code>Note: switching to 'v1.0.0'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c &lt;new-branch-name&gt;
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+</code></pre>
+<p>Read the middle part. Commits you make here belong to no branch. Switch away and they are easy to lose.</p>
+<p><strong>Other ways to land here.</strong> <code>git bisect</code> checks out each commit it tests, so you are detached during a bisect. <code>git rebase</code> and merge conflicts in a rebase also detach <code>HEAD</code> for a while. In every case Git puts you back on the branch when it finishes.</p>
+<p><img alt="Three boxes. git switch --detach hash looks at an old commit. git checkout v1.0.0 checks out a tag. git bisect start has bisect move HEAD for you. Each leads to HEAD detached at. The way back is git switch main, or git bisect reset for bisect." src="../../images/stage9/detached_head/03_three_ways.png" /></p>
+<h2>Commits made while detached</h2>
+<p>You can commit on a detached <code>HEAD</code>. It works, but the new commit has no branch name:</p>
+<pre><code class="language-bash">git switch --detach 8a66ff9
+echo &quot;dark mode&quot; &gt;&gt; notes.txt
+git add notes.txt
+git commit -m &quot;Try dark mode&quot;
+git switch main
+</code></pre>
+<pre><code>Warning: you are leaving 1 commit behind, not connected to
+any of your branches:
+
+  b332a2d Try dark mode
+
+If you want to keep it by creating a new branch, this may be a good time
+to do so with:
+
+ git branch &lt;new-branch-name&gt; b332a2d
+
+Switched to branch 'main'
+</code></pre>
+<p>Your hash will differ from <code>b332a2d</code>. Git warns you because nothing points at <code>b332a2d</code> now. <code>git log</code> will not show it. Git may delete it when it cleans up, after a while.</p>
+<h2>Save your work</h2>
+<p>If you want to keep commits made while detached, name them. Best, do it before you leave:</p>
+<pre><code class="language-bash">git switch -c dark-mode
+</code></pre>
+<p>This makes a new branch at the current commit and attaches <code>HEAD</code> to it. Nothing else changes.</p>
+<p>If you already left, the warning printed the hash, and the reflog from the last lesson lists it too:</p>
+<pre><code class="language-bash">git branch dark-mode b332a2d
+</code></pre>
+<p><img alt="A commit b332a2d Try dark mode, dashed and highlighted, hangs off 8a66ff9 Add login while main sits at 0f9ae69. After git switch main no name points at b332a2d. A blue branch dark-mode, made with git switch -c dark-mode, points at it." src="../../images/stage9/detached_head/02_lost_commit.png" /></p>
+<h2>Get back</h2>
+<pre><code class="language-bash">git switch main
+</code></pre>
+<p>From a plain look-around, nothing is lost. After a bisect, use <code>git bisect reset</code> instead.</p>
+<p>You can also write <code>git switch -</code> to jump back to the branch you were on before.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Committing a day of work on a detached HEAD.</strong> Run <code>git status</code> when you are unsure. It says <code>HEAD detached at ...</code> or <code>On branch ...</code>.</li>
+<li><strong>Ignoring the warning when you switch away.</strong> Copy the hash it prints, or run <code>git branch &lt;name&gt; &lt;hash&gt;</code> right then.</li>
+<li><strong>Thinking the commit is deleted.</strong> It is only unnamed. The reflog still lists it.</li>
+<li><strong>Fixing it by panic with <code>reset --hard</code>.</strong> Name the commit with <code>git switch -c</code> first.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

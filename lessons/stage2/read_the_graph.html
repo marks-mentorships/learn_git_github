@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Reading the history graph</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Reading the history graph</h1>
+<h2>One command, the whole picture</h2>
+<pre><code class="language-bash">git log --oneline --graph --all
+</code></pre>
+<ul>
+<li><code>--oneline</code> prints one line per commit.</li>
+<li><code>--graph</code> draws the lines between commits with <code>*</code>, <code>|</code>, <code>\</code> and <code>/</code>.</li>
+<li><code>--all</code> includes every branch, not only the one you are on.</li>
+</ul>
+<p>Try it now in the exercise folder from the first lesson:</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/log_search
+git log --oneline --graph --all
+</code></pre>
+<pre><code>* b981a08 (HEAD -&gt; main) Raise coffee price
+* e078742 Fix typo in README
+* a90277a Add tea to price list
+* 9039ae7 Skip tax on bread
+...
+</code></pre>
+<p>On a terminal Git adds the names in brackets by itself. If you do not see them, add <code>--decorate</code>.</p>
+<h2>A history is a chain</h2>
+<p>Every commit remembers its <strong>parent</strong>, the commit that came right before it. Git follows these links backwards, from the newest commit to the first one. That is why <code>git log</code> lists the newest commit on top.</p>
+<p>In drawings, the oldest commit sits on the left and the newest on the right. In the terminal it is the other way: newest at the top.</p>
+<p><img alt="Three commits in a row, cc53d19 Add README, 2d5c593 Add price list and 8f4507d Add tax calculation, with arrows labelled parent pointing from each commit back to the one before. A highlighted label HEAD -&gt; main sits above the newest commit." src="../../images/stage2/read_the_graph/01_straight_line.png" /></p>
+<h2>Hashes are snapshots, names are labels</h2>
+<ul>
+<li>A <strong>hash</strong> such as <code>8f4507d</code> names one <strong>snapshot</strong> of the whole project at one moment. It never changes. If anything in the snapshot were different, the hash would be different.</li>
+<li>A <strong>branch</strong> is a label stuck on a commit. When you make a new commit, Git moves the label forward to it. <code>main</code> is a branch.</li>
+<li>A <strong>tag</strong> is a label that stays where you put it. People use tags for releases, like <code>v1.0</code>.</li>
+<li><strong><code>HEAD</code></strong> marks where you are now. <code>HEAD -&gt; main</code> means you are on the branch <code>main</code>.</li>
+</ul>
+<p>Many labels can sit on one commit. The commit does not care.</p>
+<p><img alt="The commit 8f4507d with three labels pointing at it: HEAD -&gt; main (highlighted), tag: v1.0 and fix-tax. A note says a branch label moves when you commit and a tag label stays where you put it." src="../../images/stage2/read_the_graph/02_labels_are_notes.png" /></p>
+<p>You make branches in Stage 4. For now, only learn to read them.</p>
+<h2>Read a graph with branches and a merge</h2>
+<p>Here is a bigger history. A teammate worked on <code>fix-tax</code> while <code>main</code> got a new commit. Then the two were joined.</p>
+<pre><code>* 6ec465f (add-tea) Add tea
+*   6e902b8 (HEAD -&gt; main) Merge branch 'fix-tax'
+|\
+| * b651ec8 (fix-tax) Skip tax on bread
+| * d815018 Round tax
+* | 359af67 Add coffee
+|/
+* 8f4507d (tag: v1.0) Add tax calculation
+* 2d5c593 Add price list
+* cc53d19 Add README
+</code></pre>
+<p>Read it from the bottom up, because that is the order things happened:</p>
+<ol>
+<li>Three commits on one line: README, price list, tax calculation. The tax commit has the tag <code>v1.0</code>.</li>
+<li>Above <code>8f4507d</code> the line forks, drawn as <code>|/</code>. Two lines of work go on side by side: <code>main</code> gets <code>Add coffee</code>, and <code>fix-tax</code> gets two commits in the second column.</li>
+<li>At <code>|\</code> the two lines join in the <strong>merge commit</strong> <code>6e902b8</code>. Its message is <code>Merge branch 'fix-tax'</code>.</li>
+<li><code>add-tea</code> is a separate label on <code>6ec465f</code>, one commit newer than <code>main</code>. You are on <code>main</code>, so <code>HEAD</code> sits there.</li>
+</ol>
+<p><img alt="A commit graph from left to right: cc53d19, 2d5c593, 8f4507d, 359af67, a merge commit 6e902b8 highlighted, and 6ec465f. A second row holds d815018 and b651ec8, joined back to 8f4507d, with a label fix-tax. Arrows from the merge commit point to two parents, labelled first parent and second parent. Labels: tag v1.0, HEAD -&gt; main, add-tea." src="../../images/stage2/read_the_graph/03_merge_graph.png" /></p>
+<h2>A merge commit has two parents</h2>
+<p>An ordinary commit has one parent. A merge commit has two, one for each line of work it joined. You can see them:</p>
+<pre><code class="language-bash">git log -1 --format=&quot;%h parents: %p&quot;
+</code></pre>
+<pre><code>6e902b8 parents: 359af67 b651ec8
+</code></pre>
+<p>The first parent is the line you were on (<code>main</code>). The second is the line you merged in (<code>fix-tax</code>).</p>
+<h2>Text and drawing side by side</h2>
+<p>This is the same graph as above, with the <code>*</code> and <code>|</code> characters drawn as circles and lines.</p>
+<p><img alt="The text graph redrawn vertically: eight commits with a second column for the fix-tax branch. The merge line is highlighted. Notes on the right: newest commit on top, merge where two lines join, second column is the fix-tax line of work, tags show as (tag: ...), oldest commit at the bottom." src="../../images/stage2/read_the_graph/04_text_graph.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Reading the graph from the top as if it were the story.</strong> The top is the newest commit. The story starts at the bottom.</li>
+<li><strong>Thinking a branch is a copy of the project.</strong> A branch is only a label on one commit.</li>
+<li><strong>Forgetting <code>--all</code>.</strong> Without it you see only the history that leads to the branch you are on.</li>
+<li><strong>Thinking a hash is the name of a branch.</strong> Hashes name snapshots. Branches and tags are names that point at them.</li>
+<li><strong>Stuck in the pager.</strong> Press <code>q</code>.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

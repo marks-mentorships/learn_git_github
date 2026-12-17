@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git log: search the history</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git log: search the history</h1>
+<h2>What git log shows</h2>
+<p>A repo remembers every commit. <strong><code>git log</code></strong> lists them, newest first. Each entry has the commit&rsquo;s id (its <strong>hash</strong>), the author, the date, and the <strong>subject</strong> (the first line of the message).</p>
+<p>This is one entry of <code>git log</code> (the flags below pick it out, so for now just read it):</p>
+<pre><code>commit 0aa901470ffc694cf1c7c3e502416dd4041565b8
+Author: Mei Chen &lt;mei@example.com&gt;
+Date:   Wed Jan 14 10:00:00 2026 +0000
+
+    Round tax to two decimals
+</code></pre>
+<p>Git prints all 40 characters of a hash. People use the first 7.</p>
+<p><img alt="One git log entry in a box: the commit hash, the author Mei Chen with her email, the date, and the subject &quot;Round tax to two decimals&quot;, each with an arrow and a short label." src="../../images/stage2/log_search/01_log_anatomy.png" /></p>
+<p><strong>If the output fills the screen</strong>, Git opens a pager and shows <code>:</code> at the bottom. Press <code>q</code> to quit. Press the space bar to see the next page.</p>
+<h2>Short output and limits</h2>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<pre><code>b981a08 Raise coffee price
+e078742 Fix typo in README
+a90277a Add tea to price list
+...
+eb8fee9 Add README
+</code></pre>
+<ul>
+<li><code>--oneline</code> prints one line per commit: short hash and subject.</li>
+</ul>
+<pre><code class="language-bash">git log --oneline -n 5
+</code></pre>
+<ul>
+<li><code>-n 5</code> stops after 5 commits. <code>git log -5</code> does the same.</li>
+</ul>
+<h2>Filter the list</h2>
+<p>Each flag below keeps only some commits. You can use more than one at once. Git keeps a commit only if it matches all of them.</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Keeps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--author=Mei</code></td>
+<td>commits whose author name or email contains <code>Mei</code></td>
+</tr>
+<tr>
+<td><code>--grep=tax</code></td>
+<td>commits whose message contains <code>tax</code> (case matters, add <code>-i</code> to ignore case)</td>
+</tr>
+<tr>
+<td><code>--since="2026-01-18"</code></td>
+<td>commits made on or after that date</td>
+</tr>
+<tr>
+<td><code>-- prices.csv</code></td>
+<td>commits that changed that file</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">git log --oneline --author=Mei
+</code></pre>
+<pre><code>e078742 Fix typo in README
+0aa9014 Round tax to two decimals
+7993a01 Add usage example
+</code></pre>
+<pre><code class="language-bash">git log --oneline --author=Mei --grep=tax
+</code></pre>
+<pre><code>0aa9014 Round tax to two decimals
+</code></pre>
+<p><img alt="Three boxes in a row. &quot;git log&quot; holds 12 commits. After --author=Mei the box holds 3 commits. After --grep=tax the last box holds 1 commit, &quot;Round tax to two decimals&quot;, highlighted." src="../../images/stage2/log_search/02_filters_stack.png" /></p>
+<h2>Filter by file</h2>
+<p>Two dashes <code>--</code> end the flags. Everything after them is a path.</p>
+<pre><code class="language-bash">git log --oneline -- prices.csv
+</code></pre>
+<pre><code>b981a08 Raise coffee price
+a90277a Add tea to price list
+e5fb621 Fix price of milk
+2c9e62f Add coffee to price list
+cf9e3f9 Add price list
+</code></pre>
+<p>Add <code>-n 1</code> to see only the newest one. To find who last changed a file, print the author name:</p>
+<pre><code class="language-bash">git log -n 1 --format=&quot;%an&quot; -- prices.csv
+</code></pre>
+<pre><code>Priya Shah
+</code></pre>
+<p><img alt="A table of git log flags with what each does: --oneline, -n 5, --since with a date, -p, and -- prices.csv, which is highlighted. A blue arrow points at the two dashes with the note &quot;two dashes: a path comes next&quot;." src="../../images/stage2/log_search/03_flag_table.png" /></p>
+<h2>See the change itself</h2>
+<pre><code class="language-bash">git log -p -n 1 -- prices.csv
+</code></pre>
+<pre><code>commit b981a081232fff6083b6a63cf4cf76bc29c01da3
+Author: Priya Shah &lt;priya@example.com&gt;
+Date:   Tue Jan 20 10:00:00 2026 +0000
+
+    Raise coffee price
+
+diff --git a/prices.csv b/prices.csv
+...
+-coffee,3.20
++coffee,3.50
+</code></pre>
+<p><code>-p</code> (patch) adds the lines each commit changed. You learn to read this in the next lesson.</p>
+<h2>Print only what you need</h2>
+<p><code>--format</code> fills in a template for each commit:</p>
+<pre><code class="language-bash">git log --format=&quot;%h %an: %s&quot; -n 3
+</code></pre>
+<pre><code>b981a08 Priya Shah: Raise coffee price
+e078742 Mei Chen: Fix typo in README
+a90277a Sam Lee: Add tea to price list
+</code></pre>
+<ul>
+<li><code>%h</code> is the short hash, <code>%an</code> is the author name, <code>%s</code> is the subject.</li>
+<li><code>--format=%s</code> alone prints just the subjects. That is handy when you need to copy one exactly.</li>
+</ul>
+<p><img alt="The command git log --format=&quot;%h %an: %s&quot; with three arrows: %h gives the short hash 0aa9014, %an gives Mei Chen, %s gives the subject &quot;Round tax to two decimals&quot;, which is highlighted." src="../../images/stage2/log_search/04_format_codes.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgot <code>q</code> in the pager.</strong> The terminal looks stuck. Press <code>q</code>.</li>
+<li><strong><code>--grep=Tax</code> finds nothing.</strong> The match is case-sensitive. Use <code>-i</code> or the right case.</li>
+<li><strong>Left out <code>--</code> before a file name.</strong> Git may treat the name as a branch or a typo. Put <code>--</code> before paths.</li>
+<li><strong>Used only one flag when the question has two parts.</strong> &ldquo;Mei&rsquo;s commit about tax&rdquo; needs <code>--author</code> and <code>--grep</code> together.</li>
+<li><strong>Copied a hash as the answer.</strong> Answers in this course are names or subjects, never hashes.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

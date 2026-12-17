@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git cherry-pick: copy one commit</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git cherry-pick: copy one commit</h1>
+<h2>The problem</h2>
+<p>Your team keeps a <code>release-1.0</code> branch with three commits: a version bump, a bug fix, and release notes. <code>main</code> has the same bug. It needs the fix, but not the version bump and not the release notes.</p>
+<p><code>git merge release-1.0</code> would bring all three. You want one.</p>
+<p><strong><code>git cherry-pick</code></strong> copies a single commit onto the branch you are on.</p>
+<p><img alt="A commit graph. main has Add totals, Add search page, and a new highlighted commit 634b440 Fix rounding. release-1.0 branches from Add totals with ec3f7d4 Bump version, 47d4dd8 Fix rounding and e35aa87 Add release notes. A blue arrow copies 47d4dd8 up to main." src="../../images/stage8/cherry_pick/01_copy_one.png" /></p>
+<h2>Find the commit, then pick it</h2>
+<p>List what <code>release-1.0</code> has that <code>main</code> does not:</p>
+<pre><code class="language-bash">git log --oneline main..release-1.0
+</code></pre>
+<pre><code class="language-text">e35aa87 (release-1.0) Add release notes
+47d4dd8 Fix rounding in totals
+ec3f7d4 Bump version to 1.0
+</code></pre>
+<p>The fix is <code>47d4dd8</code>. Stand on the branch that receives it, then pick:</p>
+<pre><code class="language-bash">git switch main
+git cherry-pick 47d4dd8
+</code></pre>
+<pre><code class="language-text">[main 634b440] Fix rounding in totals
+ Author: Priya Shah &lt;priya@example.com&gt;
+ Date: Mon Jan 5 10:04:00 2026 +0000
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+</code></pre>
+<ul>
+<li><code>git switch main</code> selects the branch that gets the copy.</li>
+<li><code>git cherry-pick 47d4dd8</code> replays that commit&rsquo;s change here as a new commit.</li>
+</ul>
+<p>The copy has a <strong>new hash</strong> (<code>634b440</code>). It has the same message and the same change, but a different parent. The original stays on <code>release-1.0</code>. The author stays Priya. You are the committer.</p>
+<p><img alt="Two panels. git cherry-pick 47d4dd8: the Fix rounding commit is copied to main, the others stay on release-1.0, and main gets one commit with no merge commit. git merge release-1.0: all three commits come over plus a merge commit." src="../../images/stage8/cherry_pick/02_what_comes.png" /></p>
+<h2>Keep a trail with -x</h2>
+<pre><code class="language-bash">git cherry-pick -x 47d4dd8
+</code></pre>
+<p><code>-x</code> adds a line to the new message:</p>
+<pre><code class="language-text">Fix rounding in totals
+
+(cherry picked from commit 47d4dd8c5b00fc48b8cc3471c65b6189516115be)
+</code></pre>
+<p>Later, anyone can see where the commit came from. Use <code>-x</code> when you copy between long-lived branches such as <code>release-1.0</code> and <code>main</code>.</p>
+<p><img alt="A commit on release-1.0, 47d4dd8, and its copy on main with a highlighted line that reads cherry picked from commit 47d4dd8. A note says the author stays Priya Shah." src="../../images/stage8/cherry_pick/03_x_trailer.png" /></p>
+<h2>More than one commit</h2>
+<ul>
+<li>Several commits: <code>git cherry-pick 47d4dd8 e35aa87</code>.</li>
+<li>A range: <code>git cherry-pick A..B</code> picks everything after <code>A</code> up to and including <code>B</code>.</li>
+<li>Look first, commit later: <code>git cherry-pick -n 47d4dd8</code> (<code>--no-commit</code>) applies the change and leaves it staged.</li>
+</ul>
+<h2>If it conflicts</h2>
+<p>If <code>main</code> changed the same lines, Git stops, like in a merge. Fix the file, then:</p>
+<pre><code class="language-bash">git add totals.txt
+git cherry-pick --continue
+</code></pre>
+<p>To give up: <code>git cherry-pick --abort</code>.</p>
+<h2>Cherry-pick is a copy, not a move</h2>
+<p>The fix now exists twice: once on <code>release-1.0</code>, once on <code>main</code>, with different hashes. If you merge <code>release-1.0</code> into <code>main</code> later, Git sees the same change on both sides. It usually handles that quietly. Do not use cherry-pick as your normal way to share work. Merge or rebase for that. Use cherry-pick when you need exactly one commit somewhere else.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Picking onto the wrong branch.</strong> <code>cherry-pick</code> applies to the branch you are on. Run <code>git branch --show-current</code> first.</li>
+<li><strong>Copying the hash from the wrong place.</strong> Take it from <code>git log main..release-1.0</code>, not from <code>main</code>.</li>
+<li><strong>Expecting it to move.</strong> The original commit stays where it was.</li>
+<li><strong>Picking a commit that depends on an earlier one.</strong> If a fix uses code the earlier commit added, the pick conflicts or breaks. Pick both, in order.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

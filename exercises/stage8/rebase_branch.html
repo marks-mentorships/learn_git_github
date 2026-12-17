@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Rebase a branch onto main</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Rebase a branch onto main</h1>
+<h2>Goal</h2>
+<p><code>add-search</code> has two commits. <code>main</code> moved on after it branched: it got a contact page and a footer. Rebase <code>add-search</code> onto <code>main</code>, so your two commits sit on top of <code>main</code>&rsquo;s latest work in one straight line, with no merge commit.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab). Go to the exercise folder:</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/rebase_branch
+</code></pre>
+<p>Press <code>x</code> in the course window any time to get a fresh copy of this folder.</p>
+<h2>Steps</h2>
+<p><strong>1. Look at the fork.</strong> Two lines start from <code>Add about page</code>.</p>
+<pre><code class="language-bash">git log --oneline --graph --all
+</code></pre>
+<pre><code class="language-text">* 79c803a (main) Add footer
+* bb23581 Add contact page
+| * b9964cd (HEAD -&gt; add-search) Add search styles
+| * 5d904fe Add search page
+|/
+* 15b7505 Add about page
+* 5dcd98d Add home page
+</code></pre>
+<p><strong>2. Make sure you are on <code>add-search</code>.</strong> The branch that moves is the one you stand on.</p>
+<pre><code class="language-bash">git switch add-search
+</code></pre>
+<p><strong>3. Rebase onto <code>main</code>.</strong></p>
+<pre><code class="language-bash">git rebase main
+</code></pre>
+<pre><code class="language-text">Successfully rebased and updated refs/heads/add-search.
+</code></pre>
+<p><strong>4. Look at the graph again.</strong> One straight line. Your two commits have new hashes.</p>
+<pre><code class="language-bash">git log --oneline --graph --all
+</code></pre>
+<p><strong>5. Check what <code>add-search</code> has that <code>main</code> does not.</strong> Only your two commits.</p>
+<pre><code class="language-bash">git log --oneline main..add-search
+</code></pre>
+<p><strong>6.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>main</code> is already inside <code>add-search</code> (nothing on <code>main</code> is missing from your branch).</li>
+<li><code>add-search</code> has no merge commits.</li>
+<li><code>add-search</code> has exactly two commits that <code>main</code> lacks: &ldquo;Add search page&rdquo; and &ldquo;Add search styles&rdquo;.</li>
+<li><code>main</code> has not moved. It still points at the commit &ldquo;Add footer&rdquo; it started on.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Current branch main is up to date.</code></td>
+<td>You are on <code>main</code>. Run <code>git switch add-search</code>, then rebase.</td>
+</tr>
+<tr>
+<td>The verifier says there is a merge commit</td>
+<td>You ran <code>git merge main</code>. Press <code>x</code> and run <code>git rebase main</code> instead.</td>
+</tr>
+<tr>
+<td>You are in the middle of a rebase (<code>git status</code> says &ldquo;You are currently rebasing&rdquo; or &ldquo;interactive rebase in progress&rdquo;)</td>
+<td>Run <code>git rebase --continue</code>, or <code>git rebase --abort</code> to start over.</td>
+</tr>
+<tr>
+<td>The verifier says <code>main</code> has moved</td>
+<td>You ran <code>git rebase add-search</code> while on <code>main</code>. That rebases <code>main</code>. Press <code>x</code>, run <code>git switch add-search</code>, then <code>git rebase main</code>.</td>
+</tr>
+<tr>
+<td><code>fatal: not a git repository</code></td>
+<td>You are in the wrong folder. Run the <code>cd</code> command from &ldquo;Before you start&rdquo;.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

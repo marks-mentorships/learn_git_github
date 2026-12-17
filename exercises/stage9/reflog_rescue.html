@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Rescue a lost commit</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Rescue a lost commit</h1>
+<h2>Goal</h2>
+<p>Sam committed <code>Add pricing page</code>, then ran <code>git reset --hard HEAD~1</code> by mistake. The commit is not on <code>main</code> any more. Find it in the reflog and put a branch called <code>rescue</code> on it. Leave <code>main</code> where it is.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab).</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/reflog_rescue
+git log --oneline
+ls
+</code></pre>
+<p>You see two commits and two files. There is no <code>pricing.md</code>.</p>
+<h2>Steps</h2>
+<p><strong>1. Look at the reflog.</strong> Find the line for the pricing commit and note its hash.</p>
+<pre><code class="language-bash">git reflog
+</code></pre>
+<p>If the screen shows <code>:</code> at the bottom, press <code>q</code>.</p>
+<p><strong>2. Check that it is the right commit.</strong></p>
+<pre><code class="language-bash">git show --stat HEAD@{1}
+</code></pre>
+<p>The subject should be <code>Add pricing page</code> and it should add <code>pricing.md</code>. If you ran other commands that move <code>HEAD</code> first, the number in <code>HEAD@{1}</code> is different. Use the line from step 1.</p>
+<p><strong>3. Put a branch on it.</strong> Replace <code>HASH</code> with the hash from step 1.</p>
+<pre><code class="language-bash">git branch rescue HASH
+</code></pre>
+<p><strong>4. Check the result.</strong></p>
+<pre><code class="language-bash">git branch
+git log --oneline rescue
+</code></pre>
+<p>You should see <code>main</code> and <code>rescue</code>. The <code>rescue</code> log has three commits and <code>main</code> still has two.</p>
+<p><strong>5.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>A branch called <code>rescue</code> exists and its newest commit is <code>Add pricing page</code>.</li>
+<li><code>pricing.md</code> is part of the <code>rescue</code> branch.</li>
+<li><code>main</code> still ends at <code>Add about page</code>. It must not move.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fatal: ambiguous argument 'HEAD@{1}'</code> or no reflog lines</td>
+<td>You are in the wrong folder. Run <code>cd ~/learn_git_github/playground/reflog_rescue</code>.</td>
+</tr>
+<tr>
+<td><code>main</code> now ends at <code>Add pricing page</code></td>
+<td>You ran <code>reset --hard HEAD@{1}</code> on <code>main</code>. Run <code>git reset --hard HEAD~1</code> to move it back, then make the branch. Or press <code>x</code> for a fresh copy.</td>
+</tr>
+<tr>
+<td><code>fatal: a branch named 'rescue' already exists</code></td>
+<td>A <code>rescue</code> branch exists on the wrong commit. Run <code>git branch -f rescue HASH</code>.</td>
+</tr>
+<tr>
+<td><code>fatal: Not a valid object name</code></td>
+<td>The hash has a typo. Copy it from <code>git reflog</code> again.</td>
+</tr>
+<tr>
+<td>The reflog has no pricing line</td>
+<td>Press <code>x</code> for a fresh copy of the playground and start again.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>x</code> any time you want a fresh copy of the playground folder. Press <code>n</code> to move on.</p>
+</body>
+</html>

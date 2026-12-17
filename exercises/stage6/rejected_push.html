@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: When a push is rejected</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: When a push is rejected</h1>
+<h2>Goal</h2>
+<p>Make GitHub and your laptop disagree on purpose. Push, get rejected, pull to merge, and push again. In the end <code>origin/main</code> holds your commit, the edit you made on GitHub, and a merge commit.</p>
+<h2>Before you start</h2>
+<p>This exercise uses your practice repo. Open a terminal tab (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab) and go there:</p>
+<pre><code class="language-bash">cd ~/git-learn-practice
+git pull
+git status -sb
+</code></pre>
+<p>You should be level with GitHub (nothing in brackets). If you are not, finish <code>push_pull</code> first.</p>
+<h2>Steps</h2>
+<p><strong>1. Edit <code>notes.md</code> on GitHub.</strong> Run <code>gh browse</code> (WSL: <code>gh browse --no-browser</code>, then paste the URL). Click <code>notes.md</code>, click the pencil icon, add a line such as <code>Edited on GitHub</code>, and click <strong>Commit changes&hellip;</strong>. Set the message to exactly <code>Update notes</code> and commit to <code>main</code>.</p>
+<p><strong>2. Do not pull.</strong> Go to the terminal. Change a different file on your laptop and commit it.</p>
+<pre><code class="language-bash">printf -- '- try a rejected push\n' &gt;&gt; todo.md
+git add todo.md
+git commit -m &quot;Update todo list&quot;
+</code></pre>
+<p><strong>3. Push.</strong> Git rejects it. This is the goal of the step.</p>
+<pre><code class="language-bash">git push
+</code></pre>
+<pre><code> ! [rejected]        main -&gt; main (fetch first)
+</code></pre>
+<p><strong>4. Pull.</strong> Git merges GitHub&rsquo;s commit into yours. Pick one way.</p>
+<ul>
+<li><strong>With the editor:</strong> run the command, then save the message (<strong>Ctrl + O</strong>, <strong>Enter</strong>) and exit (<strong>Ctrl + X</strong>).</li>
+</ul>
+<pre><code class="language-bash">git pull
+</code></pre>
+<ul>
+<li><strong>Without the editor:</strong></li>
+</ul>
+<pre><code class="language-bash">git pull --no-edit
+</code></pre>
+<p>If Git reports <code>CONFLICT</code>, you edited the same lines on both sides. See Stage 5: fix the file, <code>git add</code> it, then <code>git commit</code>.</p>
+<p><strong>5. Push again.</strong> It works now.</p>
+<pre><code class="language-bash">git push
+</code></pre>
+<p><strong>6. Look at the history.</strong> You should see a merge commit with two parents.</p>
+<pre><code class="language-bash">git log --oneline --graph
+</code></pre>
+<p><strong>7.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>GitHub&rsquo;s <code>main</code> has a commit named <code>Update notes</code>.</li>
+<li>GitHub&rsquo;s <code>main</code> has a commit named <code>Update todo list</code>.</li>
+<li>The newest commit on GitHub&rsquo;s <code>main</code> is a merge commit.</li>
+<li>No merge is left half done and no conflict markers are committed.</li>
+<li>Your local <code>main</code> and <code>origin/main</code> are level (ahead 0, behind 0).</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Step 3 succeeds with no rejection</td>
+<td>You pulled or fetched before editing on GitHub. Make another edit on GitHub with the message <code>Update notes</code>, commit again locally, then push.</td>
+</tr>
+<tr>
+<td>The verifier says <code>The newest commit on GitHub's main is not a merge commit.</code></td>
+<td>You pulled with <code>--rebase</code>, or you pulled before committing locally. Make a new GitHub edit and a new local commit, then run <code>git pull</code> (no <code>--rebase</code>) and <code>git push</code>.</td>
+</tr>
+<tr>
+<td><code>CONFLICT (content)</code></td>
+<td>Open the file, remove the markers, keep what you want, then <code>git add</code> and <code>git commit</code>. Then push.</td>
+</tr>
+<tr>
+<td><code>error: Pulling is not possible because you have unmerged files</code></td>
+<td>Finish the earlier merge: fix the file, <code>git add</code>, <code>git commit</code>.</td>
+</tr>
+<tr>
+<td>You are stuck in the editor</td>
+<td>Press <strong>Ctrl + O</strong>, <strong>Enter</strong>, then <strong>Ctrl + X</strong>.</td>
+</tr>
+<tr>
+<td><code>fatal: not a git repository</code></td>
+<td>Run <code>cd ~/git-learn-practice</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to take the Stage 6 quiz.</p>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Close an issue with a PR</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Close an issue with a PR</h1>
+<h2>Goal</h2>
+<p>Create the issue <code>Add a contributing guide</code>. Fix it with a PR from a branch called <code>add-contributing</code>, and merge the PR so GitHub closes the issue by itself.</p>
+<h2>Before you start</h2>
+<p>This exercise uses your practice repo. Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab) and go to the repo:</p>
+<pre><code class="language-bash">cd ~/git-learn-practice
+</code></pre>
+<p>You should be on <code>main</code> with <code>about.md</code> in the folder (from the last exercise).</p>
+<h2>Steps</h2>
+<p><strong>1. Create the issue.</strong></p>
+<pre><code class="language-bash">gh issue create --title &quot;Add a contributing guide&quot; --body &quot;New contributors need to know how to send a change.&quot;
+</code></pre>
+<p><strong>2. Write down the issue number.</strong> It is the last part of the address <code>gh</code> prints. Issues and PRs share numbers, so it may not be <code>1</code>. In the next steps, replace <code>N</code> with your number.</p>
+<p><strong>3. Start from an up-to-date <code>main</code>, and make the branch.</strong></p>
+<pre><code class="language-bash">git switch main &amp;&amp; git pull
+git switch -c add-contributing
+</code></pre>
+<p><strong>4. Write <code>CONTRIBUTING.md</code>, commit and push.</strong></p>
+<pre><code class="language-bash">printf '# Contributing\n\n1. Make a branch.\n2. Open a pull request.\n3. Wait for a review.\n' &gt; CONTRIBUTING.md
+git add CONTRIBUTING.md
+git commit -m &quot;Add contributing guide&quot;
+git push -u origin add-contributing
+</code></pre>
+<p><strong>5. Open the PR.</strong> The body carries the keyword. Replace <code>N</code> with your issue number.</p>
+<pre><code class="language-bash">gh pr create --title &quot;Add contributing guide&quot; --body &quot;Adds CONTRIBUTING.md. Closes #N&quot;
+</code></pre>
+<p><strong>6. Merge it and pull.</strong></p>
+<pre><code class="language-bash">gh pr merge add-contributing --squash --delete-branch
+git switch main
+git pull
+</code></pre>
+<p><strong>7. Check the issue.</strong> It should say <code>CLOSED</code>.</p>
+<pre><code class="language-bash">gh issue view N --json state --jq .state
+</code></pre>
+<p><strong>8.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>An issue titled <code>Add a contributing guide</code> in your practice repo is <strong>closed</strong>, and a pull request closed it.</li>
+<li><code>CONTRIBUTING.md</code> is on your <strong>local</strong> <code>main</code>.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The verifier says <code>No closed issue "Add a contributing guide" that a PR closed.</code> and the issue is not closed</td>
+<td>Run <code>gh issue view N</code>. If it is <code>OPEN</code>, check the PR body with <code>gh pr view add-contributing</code>: it needs <code>Closes #N</code> with your number.</td>
+</tr>
+<tr>
+<td>The same message, but the issue is closed</td>
+<td>You closed it by hand, or the PR body had no keyword. Reopen it with <code>gh issue reopen N</code>, then add a new branch and PR with <code>Closes #N</code>.</td>
+</tr>
+<tr>
+<td>The PR body is wrong and the PR is still open</td>
+<td>Fix it: <code>gh pr edit add-contributing --body "Adds CONTRIBUTING.md. Closes #N"</code>.</td>
+</tr>
+<tr>
+<td>The PR merged but the issue is still open</td>
+<td>The PR may not have merged into <code>main</code>. Run <code>gh pr view add-contributing --json baseRefName --jq .baseRefName</code>. It must say <code>main</code>.</td>
+</tr>
+<tr>
+<td>The verifier says <code>CONTRIBUTING.md is not on your local main.</code></td>
+<td>Run <code>git switch main</code> and <code>git pull</code>.</td>
+</tr>
+<tr>
+<td><code>gh pr create</code> fails with &ldquo;No commits between main and add-contributing&rdquo;</td>
+<td>You did not commit. Run steps 4 again.</td>
+</tr>
+<tr>
+<td><code>fatal: not a git repository</code></td>
+<td>You are in the wrong folder. Run the <code>cd</code> command from &ldquo;Before you start&rdquo;.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

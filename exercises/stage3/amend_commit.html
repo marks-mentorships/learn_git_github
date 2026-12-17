@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Fix the last commit</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Fix the last commit</h1>
+<h2>Goal</h2>
+<p>The last commit is called <code>Add contcat page</code>. It has a typo, and it is missing <code>hours.md</code>, which sits untracked in the folder. Fix both by amending. Do not make a new commit.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab).</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/amend_commit
+git log --oneline
+git status --short
+</code></pre>
+<p>You should see two commits and <code>?? hours.md</code>.</p>
+<h2>Steps</h2>
+<p><strong>1. Stage the forgotten file.</strong></p>
+<pre><code class="language-bash">git add hours.md
+</code></pre>
+<p><strong>2. Amend the last commit with the right message.</strong></p>
+<pre><code class="language-bash">git commit --amend -m &quot;Add contact page&quot;
+</code></pre>
+<p><strong>3. Check the result.</strong></p>
+<pre><code class="language-bash">git log --oneline
+git show --stat HEAD
+</code></pre>
+<p>You should still see two commits. The newest one is <code>Add contact page</code> and lists both <code>contact.md</code> and <code>hours.md</code>.</p>
+<p><strong>4.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>There are still exactly two commits.</li>
+<li>The newest commit subject is <code>Add contact page</code>.</li>
+<li><code>contact.md</code> and <code>hours.md</code> are both in the newest commit.</li>
+<li>The first commit <code>Add readme</code> is unchanged.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Three commits in <code>git log</code></td>
+<td>You made a new commit. Press <code>x</code> for a fresh copy and use <code>--amend</code>.</td>
+</tr>
+<tr>
+<td>Subject is still <code>Add contcat page</code></td>
+<td>Run <code>git commit --amend -m "Add contact page"</code>.</td>
+</tr>
+<tr>
+<td><code>hours.md</code> missing from <code>git show --stat HEAD</code></td>
+<td>Run <code>git add hours.md</code>, then <code>git commit --amend --no-edit</code>.</td>
+</tr>
+<tr>
+<td>nano opened and you are stuck</td>
+<td><strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong> to save and leave.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>x</code> any time you want a fresh copy of the playground folder. Press <code>n</code> to move on.</p>
+</body>
+</html>

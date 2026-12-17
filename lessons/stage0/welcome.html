@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Welcome to Git and GitHub</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Welcome to Git and GitHub</h1>
+<h2>What is Git?</h2>
+<p><strong>Git</strong> is a tool that saves the history of a project. Each save is a <strong>snapshot</strong> of all your files, called a <strong>commit</strong>. Every commit has a short ID (like <code>a3f9c1e</code>), a message, an author and a date.</p>
+<p>Because the snapshots stay, you can look at the old versions, see who changed what, and go back when something breaks.</p>
+<p><img alt="Three commit cards from oldest to newest, a3f9c1e Add notes, 7b2d4e8 Add todo list and c81e0f5 Fix typo in todo, with a blue arrow looping back to the first one to show you can go back to any snapshot." src="../../images/stage0/welcome/01_snapshots.png" /></p>
+<p>Git runs on your own computer. It needs no internet to commit.</p>
+<h2>What is GitHub?</h2>
+<p><strong>GitHub</strong> is a website that hosts Git projects (called <strong>repositories</strong>, or <strong>repos</strong>). You <strong>push</strong> your commits up to it and <strong>pull</strong> other people&rsquo;s commits down.</p>
+<p>GitHub also adds things Git does not have:</p>
+<ul>
+<li><strong>Pull requests</strong>: a way to propose a change and get it reviewed before it joins the project.</li>
+<li><strong>Issues</strong>: a to-do list and bug tracker for a repo.</li>
+<li><strong>Actions</strong>: scripts that run on GitHub when you push, such as tests.</li>
+</ul>
+<h2>Git, GitHub and <code>gh</code></h2>
+<p>These three are easy to mix up.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+<th>Where it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git</code></td>
+<td>The history tool</td>
+<td>Your computer</td>
+</tr>
+<tr>
+<td>GitHub</td>
+<td>The website that hosts repos</td>
+<td>github.com</td>
+</tr>
+<tr>
+<td><code>gh</code></td>
+<td>GitHub&rsquo;s command-line tool (the <strong>GitHub CLI</strong>)</td>
+<td>Your terminal, talking to GitHub</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="A box for your computer with git inside, a cloud for github.com listing repos, pull requests, issues and actions, push and pull arrows between them, and a small gh box with a blue arrow to the cloud." src="../../images/stage0/welcome/02_git_vs_github.png" /></p>
+<p>You can use Git without GitHub. You cannot use GitHub without Git. In this course you use all three.</p>
+<h2>What you already have</h2>
+<p><a href="https://github.com/marks-mentorships/learn_terminal">learn_terminal</a> set you up. This course assumes you finished it, so these already exist:</p>
+<ul>
+<li><code>git config</code> has your <code>user.name</code> and <code>user.email</code>.</li>
+<li>You have an SSH key and GitHub knows it.</li>
+<li><code>gh auth login</code> worked, so <code>gh</code> can talk to your account.</li>
+</ul>
+<p>This course does not teach those again. Stage 0 only checks them and adds a few settings.</p>
+<h2>How the course works</h2>
+<p>You use two terminal tabs.</p>
+<p><img alt="Two terminal windows side by side. In tab 1 the course window shows the keys l read the lesson, v check my work and n next item. In tab 2 the playground window shows git status and git log. Arrows go from tab 1 to tab 2 and back with press v." src="../../images/stage0/welcome/03_two_tabs.png" /></p>
+<p><strong>Tab 1</strong> runs the course. Start it with <code>git-learn</code>. It shows the current lesson or exercise.</p>
+<p><strong>Tab 2</strong> is where you type Git commands. Open it with <strong>Cmd + T</strong> on a Mac, or <strong>Ctrl + Shift + D</strong> in Windows Terminal (it duplicates your Ubuntu tab).</p>
+<p>Keys in tab 1:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>l</code></td>
+<td>Open the lesson in your browser</td>
+</tr>
+<tr>
+<td><code>v</code></td>
+<td>Check your work</td>
+</tr>
+<tr>
+<td><code>h</code></td>
+<td>Show hints</td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>Next item (an exercise must pass first)</td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td>Previous item</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>Open the full curriculum</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>Reset this exercise&rsquo;s playground folder</td>
+</tr>
+<tr>
+<td><code>q</code></td>
+<td>Quit</td>
+</tr>
+</tbody>
+</table>
+<p>Exercise files live in <code>~/learn_git_github/playground/&lt;exercise&gt;/</code>. You can break anything there. Press <code>x</code> to get a fresh copy.</p>
+<h2>The 12 stages</h2>
+<p><img alt="Twelve numbered circles in two rows: 0 setup, 1 first repo, 2 history, 3 undo, 4 branches, 5 conflicts, 6 remotes, 7 pull requests, 8 clean history, 9 rescue, 10 power tools, 11 more github. Stages 6, 7 and 11 are highlighted as the ones that use a private practice repo." src="../../images/stage0/welcome/04_stage_map.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>You learn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 Setup</td>
+<td>Install and configure Git</td>
+</tr>
+<tr>
+<td>1 First repo</td>
+<td><code>init</code>, <code>status</code>, <code>add</code>, <code>commit</code>, <code>.gitignore</code></td>
+</tr>
+<tr>
+<td>2 History</td>
+<td><code>log</code>, <code>diff</code>, <code>blame</code>, <code>show</code></td>
+</tr>
+<tr>
+<td>3 Undo</td>
+<td><code>restore</code>, <code>amend</code>, <code>reset</code>, <code>revert</code></td>
+</tr>
+<tr>
+<td>4 Branches</td>
+<td><code>branch</code>, <code>switch</code>, <code>merge</code></td>
+</tr>
+<tr>
+<td>5 Merge conflicts</td>
+<td>Why they happen and how to resolve them</td>
+</tr>
+<tr>
+<td>6 Remotes and GitHub</td>
+<td><code>origin</code>, <code>push</code>, <code>pull</code>, rejected pushes</td>
+</tr>
+<tr>
+<td>7 Pull requests</td>
+<td>Open, review and merge a PR, issues</td>
+</tr>
+<tr>
+<td>8 Clean history</td>
+<td><code>stash</code>, <code>rebase</code>, <code>cherry-pick</code></td>
+</tr>
+<tr>
+<td>9 Rescue</td>
+<td><code>reflog</code>, <code>bisect</code>, detached HEAD, tags</td>
+</tr>
+<tr>
+<td>10 Power tools</td>
+<td>Aliases, <code>worktree</code>, prompt, VS Code</td>
+</tr>
+<tr>
+<td>11 More GitHub</td>
+<td>Actions, releases, protection, forks</td>
+</tr>
+</tbody>
+</table>
+<p>Stages 6, 7 and 11 use <strong>one private practice repo</strong> on your own GitHub account, named <code>git-learn-practice</code>. It holds only practice files, and you can delete it when you finish.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Typing Git commands in the course tab.</strong> The keys <code>l v h n</code> only work there. Use tab 2 for commands.</li>
+<li><strong>Skipping learn_terminal.</strong> If <code>git config user.name</code> or <code>gh auth status</code> fails, go back to its Stage 7 first.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

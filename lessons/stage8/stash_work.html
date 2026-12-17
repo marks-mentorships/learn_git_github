@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git stash: put work aside</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git stash: put work aside</h1>
+<h2>The problem</h2>
+<p>You are halfway through a feature on <code>add-search</code>. The files are edited but not ready to commit. Then Diego messages you: there is a typo on the home page, and it must be fixed on <code>main</code> now.</p>
+<p>You cannot switch branches with a messy folder. Git either refuses, or carries your edits along to the wrong branch. You also do not want a commit that says &ldquo;half done&rdquo;.</p>
+<p><strong><code>git stash</code></strong> solves this. It puts your uncommitted work on a shelf and gives you a clean folder. Later you take the work off the shelf.</p>
+<p><img alt="Three folders in a row. Left: add-search with search.html edited, labelled dirty. Middle, after git stash: the folder is clean and a shelf holds stash@{0} WIP. Right, after git stash pop: the edit is back and the shelf is empty." src="../../images/stage8/stash_work/01_shelf.png" /></p>
+<h2>Stash, switch, fix, come back</h2>
+<p>Check what you have:</p>
+<pre><code class="language-bash">git status --short
+</code></pre>
+<pre><code class="language-text"> M search.html
+</code></pre>
+<p>Put it on the shelf:</p>
+<pre><code class="language-bash">git stash
+</code></pre>
+<pre><code class="language-text">Saved working directory and index state WIP on add-search: 296470c Add search page
+</code></pre>
+<ul>
+<li><code>WIP</code> means &ldquo;work in progress&rdquo;.</li>
+<li>The text after it is the branch and the last commit, so you can tell stashes apart later.</li>
+</ul>
+<p>The folder is clean now. Switch, fix, commit, and come back:</p>
+<pre><code class="language-bash">git switch main
+git commit -am &quot;Fix typo on home page&quot;
+git switch add-search
+</code></pre>
+<p>(<code>-a</code> stages the files Git already tracks, so <code>git commit -am</code> skips <code>git add</code> for them.) Now take your work off the shelf:</p>
+<pre><code class="language-bash">git stash pop
+</code></pre>
+<pre><code class="language-text">On branch add-search
+Changes not staged for commit:
+    modified:   search.html
+
+Dropped refs/stash@{0} (c7a8bbfbeefd2c2c1c3cc763bf8afc0510a329c9)
+</code></pre>
+<p>Your edit is back, as if you never left. The last line says the shelf entry is gone.</p>
+<h2>See the shelf</h2>
+<pre><code class="language-bash">git stash list
+</code></pre>
+<pre><code class="language-text">stash@{0}: WIP on add-search: 296470c Add search page
+</code></pre>
+<p>The newest stash is <code>stash@{0}</code>. You can stack many stashes. Each new one goes on top, and <code>pop</code> takes the top one.</p>
+<p>Give a stash a name so you can find it later:</p>
+<pre><code class="language-bash">git stash push -m &quot;search button&quot;
+</code></pre>
+<pre><code class="language-text">stash@{0}: On add-search: search button
+</code></pre>
+<p><code>git stash show</code> lists the files in the top stash. <code>git stash show -p</code> shows the full change.</p>
+<h2>pop or apply</h2>
+<p><img alt="Two panels. git stash pop: the edits come back and the stash list is empty. git stash apply: the edits come back and stash@{0} stays in the list." src="../../images/stage8/stash_work/02_pop_apply.png" /></p>
+<ul>
+<li><strong><code>git stash pop</code></strong> restores the work and <strong>removes</strong> the entry from the shelf.</li>
+<li><strong><code>git stash apply</code></strong> restores the work and <strong>keeps</strong> the entry. Use it to put the same work on two branches. Remove the entry later with <code>git stash drop</code>.</li>
+<li>Pick an older entry by name: <code>git stash pop stash@{1}</code>.</li>
+</ul>
+<p>If the pop hits a conflict (the branch changed the same lines), Git keeps the entry on the shelf, puts conflict markers in the file, and you fix it like a merge conflict from Stage 5.</p>
+<h2>What a stash does not take</h2>
+<p><img alt="A table of three files. search.html, modified and tracked: taken by git stash and by git stash -u. notes.txt, new and untracked: left behind by plain git stash, taken by git stash -u. debug.log, ignored: left behind by both." src="../../images/stage8/stash_work/03_what_it_takes.png" /></p>
+<p>Plain <code>git stash</code> takes edits to files Git already tracks. A brand new file stays in your folder. Add <strong><code>-u</code></strong> (short for <code>--include-untracked</code>) to take new files too:</p>
+<pre><code class="language-bash">git stash -u
+</code></pre>
+<p><code>-a</code> (<code>--all</code>) also takes files that <code>.gitignore</code> hides. You need it rarely.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting the stash.</strong> Work on the shelf is easy to forget. Run <code>git stash list</code> before you end the day.</li>
+<li><strong>Popping on the wrong branch.</strong> A stash is not tied to a branch. <code>pop</code> applies it to wherever you are. Check <code>git branch --show-current</code> first.</li>
+<li><strong>Expecting new files in the stash.</strong> Without <code>-u</code> they stay behind.</li>
+<li><strong>Using the stash as storage.</strong> Stashes have no names unless you give one. For work you keep for days, make a branch and commit.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

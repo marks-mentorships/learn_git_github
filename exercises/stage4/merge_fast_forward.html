@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Merge a branch with a fast-forward</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Merge a branch with a fast-forward</h1>
+<h2>Goal</h2>
+<p>The branch <code>fix-typo</code> has two commits that fix typos. <code>main</code> has not moved. Merge <code>fix-typo</code> into <code>main</code> so that <code>main</code> has the fixes and no merge commit is made.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab). Go to the exercise folder:</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/merge_fast_forward
+</code></pre>
+<p>Press <code>x</code> in the course window any time to get a fresh copy of this folder.</p>
+<h2>Steps</h2>
+<p><strong>1. See the two branches.</strong> <code>fix-typo</code> should be two commits ahead of <code>main</code>.</p>
+<pre><code class="language-bash">git log --oneline --graph --all
+</code></pre>
+<pre><code>* 86b1355 (fix-typo) Fix typo on about page
+* ff7080e Fix typo on home page
+* 68226c4 (HEAD -&gt; main) Add about page
+* c6c33db Add home page
+</code></pre>
+<p><strong>2. Make sure you are on <code>main</code>.</strong> The receiving branch is the one you stand on.</p>
+<pre><code class="language-bash">git switch main
+</code></pre>
+<p><strong>3. Merge <code>fix-typo</code>.</strong></p>
+<pre><code class="language-bash">git merge fix-typo
+</code></pre>
+<p>Look for the word <code>Fast-forward</code> in the output.</p>
+<p><strong>4. Look at the history again.</strong> It should be one straight line.</p>
+<pre><code class="language-bash">git log --oneline --graph --all
+</code></pre>
+<p><strong>5.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>main</code> has every commit that <code>fix-typo</code> has.</li>
+<li><code>fix-typo</code> has every commit that <code>main</code> has.</li>
+<li><code>main</code> has no merge commit.</li>
+<li>The newest commit on <code>main</code> is <code>Fix typo on about page</code>.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Already up to date.</code></td>
+<td>You merged from the wrong side. Run <code>git switch main</code>, then <code>git merge fix-typo</code>.</td>
+</tr>
+<tr>
+<td><code>merge: fix-typ - not something we can merge</code></td>
+<td>Typo in the branch name. Run <code>git branch</code> and copy it.</td>
+</tr>
+<tr>
+<td>The verifier says there is a merge commit</td>
+<td>You used <code>--no-ff</code>, or the history changed. Press <code>x</code> and run <code>git merge fix-typo</code> on <code>main</code>.</td>
+</tr>
+<tr>
+<td>An editor opened</td>
+<td>The merge was not a fast-forward. Press <code>x</code> and start fresh.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

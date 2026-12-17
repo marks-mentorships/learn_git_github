@@ -1,0 +1,167 @@
+topic: stage11
+questions:
+  - id: stage11_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Where must a GitHub Actions workflow file live?"
+    options:
+      a: "In a file called `actions.yml` at the top of the repo"
+      b: "In `.github/workflows/`, as a `.yml` file"
+      c: "In the `.git` folder next to `config`"
+      d: "In the repo's Settings page on github.com"
+    answer: b
+    explanation: |
+      GitHub reads every `.yml` file in `.github/workflows/` at the top of the repo. The file name is up to you. Files anywhere else are ignored.
+    related_item: actions_ci
+
+  - id: stage11_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `on: [push, pull_request]` do in a workflow?"
+    options:
+      a: "It makes the workflow run once a day"
+      b: "It makes GitHub open a pull request for you"
+      c: "It starts a run on each push and each pull request"
+      d: "It stops anyone from pushing straight to the main branch"
+    answer: c
+    explanation: |
+      `on:` lists the events that start the workflow. A push to any branch starts a run, and so does opening or updating a pull request.
+    related_item: actions_ci
+
+  - id: stage11_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A run shows `X`. Which command prints only the log of the steps that failed?"
+    options:
+      a: "`gh run view --log-failed`"
+      b: "`git log --failed-steps`"
+      c: "`gh run list --log-failed`"
+      d: "`gh run watch --errors-only`"
+    answer: a
+    explanation: |
+      `gh run view --log-failed` prints the log of the failed steps only. Read it from the bottom: the `##[error]` line says what failed, and the lines above show the command.
+    related_item: actions_ci
+
+  - id: stage11_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A workflow has no `actions/checkout` step, and its `run:` step does `test -f README.md`. What happens?"
+    options:
+      a: "It passes, because the runner already has your files"
+      b: "It passes, because `test` prints nothing"
+      c: "GitHub skips the step"
+      d: "It fails, because the runner starts empty"
+    answer: d
+    explanation: |
+      A runner is a fresh machine with none of your files. `actions/checkout` copies your repo onto it. Without it, `test -f README.md` exits with a non-zero code and the run fails.
+    related_item: actions_ci
+
+  - id: stage11_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A tag and a release are the same thing."
+    options:
+      a: "True"
+      b: "False"
+    answer: b
+    explanation: |
+      A tag is a name on one commit and is part of the Git history. A release is a page on GitHub, built on a tag, with notes and downloads. A tag can exist with no release.
+    related_item: releases
+
+  - id: stage11_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You ran `git tag -a v1.0.0 -m \"First release\"` and then `git push`. Why is there no tag on GitHub?"
+    options:
+      a: "`git push` skips tags. Send it: `git push origin v1.0.0`"
+      b: "Tags only reach GitHub after you run `git commit` once more"
+      c: "Annotated tags cannot be pushed, only lightweight tags can"
+      d: "GitHub removes tags that do not start with a number"
+    answer: a
+    explanation: |
+      `git push` sends branches. Tags go only when you name them (`git push origin v1.0.0`) or send them all with `--tags`.
+    related_item: releases
+
+  - id: stage11_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Your project is at `2.3.1`. You fix a bug and change nothing else. Which version comes next under semantic versioning?"
+    options:
+      a: "`3.0.0`"
+      b: "`2.4.0`"
+      c: "`2.3.2`"
+      d: "`2.3.1.1`"
+    answer: c
+    explanation: |
+      A bug fix raises the PATCH number: `2.3.1` becomes `2.3.2`. A new feature that breaks nothing raises MINOR (`2.4.0`). A change that can break users raises MAJOR (`3.0.0`).
+    related_item: releases
+
+  - id: stage11_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does a ruleset that requires a pull request and status checks do to `git push origin main`?"
+    options:
+      a: "It runs the checks first, then pushes your commits to main"
+      b: "It rejects the push: changes must arrive in a pull request"
+      c: "It asks one of your teammates for an approval in the terminal"
+      d: "Nothing. Rules only apply to the web page"
+    answer: b
+    explanation: |
+      With "require a pull request" on, GitHub refuses direct pushes to `main`. The change must arrive through a pull request, and the required checks must be green before it can merge.
+    related_item: branch_protection
+
+  - id: stage11_09
+    difficulty: hard
+    type: multiple_choice
+    prompt: "Your `git-learn-practice` repo is private and you are on the Free plan. According to GitHub's docs, can you use rulesets on it?"
+    options:
+      a: "Yes, they work on every repo you own, whatever plan you have"
+      b: "Only if you first move the repo into a GitHub organization"
+      c: "Yes, but only for tags, not for branches"
+      d: "No: Free covers public repos only. Private needs a paid plan"
+    answer: d
+    explanation: |
+      The docs say rulesets are available in public repos with GitHub Free, and in public and private repos with Pro, Team and Enterprise Cloud. That is why this course teaches branch rules as a lesson, not an exercise.
+    related_item: branch_protection
+
+  - id: stage11_10
+    difficulty: easy
+    type: multiple_choice
+    prompt: "After `gh repo fork owner/repo --clone`, which remote is your own fork?"
+    options:
+      a: "`upstream`"
+      b: "`origin`"
+      c: "`fork`"
+      d: "`main`"
+    answer: b
+    explanation: |
+      `gh` names your fork `origin` and the original project `upstream`. You push to `origin` and fetch from `upstream`.
+    related_item: forks_upstream
+
+  - id: stage11_11
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Your fork's `main` is behind the original project. Which commands bring it up to date?"
+    options:
+      a: "`git push upstream main`, then `git pull origin main`"
+      b: "`git fetch upstream`, then `git merge upstream/main`"
+      c: "`git remote remove origin`, then `git clone` again"
+      d: "`git pull origin main`, then `git push upstream main`"
+    answer: b
+    explanation: |
+      `git fetch upstream` downloads the new commits and `git merge upstream/main` brings them into your `main`. Then `git push origin main` updates your fork. `git pull origin main` only pulls from your own fork, which is just as old.
+    related_item: forks_upstream
+
+  - id: stage11_12
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You want to add a big new feature to an open-source project. What is the polite first step?"
+    options:
+      a: "Open an issue to ask the owners if they want it"
+      b: "Send a pull request with the whole feature at once"
+      c: "Push the feature to the project's `main` branch"
+      d: "Fork the project and keep the feature private"
+    answer: a
+    explanation: |
+      A big change may not fit the project. Open an issue first and agree on it. Then send small pull requests, and read `CONTRIBUTING.md` before you start.
+    related_item: forks_upstream

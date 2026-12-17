@@ -1,0 +1,153 @@
+topic: stage7
+questions:
+  - id: stage7_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is a pull request?"
+    options:
+      a: "A command that downloads new commits to your computer"
+      b: "A request to merge one branch into another, with review"
+      c: "A copy of the whole repo that lives on your own GitHub account"
+      d: "A tag that marks a release and carries its own notes"
+    answer: b
+    explanation: |
+      A PR asks GitHub to merge a head branch into a base branch. It is also a page where people review the diff, talk, and see checks. Downloading commits is `git pull`, and a copy of a repo is a fork.
+    related_item: github_flow
+
+  - id: stage7_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You push a brand new branch `add-about` for the first time. Which command also links it to `origin/add-about`?"
+    options:
+      a: "`git push origin add-about`"
+      b: "`git push --force origin add-about`"
+      c: "`git push -u origin add-about`"
+      d: "`git pull origin add-about`"
+    answer: c
+    explanation: |
+      `-u` (`--set-upstream`) sets the link between your local branch and the remote one. After that, plain `git push` and `git pull` on that branch know where to go.
+    related_item: first_pr
+
+  - id: stage7_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You can approve your own pull request, as long as you are the repo owner."
+    options:
+      a: "True"
+      b: "False"
+    answer: b
+    explanation: |
+      GitHub does not let an author approve their own PR. Someone else must review it. In a personal practice repo you can still merge without a review, but you cannot give yourself an approval.
+    related_item: github_flow
+
+  - id: stage7_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "In a terminal, you run `gh pr create` from a branch you never pushed. What does `gh` do?"
+    options:
+      a: "It stops and tells you to run `git push` yourself before trying again"
+      b: "It creates the PR first and pushes the branch afterwards on its own"
+      c: "It asks where to push the branch, pushes it, then opens the PR"
+      d: "It asks you to pick a new base branch, then opens the PR for you"
+    answer: c
+    explanation: |
+      GitHub can only see what is on `origin`. So `gh` asks "Where should we push the 'add-about' branch?", pushes it, and then opens the PR. It prints "you must first push the current branch" only when it cannot ask, for example in a script.
+    related_item: first_pr
+
+  - id: stage7_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `gh pr merge add-about --squash --delete-branch` do?"
+    options:
+      a: "One squashed commit on `main`, branch deleted everywhere"
+      b: "Squashes the commits into one but keeps the branch on GitHub"
+      c: "Closes the PR without merging and keeps the commits"
+      d: "Rebases the commits and deletes only the remote branch"
+    answer: a
+    explanation: |
+      `--squash` merges all the branch commits as one commit. `--delete-branch` removes the branch both remotely and locally. If you were on the branch, `gh` first switches you to `main`.
+    related_item: merge_pr
+
+  - id: stage7_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A PR on GitHub shows `Merged`. You run `ls` in your clone and `about.md` is not there. What is the likely reason?"
+    options:
+      a: "The squash lost the file on the way to `main` on GitHub"
+      b: "GitHub merged it on its server; your `main` is behind"
+      c: "You must run `git push` before the file shows up locally"
+      d: "The deleted branch must be created again before it shows"
+    answer: b
+    explanation: |
+      A merge on GitHub changes the remote repo only. Run `git switch main` and `git pull` to bring the new commit to your computer.
+    related_item: merge_pr
+
+  - id: stage7_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Which PR body closes issue 7 when the PR merges into `main`?"
+    options:
+      a: "`Related to #7`"
+      b: "`See issue 7`"
+      c: "`Fixes 7`"
+      d: "`Fixes #7`"
+    answer: d
+    explanation: |
+      A closing keyword (`Closes`, `Fixes`, `Resolves`) followed by `#` and the number links and closes the issue. `Related to` links nothing, and `7` without `#` is not read as an issue.
+    related_item: close_issue
+
+  - id: stage7_08
+    difficulty: hard
+    type: multiple_choice
+    prompt: "A PR says `Closes #7` but merges into a branch called `draft`, not `main`. What happens to issue 7?"
+    options:
+      a: "It closes, because the keyword is in the PR body"
+      b: "It stays open, as keywords need the default branch"
+      c: "It closes after the first comment on the issue"
+      d: "GitHub rejects the merge until the issue is closed"
+    answer: b
+    explanation: |
+      Closing keywords act only when the PR is merged into the repo's default branch. A merge into any other branch leaves the issue open.
+    related_item: close_issue
+
+  - id: stage7_09
+    difficulty: medium
+    type: multiple_choice
+    prompt: "After you use \"Squash and merge\" on a PR with three commits, what does `git log --oneline` on `main` show for that PR?"
+    options:
+      a: "Three commits and a merge commit"
+      b: "Three commits in a straight line, no merge commit"
+      c: "One new commit with the PR number in its message"
+      d: "No new commit appears until you pull twice"
+    answer: c
+    explanation: |
+      Squash turns the whole branch into one commit on `main`, with a message like `Add search (#3)`. The three original commits stay only on the branch.
+    related_item: merge_buttons
+
+  - id: stage7_10
+    difficulty: hard
+    type: multiple_choice
+    prompt: "After \"Rebase and merge\", why do the commits on `main` have different hashes from the commits on your branch?"
+    options:
+      a: "GitHub renames the commits to make them look tidy"
+      b: "The merge commit changes every hash on the branch"
+      c: "Hashes are picked at random each time you push to GitHub"
+      d: "They are copies on a new parent, so the hash changes"
+    answer: d
+    explanation: |
+      Rebase replays each commit on top of `main`. Because the parent is different, the new commit gets a new hash, even though the changes are the same.
+    related_item: merge_buttons
+
+  - id: stage7_11
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A team wants every PR to appear as one commit on `main`, with messy work-in-progress commits hidden. Which button fits?"
+    options:
+      a: "Create a merge commit"
+      b: "Squash and merge"
+      c: "Rebase and merge"
+      d: "Close pull request"
+    answer: b
+    explanation: |
+      Squash and merge gives one commit per PR and keeps `main` tidy. Merge commit keeps every commit plus a join, and rebase keeps every commit in a straight line.
+    related_item: merge_buttons

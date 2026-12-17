@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Remotes, origin and fetch</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Remotes, origin and fetch</h1>
+<h2>A remote is another copy of the repo</h2>
+<p>Until now every repo lived on your laptop. A <strong>remote</strong> is another copy of the same repo, kept somewhere else: on GitHub, on a server, or in another folder. You and your teammates each keep a copy on your own laptop. The remote is the shared copy that everyone sends work to and gets work from.</p>
+<p><img alt="Three boxes in a row: your laptop with commit 4391f05, origin on GitHub with 4391f05 and 312cb5a, and Priya's laptop with both commits. Arrows labelled push and fetch connect each laptop to origin, and a blue push arrow comes from Priya's laptop." src="../../images/stage6/remotes_explained/01_three_copies.png" /></p>
+<p>Git does not need a central server. A remote is just a copy that people agree to treat as the shared one. GitHub hosts that copy for you.</p>
+<p><strong>Clone or fork?</strong> To <strong>clone</strong> a repo is to copy it to your laptop. The copy remembers where it came from. A <strong>fork</strong> is a copy of someone else&rsquo;s repo on GitHub, under your own account. You clone your own repos in this stage. Forks come in Stage 11.</p>
+<h2>origin</h2>
+<p>Every remote has a short name. The name Git gives to the remote you cloned from is <strong>origin</strong>. It is only a nickname for a URL.</p>
+<pre><code class="language-bash">git remote -v
+</code></pre>
+<pre><code class="language-text">origin  https://github.com/sam/git-learn-practice.git (fetch)
+origin  https://github.com/sam/git-learn-practice.git (push)
+</code></pre>
+<ul>
+<li><code>git remote</code> lists the remote names.</li>
+<li><code>-v</code> also shows the URL for each one.</li>
+<li><code>(fetch)</code> is the address Git reads from. <code>(push)</code> is the address it writes to. They are usually the same.</li>
+<li>If you set up SSH in learn_terminal, the URL may look like <code>git@github.com:sam/git-learn-practice.git</code> instead. It is the same repo.</li>
+</ul>
+<h2>Remote-tracking branches</h2>
+<p>Your repo has a branch called <code>main</code>. It also keeps a second kind of branch called <code>origin/main</code>. This is a <strong>remote-tracking branch</strong>: your laptop&rsquo;s note of where <code>main</code> was on <code>origin</code> the last time you talked to it.</p>
+<p>You never commit on <code>origin/main</code>. Git moves it for you when you fetch, pull or push. It only changes when you talk to the remote. It does not update by itself in the background.</p>
+<pre><code class="language-bash">git branch -vv
+</code></pre>
+<pre><code class="language-text">* main 4391f05 [origin/main] Add menu
+</code></pre>
+<p>The square brackets show which remote-tracking branch <code>main</code> is linked to. That link is called the <strong>upstream</strong>.</p>
+<h2>git fetch downloads, git pull also merges</h2>
+<p><strong><code>git fetch</code></strong> asks the remote for commits you do not have and stores them. It moves <code>origin/main</code>. It does not touch <code>main</code> or your files, so it is always safe.</p>
+<p><img alt="Before git fetch only 4391f05 exists, labelled main and origin/main. After git fetch there is a second commit 312cb5a. main stays on 4391f05 and only origin/main moves to 312cb5a." src="../../images/stage6/remotes_explained/02_tracking.png" /></p>
+<pre><code class="language-bash">git fetch
+</code></pre>
+<pre><code class="language-text">From https://github.com/sam/git-learn-practice
+   4391f05..312cb5a  main       -&gt; origin/main
+</code></pre>
+<p><code>4391f05..312cb5a</code> says <code>origin/main</code> moved from the first commit to the second.</p>
+<p><strong><code>git pull</code></strong> is <code>git fetch</code> followed by a merge of <code>origin/main</code> into your current branch. You know merges from Stage 4. If your branch can simply move forward, Git does a fast-forward. If both sides have new commits, Git makes a merge commit, and it can stop with a conflict (Stage 5).</p>
+<p><img alt="Two panels. git fetch moves only origin/main to 312cb5a and changes nothing in your files. git pull equals git fetch plus git merge, so main moves too." src="../../images/stage6/remotes_explained/03_fetch_pull.png" /></p>
+<p>Use <code>git fetch</code> when you want to look first. Use <code>git pull</code> when you want the work now.</p>
+<h2>git push</h2>
+<p><strong><code>git push</code></strong> sends your new commits to the remote and moves the remote&rsquo;s <code>main</code> to match.</p>
+<pre><code class="language-bash">git push origin main
+</code></pre>
+<ul>
+<li><code>origin</code> is the remote to send to.</li>
+<li><code>main</code> is the branch to send.</li>
+</ul>
+<p>The first push of a branch usually adds <code>-u</code>:</p>
+<pre><code class="language-bash">git push -u origin main
+</code></pre>
+<p><code>-u</code> (short for <code>--set-upstream</code>) links your <code>main</code> to <code>origin/main</code>. After that, plain <code>git push</code>, <code>git pull</code> and <code>git status</code> know where to go. You only need <code>-u</code> once per branch.</p>
+<h2>Reading &ldquo;ahead&rdquo; and &ldquo;behind&rdquo;</h2>
+<p><code>git status</code> compares your branch with its upstream, using your last fetch.</p>
+<pre><code class="language-bash">git status -sb
+</code></pre>
+<pre><code class="language-text">## main...origin/main [ahead 1, behind 2]
+</code></pre>
+<ul>
+<li><strong>ahead 1</strong>: you have 1 commit that the remote does not.</li>
+<li><strong>behind 2</strong>: the remote has 2 commits that you do not.</li>
+<li>No brackets means you are in sync.</li>
+</ul>
+<p>The long form of <code>git status</code> says the same in words: <code>Your branch is ahead of 'origin/main' by 1 commit.</code>, <code>Your branch is behind ... by 2 commits</code>, or <code>Your branch and 'origin/main' have diverged</code>.</p>
+<p><img alt="A commit graph where 4391f05 forks into a3f9c1e on main, ahead 1, and 312cb5a then e51d07b on origin/main, behind 2. Beside it, git status -sb shows ahead 1, behind 2." src="../../images/stage6/remotes_explained/04_ahead_behind.png" /></p>
+<p>Remember that these numbers come from your last fetch. Run <code>git fetch</code> first to see the real state of GitHub.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Thinking <code>origin/main</code> is live.</strong> It is a snapshot from your last fetch. Run <code>git fetch</code> to refresh it.</li>
+<li><strong>Thinking <code>git fetch</code> changes your files.</strong> It never does. Only <code>git pull</code> (or a merge) does.</li>
+<li><strong>Thinking <code>origin</code> is a special word.</strong> It is only a nickname. A repo can have other remotes with other names.</li>
+<li><strong>Pushing before pulling.</strong> If the remote has commits you lack, the push is rejected. You will see that in the last exercise of this stage.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

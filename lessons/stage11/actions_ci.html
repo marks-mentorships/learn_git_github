@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GitHub Actions: a check on every push</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>GitHub Actions: a check on every push</h1>
+<p>So far you ran every check by hand: <code>git status</code>, <code>git log</code>, a look at the file. <strong>GitHub Actions</strong> is GitHub&rsquo;s robot. You write down what to check, and GitHub runs it for you on every push.</p>
+<p>A check that runs by itself on every change is called <strong>continuous integration</strong>, or <strong>CI</strong>. A broken change shows up in minutes, not weeks.</p>
+<p><img alt="Four boxes left to right: you run git push origin main, GitHub sees a push event, a fresh runner called ubuntu-latest runs ci.yml (highlighted), and a green tick means the run passed." src="../../images/stage11/actions_ci/01_push_to_run.png" /></p>
+<p>Some words you will see:</p>
+<ul>
+<li>A <strong>workflow</strong> is one YAML file that describes what to run.</li>
+<li>An <strong>event</strong> is what starts it: a push, a pull request, a timer.</li>
+<li>A <strong>job</strong> is a group of steps that run on one machine.</li>
+<li>A <strong>runner</strong> is the machine GitHub gives the job. It starts empty and is thrown away after the run.</li>
+<li>A <strong>run</strong> is one execution of a workflow.</li>
+</ul>
+<p>Private repos on the Free plan get a monthly allowance of free Actions time, and public repos run free. The workflow below takes seconds, so it will not cost you anything.</p>
+<h2>Where the file goes</h2>
+<p>GitHub only looks in one folder: <code>.github/workflows/</code> at the top of the repo. Every <code>.yml</code> file there is a workflow. The name of the file is up to you. This course uses <code>ci.yml</code>.</p>
+<h2>The file, line by line</h2>
+<pre><code class="language-yaml">name: CI
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check files
+        run: |
+          test -f README.md
+          test -f CONTRIBUTING.md
+</code></pre>
+<p><img alt="The ci.yml file on the left with a note for each line on the right: name is shown in the Actions tab, on says when it runs and is highlighted, the job called check, runs-on is the machine, checkout copies the repo, and each command must exit 0." src="../../images/stage11/actions_ci/02_yaml_lines.png" /></p>
+<ul>
+<li><code>name: CI</code> is the label you see in the Actions tab and in <code>gh run list</code>.</li>
+<li><code>on: [push, pull_request]</code> lists the events. A push to any branch starts a run, and so does opening or updating a pull request.</li>
+<li><code>jobs:</code> holds the jobs. This file has one, named <code>check</code>. You pick the name. Remember it: branch rules call it a <strong>status check</strong> and use this name.</li>
+<li><code>runs-on: ubuntu-latest</code> picks the runner: a fresh Linux machine.</li>
+<li><code>uses: actions/checkout@v7</code> runs a ready-made <strong>action</strong>. This one copies your repo onto the runner. Without it the machine is empty and has no <code>README.md</code>. <code>@v7</code> is the newest major version at the time of writing. Older versions such as <code>@v4</code> still run.</li>
+<li><code>run:</code> gives shell commands. The <code>|</code> means &ldquo;several lines follow&rdquo;.</li>
+<li><code>test -f README.md</code> succeeds when the file exists. It prints nothing. A command that ends with <strong>exit code 0</strong> passes. Any other code fails the step and the run.</li>
+</ul>
+<p>YAML uses spaces to show structure. Indent with spaces, never tabs. Two spaces per level is the habit.</p>
+<h2>Watch a run</h2>
+<p>After you push, GitHub starts the run within seconds.</p>
+<pre><code class="language-bash">gh run list --limit 3
+</code></pre>
+<pre><code>STATUS  TITLE            WORKFLOW  BRANCH  EVENT  ID           ELAPSED  AGE
+*       Add CI workflow  CI        main    push   49912345678  3s       3s
+</code></pre>
+<p><img alt="A gh run list table with three rows: a star for still running, a cross for failed on the highlighted row Break the check, and a tick for passed on Add CI workflow. A legend explains the three symbols." src="../../images/stage11/actions_ci/03_run_list.png" /></p>
+<ul>
+<li><code>*</code> means the run is still going. A tick means it passed. <code>X</code> means it failed.</li>
+<li>The newest run is the top row. Your IDs and times will differ.</li>
+</ul>
+<p>To follow one run until it ends:</p>
+<pre><code class="language-bash">gh run watch
+</code></pre>
+<p><code>gh</code> asks which run. Pick the top one with the arrow keys and press <strong>Enter</strong>. It redraws the steps as they finish. Add <code>--exit-status</code> and the command ends with a failure code when the run fails.</p>
+<p>To see the run on github.com:</p>
+<pre><code class="language-bash">gh run view --web
+</code></pre>
+<p>You can also open the <strong>Actions</strong> tab of the repo.</p>
+<h2>When a run fails</h2>
+<p>A failed run is normal. It is the whole point of CI. Say you change the check to <code>test -f LICENSE</code> and push. The repo has no <code>LICENSE</code> file, so the step fails. You get an email from GitHub, and <code>gh run list</code> shows <code>X</code>.</p>
+<p>Print only the failed steps:</p>
+<pre><code class="language-bash">gh run view --log-failed
+</code></pre>
+<p><code>gh</code> asks which run. Pick the failed one.</p>
+<pre><code>check   Check files 2026-12-17T09:12:03.4521873Z ##[group]Run test -f LICENSE
+check   Check files 2026-12-17T09:12:03.4523011Z test -f LICENSE
+check   Check files 2026-12-17T09:12:03.4559290Z shell: /usr/bin/bash -e {0}
+check   Check files 2026-12-17T09:12:03.4560122Z ##[endgroup]
+check   Check files 2026-12-17T09:12:03.4781204Z ##[error]Process completed with exit code 1.
+</code></pre>
+<p><img alt="A gh run view --log-failed output with five lines. Each line starts with the job check and the step Check files. The last line, ##[error] Process completed with exit code 1, is highlighted, and an arrow marks test -f LICENSE as the command that ran." src="../../images/stage11/actions_ci/04_failed_log.png" /></p>
+<p>Read it from the bottom.</p>
+<ol>
+<li>The last line, <code>##[error]</code>, says the step failed with exit code 1.</li>
+<li>The lines above it show the command that ran: <code>##[group]Run ...</code> and the line after it.</li>
+<li>The first two columns are the <strong>job</strong> (<code>check</code>) and the <strong>step</strong> (<code>Check files</code>).</li>
+</ol>
+<p>Fix the file, commit, and push. A new run starts. Runs never change after the fact: each push makes a new one.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>The file is in the wrong folder.</strong> It must be <code>.github/workflows/ci.yml</code> at the top of the repo. A typo such as <code>.github/workflow/</code> makes GitHub ignore it, and <code>gh run list</code> stays empty.</li>
+<li><strong>A tab in the YAML.</strong> YAML does not allow tabs. GitHub shows a failed run with a &ldquo;workflow file issue&rdquo; note and no logs. Replace tabs with spaces.</li>
+<li><strong>Wrong indentation.</strong> <code>steps:</code> must sit under the job, and each <code>-</code> item under <code>steps:</code>. Compare with the file above.</li>
+<li><strong>No <code>actions/checkout</code> step.</strong> The runner has no files, so <code>test -f README.md</code> fails.</li>
+<li><strong>Forgot to push.</strong> A commit on your laptop starts nothing. Run <code>git push</code>.</li>
+<li><strong>Push rejected for a missing <code>workflow</code> scope.</strong> This happens when <code>git</code> pushes over HTTPS with a <code>gh</code> login that lacks the scope. Run <code>gh auth refresh -s workflow</code>, then push again.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

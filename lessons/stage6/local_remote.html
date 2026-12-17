@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Push and pull with a local remote</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Push and pull with a local remote</h1>
+<h2>Practice without GitHub first</h2>
+<p>A remote does not have to be on the internet. Any other copy of a repo can be a remote, even a folder next to yours. In this exercise a folder plays the part of GitHub. Everything stays on your laptop, so nothing can go wrong online.</p>
+<p>The exercise folder holds three things:</p>
+<ul>
+<li><strong><code>server.git</code></strong>: the shared copy. It is a <strong>bare repo</strong>: it has the history but no working files, which is how servers keep repos. Its name ends in <code>.git</code> by habit.</li>
+<li><strong><code>laptop/</code></strong>: your clone. You work here.</li>
+<li><strong><code>teammate/</code></strong>: Priya&rsquo;s clone. She already pushed a commit.</li>
+</ul>
+<p><img alt="Three boxes in the folder playground/local_remote: laptop with commit 4391f05, server.git with 4391f05 and 312cb5a, and teammate with both. Push and pull arrows connect them. A note says laptop was cloned before Priya pushed, so it is one commit behind." src="../../images/stage6/local_remote/01_three_folders.png" /></p>
+<p><code>laptop/</code> was cloned before Priya&rsquo;s push. So <code>server.git</code> is one commit ahead of it, and your clone does not know yet.</p>
+<h2>Look before you work</h2>
+<p>Inside <code>laptop/</code>, ask the server what is new:</p>
+<pre><code class="language-bash">git fetch
+git status -sb
+</code></pre>
+<pre><code class="language-text">From ../server
+   4391f05..312cb5a  main       -&gt; origin/main
+## main...origin/main [behind 1]
+</code></pre>
+<p>The <code>origin</code> of <code>laptop/</code> is the folder <code>../server.git</code>. Git shows <code>../server</code> because it hides the <code>.git</code> ending.</p>
+<p><img alt="A terminal showing git fetch printing 4391f05..312cb5a, git status -sb printing behind 1, and git log of origin/main listing Add specials board above Add menu. Next to it, main stays on 4391f05 while origin/main sits on 312cb5a." src="../../images/stage6/local_remote/02_behind.png" /></p>
+<p>You can read what arrived before you merge it:</p>
+<pre><code class="language-bash">git log --oneline origin/main
+</code></pre>
+<h2>Commit, pull, push</h2>
+<p>You make a commit while the server has moved on. Your history and the server&rsquo;s history now have different last commits. Run <code>git pull</code>: Git fetches, then merges, and makes a <strong>merge commit</strong>.</p>
+<pre><code class="language-bash">git pull
+</code></pre>
+<pre><code class="language-text">Merge made by the 'ort' strategy.
+ specials.txt | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 specials.txt
+</code></pre>
+<p>Git may open your editor first with the message <code>Merge branch 'main' of ../server</code>. Save and close it (nano: <strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong>). <code>git pull --no-edit</code> skips the editor.</p>
+<p>Now your <code>main</code> has everything. Send it:</p>
+<pre><code class="language-bash">git push
+</code></pre>
+<pre><code class="language-text">To ../server.git
+   312cb5a..2e6d139  main -&gt; main
+</code></pre>
+<p>The hashes you see will differ, because your commit has your own name and time.</p>
+<p><img alt="Three panels. 1 commit: server.git main is at Add specials board, laptop main is at Add opening hours, both on top of 4391f05. 2 git pull: laptop main becomes a merge commit with two parents. 3 git push: server.git main moves to the same merge commit. After the push the status is ahead 0, behind 0." src="../../images/stage6/local_remote/03_pull_push.png" /></p>
+<p>Order matters: <strong>pull, then push</strong>. A push only works if your branch already contains everything the remote has. The last exercise of this stage shows what happens when it does not.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Working in the wrong folder.</strong> Run Git commands inside <code>laptop/</code>, not in <code>playground/local_remote/</code>. The outer folder is not a repo. <code>git status</code> there says <code>fatal: not a git repository</code>.</li>
+<li><strong>Forgetting <code>git push</code> after the pull.</strong> The merge exists only on your laptop until you push it.</li>
+<li><strong>Pushing from <code>teammate/</code>.</strong> That is Priya&rsquo;s clone. Leave it alone.</li>
+<li><strong>Stuck in the editor after <code>git pull</code>.</strong> It is the merge message. Save and exit, or use <code>--no-edit</code> next time.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

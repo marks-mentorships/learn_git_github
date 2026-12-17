@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git rebase: a straight history</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git rebase: a straight history</h1>
+<h2>Catching up with main</h2>
+<p>You branched <code>add-search</code> from <code>main</code>. While you worked, Diego added a contact page and a footer to <code>main</code>. Now your branch is behind. You want <code>main</code>&rsquo;s new work under your commits before you open a PR.</p>
+<p>You already know one way: <code>git merge main</code> on your branch. It ties the two lines together with a merge commit. <strong><code>git rebase main</code></strong> is the other way. It moves your commits so they start from the tip of <code>main</code>.</p>
+<p><img alt="Top: git merge main, a fork with a Merge branch commit joining the two lines. Bottom: git rebase main, one straight line where Add search page and Add search styles sit after Add footer, with the old copies drawn dashed below." src="../../images/stage8/rebase_branch/01_merge_vs_rebase.png" /></p>
+<p>Merge keeps the real shape of what happened. Rebase tells the story as if you started your work after <code>main</code> moved. Neither is wrong. Rebase gives a history that reads in a straight line.</p>
+<h2>Run it</h2>
+<p>Stand on the branch that moves, and name the branch to rebase onto:</p>
+<pre><code class="language-bash">git switch add-search
+git rebase main
+</code></pre>
+<pre><code class="language-text">Successfully rebased and updated refs/heads/add-search.
+</code></pre>
+<ul>
+<li><code>git switch add-search</code> puts you on your feature branch.</li>
+<li><code>git rebase main</code> means &ldquo;make my commits start from where <code>main</code> is now&rdquo;.</li>
+</ul>
+<p>Look at the history:</p>
+<pre><code class="language-bash">git log --oneline --graph --all
+</code></pre>
+<pre><code class="language-text">* c56796d (HEAD -&gt; add-search) Add search styles
+* dfe149f Add search page
+* 79c803a (main) Add footer
+* bb23581 Add contact page
+* 15b7505 Add about page
+* 5dcd98d Add home page
+</code></pre>
+<p>One straight line. No merge commit.</p>
+<h2>What Git did</h2>
+<p>Git found where the two branches split, set your commits aside, moved <code>add-search</code> to the tip of <code>main</code>, and <strong>replayed</strong> your commits one by one on top.</p>
+<p><img alt="Before: main ends at Add footer, add-search has Add search page and Add search styles branching from Add about page. After: add-search has the same two commits with new hashes c56796d and dfe149f, placed after Add footer." src="../../images/stage8/rebase_branch/02_replay.png" /></p>
+<p>Look at the hashes. In this run, <code>Add search page</code> was <code>5d904fe</code> and is now <code>dfe149f</code>. <code>Add search styles</code> was <code>b9964cd</code> and is now <code>c56796d</code>. The message and the change are the same, but each commit has a <strong>new parent</strong>, and a hash covers the parent, so the hash changes. Your new hashes will differ from the ones shown here.</p>
+<p>The old commits still exist for a while, but no branch points to them. Rebase <strong>rewrites history</strong>. The next lesson says when that is safe.</p>
+<p><code>main</code> did not move. Rebase changes only the branch you stand on.</p>
+<h2>When a commit conflicts</h2>
+<p>Rebase replays commits one at a time. If one of them changes the same lines as <code>main</code> did, Git stops, like in a merge:</p>
+<pre><code class="language-text">CONFLICT (content): Merge conflict in f
+error: could not apply 1ae6388... Edit f on feat
+hint: Resolve all conflicts manually, mark them as resolved with
+hint: &quot;git add/rm &lt;conflicted_files&gt;&quot;, then run &quot;git rebase --continue&quot;.
+hint: You can instead skip this commit: run &quot;git rebase --skip&quot;.
+hint: To abort and get back to the state before &quot;git rebase&quot;, run &quot;git rebase --abort&quot;.
+</code></pre>
+<p>The file has the markers you know from Stage 5:</p>
+<pre><code class="language-text">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+main
+=======
+feat
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; 1ae6388 (Edit f on feat)
+</code></pre>
+<p><img alt="Boxes in a row: rebase, stops with CONFLICT, 1 edit file, 2 git add, 3 git rebase --continue, with an arrow back to the stop for the next commit. A blue arrow from the stop leads to git rebase --abort, back to before the rebase." src="../../images/stage8/rebase_branch/03_conflict.png" /></p>
+<p>Fix it the same way, then continue:</p>
+<pre><code class="language-bash">git add f
+git rebase --continue
+</code></pre>
+<p>Git may open your editor to confirm the commit message. Save and exit (nano: <strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong>). If more commits are waiting, Git replays them, and can stop again.</p>
+<ul>
+<li><code>git rebase --continue</code> finishes this commit and moves on.</li>
+<li><code>git rebase --abort</code> forgets everything and puts the branch back as it was before you started. It is always safe.</li>
+<li><code>git rebase --skip</code> throws away the commit that conflicts. Use it only when you mean it.</li>
+</ul>
+<p><strong>The sides swap.</strong> Git builds the new branch from <code>main</code>, so <code>HEAD</code> (the top part) is <code>main</code>&rsquo;s version. The part under the divider is your commit being replayed. In a merge it is the other way round.</p>
+<h2>git pull &ndash;rebase</h2>
+<p><code>git pull</code> is <code>git fetch</code> plus a merge. When you and a teammate both added commits, it makes a merge commit like <code>Merge branch 'main' of github.com:...</code>. That is the default your <code>ready_check</code> set (<code>pull.rebase false</code>).</p>
+<pre><code class="language-bash">git pull --rebase
+</code></pre>
+<p>is <code>git fetch</code> plus a rebase. Your local commits are replayed on top of what you just fetched. No merge commit.</p>
+<p><img alt="Top: git pull with a local commit and a remote commit joined by a merge commit. Bottom: git pull --rebase with the same two commits in one line, the local commit moved to the end." src="../../images/stage8/rebase_branch/04_pull_rebase.png" /></p>
+<p>You can make it the rule for one repo:</p>
+<pre><code class="language-bash">git config pull.rebase true
+</code></pre>
+<p>Without <code>--global</code>, this setting lives in that repo only. This course keeps your global setting at <code>false</code>. Teams pick one style and stick with it.</p>
+<h2>Merge or rebase?</h2>
+<ul>
+<li><strong>Rebase</strong> your own feature branch to catch up with <code>main</code>, before you share it.</li>
+<li><strong>Merge</strong> when the branch is shared with others, or when you want the record of the fork.</li>
+<li><strong>Never</strong> rebase a branch that teammates have already pulled. See &ldquo;Rewriting history safely&rdquo; at the end of this stage.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Rebasing the wrong way round.</strong> <code>git rebase add-search</code> on <code>main</code> moves <code>main</code>. Stand on the feature branch and rebase onto <code>main</code>.</li>
+<li><strong>Panicking in a conflict.</strong> <code>git status</code> says &ldquo;You are currently rebasing&rdquo; (or &ldquo;interactive rebase in progress&rdquo;). You are mid-rebase. Fix, <code>git add</code>, <code>git rebase --continue</code>, or <code>git rebase --abort</code>.</li>
+<li><strong>Running <code>git commit</code> mid-rebase to finish.</strong> Use <code>git rebase --continue</code> instead.</li>
+<li><strong>Rebasing after you pushed.</strong> The remote still has the old commits. A normal push is rejected. The next lesson covers it.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

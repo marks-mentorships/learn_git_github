@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Push and pull with a local remote</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Push and pull with a local remote</h1>
+<h2>Goal</h2>
+<p>Add a file in <code>laptop/</code> and commit it. Pull Priya&rsquo;s commit from <code>server.git</code>, which makes a merge commit. Push the result. At the end <code>server.git</code> holds both commits and <code>laptop/</code> is in sync with it.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab). Go to the <code>laptop</code> folder, your clone:</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/local_remote/laptop
+</code></pre>
+<p>Press <code>x</code> in the course window any time to get a fresh copy of the whole exercise folder.</p>
+<h2>Steps</h2>
+<p><strong>1. Fetch and look.</strong> Ask the server what is new. Git says you are behind by one commit.</p>
+<pre><code class="language-bash">git fetch
+git status -sb
+</code></pre>
+<pre><code>## main...origin/main [behind 1]
+</code></pre>
+<p><strong>2. Add the opening hours.</strong> Create the file and commit it.</p>
+<pre><code class="language-bash">printf 'Open 8am to 5pm\n' &gt; hours.txt
+git add hours.txt
+git commit -m &quot;Add opening hours&quot;
+</code></pre>
+<p><strong>3. Check where you stand.</strong> You are now ahead 1 and behind 1.</p>
+<pre><code class="language-bash">git status -sb
+</code></pre>
+<pre><code>## main...origin/main [ahead 1, behind 1]
+</code></pre>
+<p><strong>4. Pull.</strong> Git merges Priya&rsquo;s commit into yours. Pick one way.</p>
+<ul>
+<li><strong>With the editor:</strong> run the command, then save the message (<strong>Ctrl + O</strong>, <strong>Enter</strong>) and exit (<strong>Ctrl + X</strong>).</li>
+</ul>
+<pre><code class="language-bash">git pull
+</code></pre>
+<ul>
+<li><strong>Without the editor:</strong></li>
+</ul>
+<pre><code class="language-bash">git pull --no-edit
+</code></pre>
+<p><strong>5. Push.</strong></p>
+<pre><code class="language-bash">git push
+</code></pre>
+<p><strong>6. Look at the graph.</strong> You should see a merge commit on top, with both commits below it.</p>
+<pre><code class="language-bash">git log --oneline --graph
+</code></pre>
+<p><strong>7.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>server.git</code> has your commit <code>Add opening hours</code> on <code>main</code>.</li>
+<li><code>server.git</code> still has Priya&rsquo;s commit <code>Add specials board</code>.</li>
+<li><code>laptop/</code> has both commits on <code>main</code>.</li>
+<li><code>laptop/</code> is level with <code>origin/main</code>: ahead 0, behind 0.</li>
+<li>No merge is left half done in <code>laptop/</code>.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fatal: not a git repository</code></td>
+<td>You are in the wrong folder. Run the <code>cd</code> command from &ldquo;Before you start&rdquo;.</td>
+</tr>
+<tr>
+<td>You are stuck in the editor</td>
+<td>Press <strong>Ctrl + O</strong>, <strong>Enter</strong>, then <strong>Ctrl + X</strong>.</td>
+</tr>
+<tr>
+<td><code>! [rejected] main -&gt; main (fetch first)</code></td>
+<td>You pushed before pulling. Run <code>git pull</code>, then <code>git push</code>.</td>
+</tr>
+<tr>
+<td>The verifier says <code>The server does not have your commit yet.</code></td>
+<td>You forgot <code>git push</code>. Run it inside <code>laptop/</code>.</td>
+</tr>
+<tr>
+<td>The verifier says <code>The merge in laptop/ is not finished.</code></td>
+<td>Run <code>git merge --continue</code>, or press <code>x</code> and start again.</td>
+</tr>
+<tr>
+<td><code>nothing to commit</code> at step 2</td>
+<td><code>hours.txt</code> was not created. Run the <code>printf</code> line again from inside <code>laptop/</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

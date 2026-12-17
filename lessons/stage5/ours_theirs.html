@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Ours, theirs and --abort</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Ours, theirs and &ndash;abort</h1>
+<p>Sometimes you do not want to mix two versions of a file. You want one whole side. Git has a shortcut for that, and an exit when a merge goes wrong.</p>
+<h2>Which side is &ldquo;ours&rdquo;?</h2>
+<p>During a merge, Git names the two sides:</p>
+<ul>
+<li><strong>ours</strong> is the branch you are on. It is the same as <code>HEAD</code>. This is the <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> half of the markers.</li>
+<li><strong>theirs</strong> is the branch you are merging in. This is the <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; branch</code> half.</li>
+</ul>
+<pre><code class="language-bash">git switch main
+git merge redesign
+</code></pre>
+<p>Here <code>main</code> is ours and <code>redesign</code> is theirs.</p>
+<p><img alt="A commit graph: Add bakery site splits into main (Move the site to port 8080) and redesign (Redesign the site). Ours is labelled HEAD, the side you stand on. Theirs is the side you pull in." src="../../images/stage5/ours_theirs/01_ours_theirs_map.png" /></p>
+<p>This is confusing in one case. In a rebase the two names swap. You do not use rebase in this stage, so the rule is simple: ours is where you stand.</p>
+<h2>Take one whole side of a file</h2>
+<p>Say the merge conflicts in two files:</p>
+<pre><code class="language-text">Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+Auto-merging config.json
+CONFLICT (content): Merge conflict in config.json
+Automatic merge failed; fix conflicts and then commit the result.
+</code></pre>
+<pre><code class="language-text">$ git status --short
+UU README.md
+UU config.json
+</code></pre>
+<p>You want the port from <code>main</code>, and the new text from <code>redesign</code>. No editing is needed:</p>
+<pre><code class="language-bash">git checkout --ours config.json
+git checkout --theirs README.md
+</code></pre>
+<pre><code class="language-text">Updated 1 path from the index
+Updated 1 path from the index
+</code></pre>
+<ul>
+<li><code>git checkout --ours &lt;file&gt;</code> replaces the file with the version from your branch.</li>
+<li><code>git checkout --theirs &lt;file&gt;</code> replaces it with the version from the other branch.</li>
+<li>The newer command <code>git restore --ours &lt;file&gt;</code> and <code>git restore --theirs &lt;file&gt;</code> does the same thing. Use whichever you remember.</li>
+</ul>
+<p>These commands take the <strong>whole file</strong>, not one block. If you only want to keep part of a file, edit it by hand as in the last exercise.</p>
+<p>Then mark both files resolved and commit:</p>
+<pre><code class="language-bash">git add config.json README.md
+git status --short
+</code></pre>
+<pre><code class="language-text">M  README.md
+</code></pre>
+<p><code>config.json</code> is gone from the list. It is now identical to <code>main</code>, so it has no change to commit. Finish the merge:</p>
+<pre><code class="language-bash">git commit --no-edit
+</code></pre>
+<p><img alt="Two rows. config.json: ours port 8080 is highlighted, with git checkout --ours config.json. README.md: theirs A new look for the bakery is highlighted, with git checkout --theirs README.md." src="../../images/stage5/ours_theirs/02_per_file.png" /></p>
+<p>To check that you got the right sides, compare the merge to each parent:</p>
+<pre><code class="language-bash">git diff --name-only main^1 main
+</code></pre>
+<pre><code class="language-text">README.md
+</code></pre>
+<p><code>main^1</code> is the first parent (old <code>main</code>, ours) and <code>main^2</code> is the second parent (<code>redesign</code>, theirs). The merge differs from ours only in <code>README.md</code>, and from theirs only in <code>config.json</code>.</p>
+<h2>Give up: git merge &ndash;abort</h2>
+<pre><code class="language-bash">git merge --abort
+</code></pre>
+<p>This undoes the merge and puts all files back to how they were before you ran <code>git merge</code>. Use it when:</p>
+<ul>
+<li>the conflict is bigger than you expected and you want to ask a teammate first,</li>
+<li>you picked the wrong branch to merge,</li>
+<li>you made a mess of the files and want a clean start.</li>
+</ul>
+<pre><code class="language-bash">git status
+</code></pre>
+<pre><code class="language-text">On branch main
+nothing to commit, working tree clean
+</code></pre>
+<p>Then you can merge again, whenever you are ready.</p>
+<p><img alt="Two states: main is clean on the left, merging with UU README.md and UU config.json on the right. git merge redesign goes right, a blue git merge --abort goes back left, and fixing then git add and git commit leads down to a merge commit." src="../../images/stage5/ours_theirs/03_abort.png" /></p>
+<p><code>--abort</code> only works while the merge is in progress. After <code>git commit</code>, the merge is a normal commit. To undo that, use <code>git reset --hard HEAD~1</code> from Stage 3. It throws away the merge commit, so only use it before you push.</p>
+<p>If you ran <code>git merge --abort</code> and git says <code>There is no merge to abort (MERGE_HEAD missing).</code>, you are not in a merge. Nothing is wrong.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Mixing up the sides.</strong> Ours is the branch you stand on. If you merge <code>redesign</code> into <code>main</code>, <code>--ours</code> is <code>main</code>.</li>
+<li><strong>Forgetting <code>git add</code> after <code>--ours</code> or <code>--theirs</code>.</strong> The file is restored, but Git still lists it as unmerged until you add it.</li>
+<li><strong>Taking a whole file when you only wanted one line.</strong> Edit by hand instead.</li>
+<li><strong>Using <code>--abort</code> after the commit.</strong> It is too late. The merge is finished.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

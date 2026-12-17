@@ -19,11 +19,15 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 PAGE = '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="utf-8">\n<title>{title}</title>\n<style>{css}</style>\n</head>\n<body>\n{body}\n</body>\n</html>\n'
 
 
-def build(md: Path) -> None:
+def render(md: Path) -> str:
     text = md.read_text()
     title = text.splitlines()[0].lstrip("# ").strip() if text else md.stem
     body = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists", "smarty"])
-    md.with_suffix(".html").write_text(PAGE.format(title=title, css=CSS, body=body))
+    return PAGE.format(title=title, css=CSS, body=body)
+
+
+def build(md: Path) -> None:
+    md.with_suffix(".html").write_text(render(md))
     print(f"built {md.relative_to(ROOT)}")
 
 

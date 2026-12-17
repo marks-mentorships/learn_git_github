@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Writing good commit messages</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Writing good commit messages</h1>
+<p>A commit message is a note to your future self and your team. In six months you will read it to answer one question: why did this change?</p>
+<h2>Good and bad history</h2>
+<p>Both histories below are for the same project.</p>
+<p><img alt="Two lists of commits. On the left: stuff, fix, asdf, more changes, final FINAL v2. On the right, highlighted: Add invoice page, Fix tax rounding on invoices, Add PDF download button, Remove unused logo file, Update README setup steps." src="../../images/stage1/commit_messages/02_good_bad.png" /></p>
+<p><code>git log --oneline</code> shows only the subject line, so the subject has to carry the meaning. &ldquo;fix&rdquo; does not say what was fixed. &ldquo;Fix tax rounding on invoices&rdquo; does.</p>
+<h2>Anatomy of a message</h2>
+<pre><code>Fix tax rounding on invoices
+
+Totals were rounded per item, so an invoice of 3 items
+could be off by one cent. Round once, on the invoice total.
+</code></pre>
+<ul>
+<li><strong>Subject</strong>: one short line, about 50 characters. It says what the commit does.</li>
+<li><strong>Blank line</strong>: required. Git uses it to tell the subject from the body.</li>
+<li><strong>Body</strong> (optional): says why you made the change, and anything a reader should know. Wrap lines at about 72 characters.</li>
+</ul>
+<p><img alt="A commit message box with the subject Fix tax rounding on invoices highlighted, then a blank line, then a body of three short lines, with labels for subject, empty line and body." src="../../images/stage1/commit_messages/01_anatomy.png" /></p>
+<h2>Rules for the subject</h2>
+<ul>
+<li>Use the <strong>imperative mood</strong>, as if giving an order: <code>Add</code>, <code>Fix</code>, <code>Remove</code>, <code>Update</code>. A test: the subject should finish the sentence &ldquo;If applied, this commit will &hellip;&rdquo;.</li>
+<li>Start with a capital letter. No full stop at the end.</li>
+<li>Say what changed, not how you feel. <code>Add contact page</code>, not <code>Added some stuff to the website</code>.</li>
+<li>One commit, one idea. If the subject needs &ldquo;and&rdquo;, you may have two commits.</li>
+</ul>
+<h2>Writing the body</h2>
+<p>The diff already shows what changed. The body is for what the diff cannot show: why you did it, what you tried first, what to watch for. A short subject is enough for small changes. Add a body when someone might ask &ldquo;why?&rdquo;.</p>
+<h2>Use the editor for longer messages</h2>
+<p><code>git commit -m "..."</code> is fine for a subject. For a body, run <code>git commit</code> with no <code>-m</code>. Git opens the editor you chose in the ready check.</p>
+<p><img alt="The command git commit with an arrow to a nano window containing the subject Add contact page, a body, and grey comment lines. Beside it the three steps: type the message, Ctrl + O then Enter to save, Ctrl + X to close." src="../../images/stage1/commit_messages/03_editor.png" /></p>
+<ul>
+<li><strong>nano:</strong> type the message, press <strong>Ctrl + O</strong> then <strong>Enter</strong> to save, then <strong>Ctrl + X</strong> to exit.</li>
+<li><strong>VS Code:</strong> type the message, save the tab (<strong>Cmd + S</strong> on a Mac, <strong>Ctrl + S</strong> on Windows), then close the tab. Git waits for the tab to close.</li>
+</ul>
+<p>Lines that start with <code>#</code> are comments. Git ignores them. If the message is empty, Git cancels the commit.</p>
+<p>You can also give two <code>-m</code> flags. The first is the subject and the second is the body:</p>
+<pre><code class="language-bash">git commit -m &quot;Fix tax rounding on invoices&quot; -m &quot;Round once, on the invoice total.&quot;
+</code></pre>
+<h2>Conventional Commits</h2>
+<p>Some teams start every subject with a type word and a colon: <code>feat: add invoice page</code>, <code>fix: round tax once, on the total</code>, <code>docs: update README setup steps</code>. This style is called <strong>Conventional Commits</strong>. Tools can read it to build change logs. It is optional. Follow the style your team already uses, and do not mix styles in one repo.</p>
+<p><img alt="A list of four conventional commit subjects with the type words feat, fix, docs and chore highlighted in a column, each followed by a short subject." src="../../images/stage1/commit_messages/04_conventional.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Vague subjects</strong> such as <code>update</code>, <code>fix</code>, <code>changes</code>, <code>wip</code>. Say what.</li>
+<li><strong>Subjects over 72 characters.</strong> <code>git log --oneline</code> prints the whole subject, but GitHub cuts long ones off at around 72 characters. Move the detail into the body.</li>
+<li><strong>No blank line</strong> between subject and body. Git then treats the whole thing as the subject.</li>
+<li><strong>Past tense or feelings</strong>: <code>Fixed the bug!!!</code>. Use <code>Fix tax rounding on invoices</code>.</li>
+<li><strong>Closing the editor without saving.</strong> Git sees an empty message and aborts. Run <code>git commit</code> again.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

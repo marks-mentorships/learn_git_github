@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Open a pull request</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Open a pull request</h1>
+<h2>Push the branch first</h2>
+<p>A pull request needs a branch on GitHub. You make the branch on your computer, commit, and push it:</p>
+<pre><code class="language-bash">git switch -c add-about
+git add about.md
+git commit -m &quot;Add about page&quot;
+git push -u origin add-about
+</code></pre>
+<ul>
+<li><code>git switch -c add-about</code> makes the branch and moves you onto it.</li>
+<li><code>git push -u origin add-about</code> sends the branch to <code>origin</code> (GitHub). <code>-u</code> (short for <code>--set-upstream</code>) links your local branch to <code>origin/add-about</code>, so later a plain <code>git push</code> and <code>git pull</code> know where to go.</li>
+</ul>
+<p>The push prints a few lines. Two matter:</p>
+<pre><code class="language-text">remote: Create a pull request for 'add-about' on GitHub by visiting:
+remote:      https://github.com/your-name/git-learn-practice/pull/new/add-about
+...
+branch 'add-about' set up to track 'origin/add-about'.
+</code></pre>
+<p>The first line is GitHub offering you a link to open the PR. The last line confirms <code>-u</code> worked.</p>
+<p><img alt="Two boxes. On your computer, commit boxes 7d21b0c main and e09a4d2 add-about. On GitHub (origin), the same two commits after a blue arrow labelled git push -u origin add-about, with the add-about commit highlighted." src="../../images/stage7/first_pr/01_push_branch.png" /></p>
+<h2>Open the PR with <code>gh</code></h2>
+<p>From the branch, run:</p>
+<pre><code class="language-bash">gh pr create --title &quot;Add about page&quot; --body &quot;Adds about.md with a short description of the repo.&quot;
+</code></pre>
+<ul>
+<li><code>--title</code> is the headline people see in lists.</li>
+<li><code>--body</code> is the longer text under it. Say what changed and why.</li>
+<li><code>gh</code> opens the PR from the branch you are on into the default branch (<code>main</code>).</li>
+</ul>
+<p>It prints the address of the new PR. The number at the end is the PR number:</p>
+<pre><code class="language-text">Creating pull request for add-about into main in your-name/git-learn-practice
+
+https://github.com/your-name/git-learn-practice/pull/1
+</code></pre>
+<p><img alt="A terminal with the command gh pr create --title &quot;Add about page&quot; --body &quot;Adds about.md.&quot; and its output, ending in the address https://github.com/your-name/git-learn-practice/pull/1, with a blue arrow from the label &quot;the PR number&quot; to the 1." src="../../images/stage7/first_pr/02_gh_pr_create.png" /></p>
+<p>Without <code>--title</code> and <code>--body</code>, <code>gh</code> asks you for both in the terminal. <code>--fill</code> copies them from your commit message, which suits a one-commit PR. <code>--draft</code> opens the PR as a draft, a PR marked &ldquo;not ready for review yet&rdquo;.</p>
+<p>See what you made:</p>
+<pre><code class="language-bash">gh pr list
+</code></pre>
+<pre><code class="language-text">Showing 1 of 1 open pull request in your-name/git-learn-practice
+
+ID  TITLE           BRANCH     CREATED AT
+#1  Add about page  add-about  less than a minute ago
+</code></pre>
+<h2>The web way</h2>
+<p>You can do the same on github.com. After you push, open the repo page. GitHub shows a yellow banner: <strong>&ldquo;add-about had recent pushes&rdquo;</strong> with a green <strong>Compare &amp; pull request</strong> button. Click it, check the title and the branch pair (<code>base: main</code> on the left, <code>compare: add-about</code> on the right), then press <strong>Create pull request</strong>.</p>
+<p><strong>Mac:</strong> run <code>gh browse</code> to open the repo page.</p>
+<p><strong>WSL:</strong> run <code>gh browse -n</code> and open the address it prints in Windows.</p>
+<p>If the banner is gone, go to the <strong>Pull requests</strong> tab and press <strong>New pull request</strong>. Pick <code>add-about</code> as the compare branch.</p>
+<p><img alt="A repo page on GitHub with a banner &quot;add-about had recent pushes 1 minute ago&quot; and a highlighted button Compare &amp; pull request, with a note that if the banner is gone you use the Pull requests tab and New pull request." src="../../images/stage7/first_pr/03_banner.png" /></p>
+<p>Both ways give the same PR. Use whichever you prefer.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>gh pr create</code> asks &ldquo;Where should we push the &lsquo;add-about&rsquo; branch?&rdquo;.</strong> The branch is not on GitHub yet. Pick <code>origin</code> and <code>gh</code> pushes it for you. Or push first with <code>git push -u origin add-about</code>. You see &ldquo;you must first push the current branch to a remote&rdquo; only when <code>gh</code> cannot ask (for example in a script).</li>
+<li><strong>You are on <code>main</code> when you run <code>gh pr create</code>.</strong> There is nothing to compare. Switch to the branch first.</li>
+<li><strong>The PR has a different title than you planned.</strong> Edit it on the PR page, or run <code>gh pr edit --title "..."</code>. The PR updates in place.</li>
+<li><strong>Running <code>gh</code> outside the repo folder.</strong> <code>gh</code> reads the repo from the folder you are in. Run it in <code>~/git-learn-practice</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git bisect: find the commit that broke it</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git bisect: find the commit that broke it</h1>
+<h2>The problem</h2>
+<p>The cart worked last week. Now <code>check.sh</code> fails. Eighteen commits landed since then. Reading every diff takes a long time.</p>
+<p><strong><code>git bisect</code></strong> finds the guilty commit for you. It uses <strong>binary search</strong>: it checks out the commit in the middle, you say whether the bug is there, and Git throws away half of the commits. Eighteen commits need about four tests. A thousand commits need about ten.</p>
+<p><img alt="A row of 18 commits. Commit 1 is marked good and commit 18, HEAD, is marked bad. Commit 9, the middle, is highlighted and labelled test the middle. If the middle is bad the bug is in 2 to 9. If it is good the bug is in 10 to 18." src="../../images/stage9/bisect_bug/01_halving.png" /></p>
+<h2>Start a bisect</h2>
+<p>You need two facts: one commit you know is <strong>bad</strong> (usually <code>HEAD</code>) and one you know is <strong>good</strong> (an old commit, a tag or the first commit).</p>
+<pre><code class="language-bash">git bisect start
+git bisect bad
+git bisect good 10a1ef4
+</code></pre>
+<ul>
+<li><code>git bisect start</code> begins the search.</li>
+<li><code>git bisect bad</code> says the commit you are on (<code>HEAD</code>) has the bug. Add a hash to name another commit.</li>
+<li><code>git bisect good &lt;hash&gt;</code> says that commit was fine.</li>
+</ul>
+<p>Git checks out a commit in the middle and tells you what is left:</p>
+<pre><code>Bisecting: 8 revisions left to test after this (roughly 3 steps)
+[095a00013426d0b97dc4163f35e8e408697c8a9a] Add kettle
+</code></pre>
+<p>Newer versions of Git also print a few <code>status:</code> lines before this. They are only hints.</p>
+<h2>Test, then mark</h2>
+<p>You are now on a <strong>detached HEAD</strong>: Git moved you to a commit that is not the tip of a branch. That is normal here. Test the code in this commit. In this course the test is a script:</p>
+<pre><code class="language-bash">./check.sh
+</code></pre>
+<pre><code>ok: items add up to 107
+</code></pre>
+<p>It printed <code>ok</code>, so this commit is good:</p>
+<pre><code class="language-bash">git bisect good
+</code></pre>
+<p>Git jumps to the next middle commit. Repeat: run <code>./check.sh</code>, then mark <code>good</code> or <code>bad</code>. A bad result looks like this:</p>
+<pre><code>bad: items add up to 149 but the total says 139
+</code></pre>
+<pre><code class="language-bash">git bisect bad
+</code></pre>
+<p>After the last test Git names the commit:</p>
+<pre><code>7d7c6f5f0a6997d9c3fb72b8be8966ef48607e82 is the first 'bad' commit
+commit 7d7c6f5f0a6997d9c3fb72b8be8966ef48607e82
+Author: Sam Lee &lt;sam@example.com&gt;
+Date:   Mon Jan 5 10:12:00 2026 +0000
+
+    Add gift card
+</code></pre>
+<p>That is the first commit where the code is bad. Every commit before it was good.</p>
+<p><img alt="Four rows of 18 commit boxes. Test 1 checks commit 9: good. Test 2 checks 13: bad. Test 3 checks 11: good. Test 4 checks 12: bad. Commit 12 is highlighted: the first bad commit, Add gift card." src="../../images/stage9/bisect_bug/02_four_steps.png" /></p>
+<h2>Always finish with reset</h2>
+<pre><code class="language-bash">git bisect reset
+</code></pre>
+<pre><code>Previous HEAD position was 7d7c6f5 Add gift card
+Switched to branch 'main'
+</code></pre>
+<p><code>reset</code> ends the bisect and puts you back on the branch you started from. Do not forget it. Until you run it, you are on a detached commit and <code>git status</code> says <code>You are currently bisecting</code>.</p>
+<h2>Let a script do the testing</h2>
+<p>Marking each step by hand is fine. If you can write the test as a script, Git runs it for you. The rule is the <strong>exit code</strong>:</p>
+<ul>
+<li>exit <code>0</code> means good.</li>
+<li>exit <code>1</code> to <code>127</code> (except <code>125</code>) means bad.</li>
+<li>exit <code>125</code> means &ldquo;cannot test this commit, skip it&rdquo;.</li>
+</ul>
+<pre><code class="language-bash">git bisect start HEAD 10a1ef4
+git bisect run ./check.sh
+git bisect reset
+</code></pre>
+<ul>
+<li><code>git bisect start HEAD 10a1ef4</code> is the short form: bad commit first, then good commit.</li>
+<li><code>git bisect run ./check.sh</code> runs the script on every middle commit and marks each one for you.</li>
+<li>The output is the same: <code>... is the first 'bad' commit</code>.</li>
+</ul>
+<p>The script must work in every commit it tests. In this exercise <code>check.sh</code> is saved in the first commit, so it exists everywhere. If you write a test script during a bisect, keep it outside the repo, for example <code>/tmp/test.sh</code>, because Git swaps your files at each step.</p>
+<p><img alt="Two rows of commands. By hand: git bisect start, git bisect bad, git bisect good hash, then run check.sh and mark good or bad, repeat until Git names the commit. Automatic: git bisect start HEAD hash, git bisect run ./check.sh highlighted, then git bisect reset in blue." src="../../images/stage9/bisect_bug/03_commands.png" /></p>
+<h2>What check.sh does</h2>
+<p>The script adds up the item prices in <code>cart.txt</code> and compares the sum with the <code>total</code> line. A match is good (exit <code>0</code>). A mismatch is bad (exit <code>1</code>).</p>
+<p><img alt="Two boxes. At Add kettle, cart.txt ends napkins 5, kettle 30, total 107, and the items add up to 107: exit 0, good. At Add gift card, cart.txt ends biscuits 7, giftcard 15, total 137, but the items add up to 147: exit 1, bad." src="../../images/stage9/bisect_bug/04_check_script.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Marking the wrong answer.</strong> One wrong <code>good</code> or <code>bad</code> sends Git down the wrong half. Run <code>git bisect log</code> to see your answers, or <code>git bisect reset</code> and start over.</li>
+<li><strong>Forgetting <code>git bisect reset</code>.</strong> You stay on a detached commit.</li>
+<li><strong>Bisecting with uncommitted edits.</strong> Git cannot switch commits cleanly. Commit or <code>git stash</code> first.</li>
+<li><strong>Choosing a &ldquo;good&rdquo; commit that was not good.</strong> Check it with the test first. If the bug is in your good commit, Git blames the wrong commit.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

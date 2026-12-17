@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Git on your Mac</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Git on your Mac</h1>
+<h2>Is Git installed?</h2>
+<pre><code class="language-bash">git --version
+which git
+</code></pre>
+<p>On a Mac that finished learn_terminal you should see something like this:</p>
+<pre><code>git version 2.50.1 (Apple Git-155)
+/usr/bin/git
+</code></pre>
+<ul>
+<li><code>git --version</code> prints the version. This course needs <strong>2.34 or newer</strong>.</li>
+<li><code>which git</code> prints the file that runs when you type <code>git</code>.</li>
+</ul>
+<p>If <code>git</code> is missing, run <code>xcode-select --install</code> and wait for it to finish. It installs Apple&rsquo;s developer tools, which include Git.</p>
+<h2>Two gits: Apple&rsquo;s and Homebrew&rsquo;s</h2>
+<p>Apple ships its own build of Git (<code>/usr/bin/git</code>, from the Xcode tools). It works, but Apple updates it slowly.</p>
+<p>You can also install a newer one with Homebrew:</p>
+<pre><code class="language-bash">brew install git
+</code></pre>
+<p>Homebrew puts it in <code>/opt/homebrew/bin/git</code> (on an Intel Mac, <code>/usr/local/bin/git</code>). Your shell searches the folders in <code>PATH</code> from left to right and runs the <strong>first</strong> match. Homebrew&rsquo;s folder comes before <code>/usr/bin</code>, so Homebrew&rsquo;s git wins.</p>
+<p><img alt="Three PATH folders in order, /opt/homebrew/bin highlighted first, /usr/local/bin, /usr/bin, with first match wins. Below, Homebrew git at /opt/homebrew/bin/git version 2.55.0, and Apple git at /usr/bin/git version 2.50.1 (Apple Git-155)." src="../../images/stage0/git_on_mac/01_which_git.png" /></p>
+<p>Open a new tab after installing, then run <code>which git</code> again. Apple&rsquo;s git is fine for this course if it is 2.34 or newer. Use Homebrew&rsquo;s if you want the latest.</p>
+<h2>The Mac disk ignores letter case</h2>
+<p>By default a Mac disk does not tell <code>readme.md</code> and <code>README.md</code> apart. That surprises Git, which does.</p>
+<p>If you rename the file with plain <code>mv</code>, Git may see nothing:</p>
+<pre><code>$ mv readme.md README.md
+$ git status
+nothing to commit, working tree clean
+$ git ls-files
+readme.md
+</code></pre>
+<p>Use <code>git mv</code>. It renames the file and records the change:</p>
+<pre><code class="language-bash">git mv readme.md README.md
+git status --short
+</code></pre>
+<pre><code>R  readme.md -&gt; README.md
+</code></pre>
+<p><img alt="Two columns for renaming readme.md to README.md. Plain mv leaves git status clean and git ls-files still showing readme.md, so git never noticed. git mv shows R readme.md -&gt; README.md and ls-files shows README.md." src="../../images/stage0/git_on_mac/02_case_insensitive.png" /></p>
+<h2><code>.DS_Store</code> files</h2>
+<p>Finder drops a hidden file named <code>.DS_Store</code> in folders you open. It shows up in every repo:</p>
+<pre><code>$ git status --short
+?? .DS_Store
+?? notes.md
+</code></pre>
+<p>You do not want it in a project. Make one global ignore file that works for every repo:</p>
+<pre><code class="language-bash">printf '.DS_Store\n' &gt;&gt; ~/.gitignore_global
+git config --global core.excludesFile ~/.gitignore_global
+</code></pre>
+<ul>
+<li><code>printf ... &gt;&gt; file</code> adds the line <code>.DS_Store</code> to <code>~/.gitignore_global</code>.</li>
+<li><code>core.excludesFile</code> tells Git to read that file in every repo.</li>
+</ul>
+<p>Stage 1 teaches the project-level <code>.gitignore</code>. This global file is for noise that belongs to your computer, not to the project.</p>
+<p><img alt="Before and after git status --short. Before, the list shows ?? .DS_Store circled and ?? notes.md. A ~/.gitignore_global file containing .DS_Store sits in the middle. After, only ?? notes.md is left, in every repo." src="../../images/stage0/git_on_mac/03_ds_store.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>git: command not found</code>.</strong> Run <code>xcode-select --install</code>, or <code>brew install git</code>.</li>
+<li><strong>A new git does not show up after <code>brew install git</code>.</strong> Open a new tab. The old tab still has the old <code>PATH</code> loaded.</li>
+<li><strong>Renaming a file&rsquo;s case with <code>mv</code>.</strong> Use <code>git mv</code>.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

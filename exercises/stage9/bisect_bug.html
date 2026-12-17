@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Find the commit that broke the cart</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Find the commit that broke the cart</h1>
+<h2>Goal</h2>
+<p><code>check.sh</code> passes in the first commit and fails now. One commit in between broke the cart total. Use <code>git bisect</code> to find it, write its subject into an answer file, and end the bisect with <code>git bisect reset</code>.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab).</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/bisect_bug
+git log --oneline
+./check.sh
+</code></pre>
+<p>You should see 18 commits, and <code>check.sh</code> prints a line starting with <code>bad:</code>.</p>
+<h2>Steps</h2>
+<p><strong>1. Find the hash of the first commit.</strong> It is the last line of the log, <code>Start cart</code>. It was good.</p>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<p><strong>2. Start the bisect.</strong> Replace <code>FIRSTHASH</code> with that hash.</p>
+<pre><code class="language-bash">git bisect start
+git bisect bad
+git bisect good FIRSTHASH
+</code></pre>
+<p>Git checks out a commit in the middle.</p>
+<p><strong>3. Test and mark, until Git names the commit.</strong> At each step run the script, then tell Git the result:</p>
+<pre><code class="language-bash">./check.sh
+git bisect good
+</code></pre>
+<p>If the script printed <code>bad:</code>, run <code>git bisect bad</code> instead. Repeat. After about four steps Git prints <code>is the first 'bad' commit</code>.</p>
+<p><strong>Shortcut:</strong> <code>git bisect run ./check.sh</code> does steps 3 and 4 for you. Start it right after <code>git bisect good FIRSTHASH</code>.</p>
+<p><strong>4. Note the subject</strong> in the line under the author and date. Then end the bisect:</p>
+<pre><code class="language-bash">git bisect reset
+</code></pre>
+<p><strong>5. Write the subject into the answer file.</strong> Go to the course folder first. Keep the quotes, and replace <code>THE-SUBJECT</code>:</p>
+<pre><code class="language-bash">cd ~/learn_git_github
+echo &quot;THE-SUBJECT&quot; &gt; answers/bisect_bug.txt
+</code></pre>
+<p><strong>6.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>answers/bisect_bug.txt</code> holds the exact subject of the first bad commit. Write the subject only, not the hash.</li>
+<li>The bisect is finished: there is no bisect in progress in the playground folder.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>answer does not match yet</code></td>
+<td>Copy the subject exactly. If you doubt your answer, run <code>git bisect start HEAD FIRSTHASH</code>, then <code>git bisect run ./check.sh</code>, and read its result.</td>
+</tr>
+<tr>
+<td>Git says the commit is a different one than you expected</td>
+<td>One mark was wrong. Run <code>git bisect reset</code> and start again.</td>
+</tr>
+<tr>
+<td>The verifier says the bisect is not finished</td>
+<td>Run <code>git bisect reset</code> inside <code>playground/bisect_bug</code>.</td>
+</tr>
+<tr>
+<td><code>answers/bisect_bug.txt not found</code></td>
+<td>Run the <code>echo</code> command from <code>~/learn_git_github</code>, not from the playground folder.</td>
+</tr>
+<tr>
+<td><code>./check.sh: Permission denied</code></td>
+<td>Run it with <code>bash check.sh</code>.</td>
+</tr>
+<tr>
+<td><code>You need to start by "git bisect start"</code></td>
+<td>Run <code>git bisect start</code> first, then <code>bad</code> and <code>good</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>x</code> any time you want a fresh copy of the playground folder. Press <code>n</code> to move on.</p>
+</body>
+</html>

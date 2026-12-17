@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Which undo do I need?</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Which undo do I need?</h1>
+<h2>Ask where the mistake is</h2>
+<p>You now know five ways to undo something. Pick by <strong>where the mistake is</strong>, not by which command you remember.</p>
+<p><img alt="A decision map. The question what do you want to undo leads to five boxes: edits not staged uses git restore file; staged uses git restore --staged file; last commit not pushed uses git commit --amend or git reset; already pushed or shared uses git revert hash, highlighted; lost something uses git reflog, see Stage 9." src="../../images/stage3/which_undo/01_decision_map.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Where is the mistake?</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edits in a file, not staged</td>
+<td><code>git restore &lt;file&gt;</code></td>
+</tr>
+<tr>
+<td>Staged, not committed</td>
+<td><code>git restore --staged &lt;file&gt;</code></td>
+</tr>
+<tr>
+<td>Last commit, not pushed: wrong message or missing file</td>
+<td><code>git commit --amend</code></td>
+</tr>
+<tr>
+<td>Last commit(s), not pushed: remove them</td>
+<td><code>git reset</code></td>
+</tr>
+<tr>
+<td>Already pushed or shared</td>
+<td><code>git revert &lt;hash&gt;</code></td>
+</tr>
+<tr>
+<td>Lost a commit</td>
+<td><code>git reflog</code> (Stage 9)</td>
+</tr>
+</tbody>
+</table>
+<h2>Does it rewrite history?</h2>
+<p>This is the question that keeps you safe. <code>restore</code> and <code>revert</code> never change commits that exist. <code>--amend</code> and <code>reset</code> replace them. Replaced commits are fine while only you have them. Once you push, other people have the old ones.</p>
+<p><img alt="A table with five commands and whether they rewrite history. restore file: no. restore --staged: no. commit --amend: yes. reset: yes. revert hash: no. The yes rows are highlighted, with the note to use them only on commits you have not pushed." src="../../images/stage3/which_undo/04_rewrites_history.png" /></p>
+<h2>Worked case 1: a typo, not pushed</h2>
+<p>You committed <code>Add contcat page</code> a minute ago and have not pushed. Nobody else has the commit, so replace it:</p>
+<pre><code class="language-bash">git commit --amend -m &quot;Add contact page&quot;
+</code></pre>
+<p><img alt="Before: git log shows ed259b9 Add contcat page. An arrow labelled git commit --amend -m &quot;Add contact page&quot; leads to after: 4602840 Add contact page. Nobody else has the old commit, so replacing it hurts no one." src="../../images/stage3/which_undo/02_case_typo.png" /></p>
+<h2>Worked case 2: already pushed</h2>
+<p><code>Change button color to red</code> went to GitHub. Priya pulled it. Do not rewrite. Add a commit that cancels it:</p>
+<pre><code class="language-bash">git revert b3a398b
+git push
+</code></pre>
+<p>Priya runs a normal <code>git pull</code> and gets the fix.</p>
+<p><img alt="Three boxes: your laptop, GitHub and Priya's laptop. You run git revert b3a398b and git push. GitHub then holds the new commit c999a3a Revert, and Priya gets it with git pull. Nobody throws history away." src="../../images/stage3/which_undo/03_case_pushed.png" /></p>
+<h2>When in doubt</h2>
+<ol>
+<li>Run <code>git status</code>. It says what state you are in and prints a hint.</li>
+<li>Ask whether anyone else has the bad commit. If it is already shared (pushed to GitHub, Stage 6), use <code>revert</code>. If only you have it, <code>--amend</code> or <code>reset</code> is fine.</li>
+<li>Before any <code>--hard</code>, make sure nothing uncommitted is worth keeping.</li>
+</ol>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Reaching for <code>reset --hard</code> first.</strong> It is the only one here that destroys uncommitted work. Try <code>restore</code> or <code>revert</code> if they fit.</li>
+<li><strong>Amending or resetting after a push.</strong> Use <code>revert</code>.</li>
+<li><strong>Forgetting the reflog exists.</strong> A commit you &ldquo;lost&rdquo; is often still listed there.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

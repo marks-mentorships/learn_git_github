@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git revert: undo a commit safely</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git revert: undo a commit safely</h1>
+<h2>A bad commit in the middle</h2>
+<p>Someone changed the button color to red. Since then, two good commits landed on top of it.</p>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<pre><code>67a65f1 Add contact link
+9cc8b77 Add footer
+b3a398b Change button color to red
+9977ef5 Add order page
+</code></pre>
+<p>You want the red change gone. You want the footer and the contact link to stay. <code>git reset</code> cannot do that: it would drop every commit after the target.</p>
+<p><img alt="Two rows. git reset --hard 9977ef5 leaves only Add order page: the footer and the contact link are lost too. git revert b3a398b keeps all four commits and adds a fifth that undoes the red change." src="../../images/stage3/revert_commit/03_reset_vs_revert.png" /></p>
+<h2>Undo one commit: <code>git revert &lt;hash&gt;</code></h2>
+<pre><code class="language-bash">git revert b3a398b
+</code></pre>
+<ul>
+<li><code>git revert</code> creates a <strong>new commit</strong> that does the opposite of the one you name.</li>
+<li><code>b3a398b</code> is the hash of the commit to undo. Copy it from <code>git log --oneline</code>.</li>
+<li>Git opens your editor with the message <code>Revert "Change button color to red"</code>. Save and close it. In nano: <strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong>.</li>
+</ul>
+<p>To skip the editor, add <code>--no-edit</code>:</p>
+<pre><code class="language-bash">git revert --no-edit b3a398b
+</code></pre>
+<pre><code>[main c999a3a] Revert &quot;Change button color to red&quot;
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+</code></pre>
+<p>Your hash will differ. Now the history is:</p>
+<pre><code>c999a3a Revert &quot;Change button color to red&quot;
+67a65f1 Add contact link
+9cc8b77 Add footer
+b3a398b Change button color to red
+9977ef5 Add order page
+</code></pre>
+<p><img alt="Five commits in a row. The last one, c999a3a Revert &quot;Change button color to red&quot;, is highlighted and main points to it. A curved blue arrow labelled undoes goes back to b3a398b. The bad commit stays in the history." src="../../images/stage3/revert_commit/01_revert_adds.png" /></p>
+<p>The old commit stays. The new one cancels its change.</p>
+<p><img alt="Three cards of button.css. After 9977ef5: color blue. After b3a398b: color red. After the revert c999a3a: color blue again." src="../../images/stage3/revert_commit/02_file_content.png" /></p>
+<h2>Why revert is safe on shared history</h2>
+<p><code>revert</code> only adds a commit. It never changes or removes an old one. So you can push it, and teammates get it with a normal <code>git pull</code>. <code>reset</code> and <code>--amend</code> rewrite history and break other people&rsquo;s copies.</p>
+<p>Rule of thumb: <strong>if the commit is already pushed, revert it.</strong></p>
+<h2>If Git reports a conflict</h2>
+<p>If a later commit changed the same lines, Git stops and marks the file. Stage 5 teaches how to resolve conflicts. After you fix the file, run <code>git add &lt;file&gt;</code> and <code>git revert --continue</code>. To give up, run <code>git revert --abort</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Reverting the wrong hash.</strong> Check <code>git show &lt;hash&gt;</code> first. It prints the change you are about to undo.</li>
+<li><strong>Expecting the old commit to disappear.</strong> It stays. Only the new revert commit cancels it.</li>
+<li><strong>Using <code>git revert HEAD</code> when you meant to remove the commit.</strong> That adds a second commit. Use <code>reset</code> if the commit is local and you want it gone.</li>
+<li><strong>Reverting a revert by accident.</strong> If you revert the revert commit, the bad change comes back.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

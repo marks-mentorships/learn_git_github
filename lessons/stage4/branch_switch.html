@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git branch and git switch</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git branch and git switch</h1>
+<h2>The workflow</h2>
+<p>Almost every task follows the same steps:</p>
+<ol>
+<li>Make a branch for the task.</li>
+<li>Commit your work on it.</li>
+<li>Switch back to <code>main</code> when you want to see the old version.</li>
+</ol>
+<p>Here is the same workflow in commands, on a small cafe website. Start by checking where you are:</p>
+<pre><code class="language-bash">git status
+</code></pre>
+<pre><code>On branch main
+nothing to commit, working tree clean
+</code></pre>
+<h2>Make a branch and move onto it</h2>
+<pre><code class="language-bash">git switch -c add-footer
+</code></pre>
+<pre><code>Switched to a new branch 'add-footer'
+</code></pre>
+<ul>
+<li><code>-c</code> creates the branch.</li>
+<li>The new label sits on the same commit as <code>main</code> for now.</li>
+</ul>
+<p><img alt="Before: HEAD -&gt; main on commit 14f373a. After git switch -c add-footer: main stays on 14f373a and a second label HEAD -&gt; add-footer sits on the same commit." src="../../images/stage4/branch_switch/01_switch_c.png" /></p>
+<p>Two commands do the same in two steps: <code>git branch add-footer</code> makes the label, <code>git switch add-footer</code> moves onto it. The one-liner is shorter.</p>
+<h2>Commit on the branch</h2>
+<p>Make a file, add it, commit it, as you did in Stage 1:</p>
+<pre><code class="language-bash">printf '&lt;footer&gt;Open 7 to 5&lt;/footer&gt;\n' &gt; footer.html
+git add footer.html
+git commit -m &quot;Add footer&quot;
+</code></pre>
+<pre><code>[add-footer 71d2ea4] Add footer
+ 1 file changed, 1 insertion(+)
+ create mode 100644 footer.html
+</code></pre>
+<p>The first word in the brackets is the branch. It says <code>add-footer</code>, so the commit went there and <code>main</code> did not move. Check:</p>
+<pre><code class="language-bash">git branch -v
+</code></pre>
+<pre><code>* add-footer 71d2ea4 Add footer
+  main       14f373a Add about page
+</code></pre>
+<h2>Go back to main</h2>
+<pre><code class="language-bash">git switch main
+ls
+</code></pre>
+<pre><code>about.html  index.html  style.css
+</code></pre>
+<p><code>footer.html</code> is gone. It is not deleted: it lives on <code>add-footer</code>. Switch back and it returns:</p>
+<pre><code class="language-bash">git switch add-footer
+</code></pre>
+<p>To hop back to the branch you were on before, use a dash:</p>
+<pre><code class="language-bash">git switch -
+</code></pre>
+<p><img alt="Two boxes, HEAD -&gt; main and HEAD -&gt; add-footer. One arrow labelled git switch add-footer goes right, another labelled git switch - goes back left." src="../../images/stage4/branch_switch/02_switch_dash.png" /></p>
+<p><code>-</code> means &ldquo;the branch I was on before&rdquo;. Run it twice and you are back where you started.</p>
+<h2>Switching with unsaved edits</h2>
+<p>Say you edit a file and do not commit. Then you switch.</p>
+<ul>
+<li><strong>The file is the same on both branches.</strong> The edit comes with you. Git prints <code>M style.css</code> to say so.</li>
+<li><strong>The file is different on the other branch.</strong> Git cannot mix them. It stops and leaves everything as it was:</li>
+</ul>
+<pre><code>error: Your local changes to the following files would be overwritten by checkout:
+    about.html
+Please commit your changes or stash them before you switch branches.
+Aborting
+</code></pre>
+<p>Fix it by committing your edit first, then switch.</p>
+<p><img alt="Two cards. Left: style.css is the same on both branches, so an uncommitted edit travels with you. Right: about.html differs between branches, so git switch is refused until you commit." src="../../images/stage4/branch_switch/03_dirty_switch.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Committing on <code>main</code> by accident.</strong> Check <code>git status</code> before you commit. The first line names the branch.</li>
+<li><strong><code>git switch add-footer</code> says <code>invalid reference</code>.</strong> The branch does not exist yet, or you mistyped it. Run <code>git branch</code> to see the names. To make it, add <code>-c</code>.</li>
+<li><strong>Creating a branch that already exists.</strong> <code>git switch -c add-footer</code> fails if <code>add-footer</code> exists. Use <code>git switch add-footer</code> instead.</li>
+<li><strong>Forgetting to <code>git add</code> the new file.</strong> <code>git commit</code> refuses with <code>nothing added to commit but untracked files present (use "git add" to track)</code>. Run <code>git status</code> and look for <code>??</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

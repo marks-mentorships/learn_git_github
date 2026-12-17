@@ -1,0 +1,167 @@
+topic: stage10
+questions:
+  - id: stage10_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which command makes `git st` run `git status -sb` in every repo on your computer?"
+    options:
+      a: "`git alias st \"status -sb\"`"
+      b: "`git config alias.st \"status -sb\"`"
+      c: "`git config --global alias.st \"status -sb\"`"
+      d: "`alias st='git status -sb'` typed into the file `~/.zshrc`"
+    answer: c
+    explanation: |
+      A Git alias is a setting named `alias.<name>`, and `--global` saves it in `~/.gitconfig` for every repo. Option b only affects one repo. Option d is a shell alias, which you would type as `st`, not `git st`.
+    related_item: git_aliases
+
+  - id: stage10_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Where does Git store the aliases you set with `--global`?"
+    options:
+      a: "In the file `~/.gitconfig`"
+      b: "In `~/.zshrc` or `~/.bashrc`"
+      c: "In the `.git` folder of the current repo"
+      d: "In the file `~/.ssh/config`"
+    answer: a
+    explanation: |
+      All `git config --global` settings go into `~/.gitconfig`, under a heading such as `[alias]`. `~/.zshrc` and `~/.bashrc` hold shell aliases, which are a different thing.
+    related_item: git_aliases
+
+  - id: stage10_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`git lg` is `log --oneline --graph --all`. It draws `main` but not your unmerged branch `add-hours`. What did you most likely leave out?"
+    options:
+      a: "`--oneline`"
+      b: "`--graph`"
+      c: "`--global` on the alias"
+      d: "`--all`"
+    answer: d
+    explanation: |
+      Without `--all`, `git log` only walks back from the branch you are on. `--all` adds every branch and tag, so unmerged branches appear in the graph.
+    related_item: git_aliases
+
+  - id: stage10_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A shell alias `alias gs='git status'` in `~/.zshrc` on your Mac also works in your WSL Ubuntu terminal."
+    options:
+      a: "True"
+      b: "False"
+    answer: b
+    explanation: |
+      A shell alias lives in one shell's file on one computer. Mac's `~/.zshrc` does not reach WSL, and WSL reads `~/.bashrc`. A Git alias in `~/.gitconfig` works in whatever shell runs Git on that machine.
+    related_item: git_aliases
+
+  - id: stage10_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `git config --global push.autoSetupRemote true` change?"
+    options:
+      a: "The first `git push` of a new branch sets its upstream, so no `-u`"
+      b: "`git push` always pushes every local branch to GitHub at once"
+      c: "`git push` skips the check for new commits that others made on GitHub"
+      d: "`git push` deletes the branch on GitHub after its pull request is merged"
+    answer: a
+    explanation: |
+      The setting makes Git do what `git push -u origin <branch>` does on the first push of a branch with no upstream. It needs Git 2.37 or newer.
+    related_item: git_aliases
+
+  - id: stage10_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You are inside `app/` on `main` with uncommitted edits. Which command checks out the existing branch `hotfix` in a new folder beside `app`, without touching your edits?"
+    options:
+      a: "`git switch hotfix`, which carries your edits along"
+      b: "`git worktree add ../hotfix hotfix`"
+      c: "`git stash && git switch hotfix && git stash pop`"
+      d: "`git clone . ../hotfix`"
+    answer: b
+    explanation: |
+      `git worktree add <path> <branch>` creates the folder and checks the branch out there. It shares one history with `app/`, and your edits in `app/` stay where they are. A clone would make a separate copy of the whole repo.
+    related_item: worktrees
+
+  - id: stage10_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`hotfix` is checked out in the worktree `../hotfix`. You run `git switch hotfix` inside `app/`. What happens?"
+    options:
+      a: "Git moves the branch into `app/` and empties the other folder for you"
+      b: "Git switches and both folders now share the branch"
+      c: "Git refuses: one branch, one worktree"
+      d: "Git makes a copy named `hotfix-2`"
+    answer: c
+    explanation: |
+      Two folders on one branch could overwrite each other's work, so Git stops with an error such as `fatal: 'hotfix' is already used by worktree at ...`. Remove the other worktree or use another branch.
+    related_item: worktrees
+
+  - id: stage10_08
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You finished the hotfix. Which command removes the folder `../hotfix` and keeps the branch and its commits?"
+    options:
+      a: "`git branch -d hotfix`"
+      b: "`git worktree remove ../hotfix`"
+      c: "`git reset --hard hotfix`"
+      d: "`git worktree add --delete ../hotfix`"
+    answer: b
+    explanation: |
+      `git worktree remove` deletes the folder and Git's record of it. The branch stays. If you deleted the folder by hand, `git worktree prune` cleans up the record.
+    related_item: worktrees
+
+  - id: stage10_09
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Your zsh prompt shows `app (add-hours*) %`. What does the `*` mean?"
+    options:
+      a: "The branch has not been pushed to GitHub yet"
+      b: "You are in the middle of a merge"
+      c: "You have staged files that are ready to commit"
+      d: "Edited files are not staged yet"
+    answer: d
+    explanation: |
+      With the `vcs_info` setup from the lesson, `*` marks unstaged changes and `+` marks staged changes. No sign means the working tree is clean.
+    related_item: branch_in_prompt
+
+  - id: stage10_10
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You put `PS1=\"\\W$(__git_ps1 ' (%s)') \\$ \"` in `~/.bashrc`, with double quotes. The branch shows once and never changes when you switch branches. Why?"
+    options:
+      a: "Double quotes run `__git_ps1` once. Use single quotes"
+      b: "`__git_ps1` is a zsh function and does not run in bash"
+      c: "bash only reads `PS1` again after you restart the computer"
+      d: "Git caches the branch name until the next `git fetch` runs"
+    answer: a
+    explanation: |
+      Double quotes expand `$(...)` immediately, so the branch name is baked into the prompt text. Single quotes keep `$(__git_ps1 ...)` as text, and bash runs it before every prompt.
+    related_item: branch_in_prompt
+
+  - id: stage10_11
+    difficulty: easy
+    type: multiple_choice
+    prompt: "In lazygit, with the Files panel selected, which key stages or unstages the selected file?"
+    options:
+      a: "`c`, which commits staged files"
+      b: "`space`"
+      c: "`P`, which pushes"
+      d: "`q`, which quits"
+    answer: b
+    explanation: |
+      `space` toggles staging, `c` commits what is staged, `P` pushes and `q` quits. Press `?` to see every key for the panel you are in.
+    related_item: git_guis
+
+  - id: stage10_12
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Which statement about GitHub Desktop is true?"
+    options:
+      a: "It runs on Mac, Windows and Linux, including WSL"
+      b: "It is the best tool for repos that live inside Ubuntu on WSL"
+      c: "It runs on Mac and Windows only, and suits WSL repos badly"
+      d: "It replaces Git, so you do not need Git installed"
+    answer: c
+    explanation: |
+      GitHub Desktop has no Linux version. On Windows it uses Windows' Git and reaches WSL files over a slow path, so keep WSL repos for VS Code in WSL mode or lazygit.
+    related_item: git_guis

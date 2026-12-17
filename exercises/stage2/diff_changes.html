@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Stage the fix, leave the debug line</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Stage the fix, leave the debug line</h1>
+<h2>Goal</h2>
+<p>Two files have uncommitted edits. <code>tax.py</code> has a real fix. <code>checkout.py</code> has a leftover debug <code>print</code>. Stage only <code>tax.py</code>, and leave <code>checkout.py</code> unstaged. Do not commit.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong>:</p>
+<ul>
+<li><strong>Mac:</strong> <strong>Cmd + T</strong>.</li>
+<li><strong>Windows (WSL):</strong> <strong>Ctrl + Shift + D</strong>, which duplicates your <strong>Ubuntu</strong> tab.</li>
+</ul>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/diff_changes
+</code></pre>
+<p>If you stage the wrong file, run <code>git restore --staged &lt;file&gt;</code> or press <code>x</code> in the course window for a fresh copy.</p>
+<h2>Steps</h2>
+<p><strong>1. See which files changed.</strong></p>
+<pre><code class="language-bash">git status
+</code></pre>
+<p>You see <code>checkout.py</code> and <code>tax.py</code> as modified.</p>
+<p><strong>2. Read the edit in each file.</strong> If a diff fills the screen, press <code>q</code>.</p>
+<pre><code class="language-bash">git diff tax.py
+git diff checkout.py
+</code></pre>
+<p>Decide which edit is the fix and which is the debug leftover.</p>
+<p><strong>3. Stage only the fix.</strong></p>
+<pre><code class="language-bash">git add tax.py
+</code></pre>
+<p><strong>4. Check the result.</strong></p>
+<pre><code class="language-bash">git diff --staged --name-only
+git diff --name-only
+</code></pre>
+<p>The first command prints only <code>tax.py</code>. The second prints only <code>checkout.py</code>.</p>
+<p><strong>5. Try the commit-to-commit diff</strong> (not checked):</p>
+<pre><code class="language-bash">git diff HEAD~2 HEAD --stat
+</code></pre>
+<p><strong>6. Optional: try <code>git add -p</code>.</strong> Run <code>git add -p checkout.py</code>, press <code>n</code>, and see that nothing gets staged.</p>
+<p><strong>7.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>The staging area holds exactly one file: <code>tax.py</code>.</li>
+<li>The only file with edits that are not staged is <code>checkout.py</code>. That means you did not commit and did not stage the debug print.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Staged <code>checkout.py</code> as well</td>
+<td>Run <code>git restore --staged checkout.py</code>.</td>
+</tr>
+<tr>
+<td>Staged both files with <code>git add .</code></td>
+<td>Run <code>git restore --staged .</code>, then <code>git add tax.py</code>.</td>
+</tr>
+<tr>
+<td>You ran <code>git commit</code></td>
+<td>Press <code>x</code> in the course window to get a fresh copy and start again.</td>
+</tr>
+<tr>
+<td><code>git diff</code> prints nothing</td>
+<td>The change is staged already. Use <code>git diff --staged</code>.</td>
+</tr>
+<tr>
+<td><code>fatal: not a git repository</code></td>
+<td>You are in the wrong folder. Run <code>cd ~/learn_git_github/playground/diff_changes</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

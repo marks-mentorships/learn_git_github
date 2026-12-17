@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Why merge conflicts happen</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Why merge conflicts happen</h1>
+<h2>Git merges most things on its own</h2>
+<p>When you merge two branches, Git compares the changes line by line. If the branches touched different files, or different parts of the same file, Git combines them and makes a merge commit. You do nothing.</p>
+<p>A <strong>merge conflict</strong> happens when Git cannot decide. There are two common cases:</p>
+<ul>
+<li><strong>Both branches changed the same lines</strong> of a file, in different ways.</li>
+<li><strong>One branch edited a file and the other deleted it.</strong></li>
+</ul>
+<p><img alt="Three commit cards: Add menu on the left, then main with Coffee 3.20 and price-update with Coffee 3.50 on the same line, both pointing at a question mark labelled &quot;same line, two answers&quot;." src="../../images/stage5/why_conflicts/01_same_line.png" /></p>
+<p>Here Diego changed the coffee price on <code>main</code> and Priya changed the same line on <code>price-update</code>. Git has no way to know which price is right. A conflict is not an error. It is Git asking you to choose.</p>
+<h2>Git stops in the middle of the merge</h2>
+<pre><code class="language-bash">git merge price-update
+</code></pre>
+<pre><code class="language-text">Auto-merging menu.txt
+CONFLICT (content): Merge conflict in menu.txt
+Automatic merge failed; fix conflicts and then commit the result.
+</code></pre>
+<p>Git merged everything it could, left the conflicted file for you, and <strong>paused</strong>. The merge is now &ldquo;in progress&rdquo;. Run <code>git status</code> to see where you are:</p>
+<pre><code class="language-text">On branch main
+You have unmerged paths.
+  (fix conflicts and run &quot;git commit&quot;)
+  (use &quot;git merge --abort&quot; to abort the merge)
+
+Unmerged paths:
+  (use &quot;git add &lt;file&gt;...&quot; to mark resolution)
+    both modified:   menu.txt
+
+no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)
+</code></pre>
+<p><img alt="A terminal showing git merge price-update ending in CONFLICT, then git status listing &quot;both modified: menu.txt&quot; under unmerged paths, with a worried stick figure beside it." src="../../images/stage5/why_conflicts/02_status.png" /></p>
+<ul>
+<li><strong>Unmerged paths</strong> are the files with a conflict.</li>
+<li><strong>both modified</strong> means both branches changed the file.</li>
+<li>If one side deleted the file, you see <code>deleted by them</code> or <code>deleted by us</code> instead.</li>
+<li>Files with no conflict are already merged and staged. Only the unmerged paths need your attention.</li>
+</ul>
+<h2>Read the conflict markers</h2>
+<p>Open the file. Git wrote both versions into it, between three <strong>conflict markers</strong>:</p>
+<pre><code class="language-text">Cafe menu
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+Coffee 3.20
+=======
+Coffee 3.50
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; price-update
+Tea 2.50
+Bagel 4.00
+Muffin 3.00
+</code></pre>
+<ul>
+<li><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> starts the conflict. Below it is <strong>your side</strong>: the branch you are on (<code>main</code>).</li>
+<li><code>=======</code> is the divider.</li>
+<li><code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; price-update</code> ends the conflict. Above it is <strong>their side</strong>: the branch you merge in.</li>
+</ul>
+<p>Lines outside the markers (<code>Cafe menu</code>, <code>Tea 2.50</code>) merged cleanly. Git added <code>Muffin 3.00</code> without asking.</p>
+<p><img alt="The file menu.txt with the markers in blue: HEAD and Coffee 3.20 on top, the divider, then Coffee 3.50 and price-update, each part labelled." src="../../images/stage5/why_conflicts/03_markers.png" /></p>
+<p>The markers are plain text in your file. If you commit them, they go into the project. Always remove them.</p>
+<h2>The way out</h2>
+<ol>
+<li><strong>Edit the file.</strong> Keep the lines you want and delete all three marker lines, plus the side you do not want.</li>
+<li><strong>Stage it:</strong> <code>git add menu.txt</code>. This tells Git &ldquo;this file is resolved&rdquo;.</li>
+<li><strong>Finish the merge:</strong> <code>git commit</code>. Git fills in the message <code>Merge branch 'price-update'</code>. <code>git merge --continue</code> does the same thing.</li>
+</ol>
+<pre><code class="language-bash">git add menu.txt
+git commit --no-edit
+</code></pre>
+<p><code>--no-edit</code> accepts Git&rsquo;s message without opening your editor.</p>
+<p><strong>The escape hatch:</strong> if you are lost or change your mind, run</p>
+<pre><code class="language-bash">git merge --abort
+</code></pre>
+<p>Git puts everything back as it was before you started the merge. It is safe to use any time before the final commit.</p>
+<p><img alt="Three boxes in a row: 1 edit the file, 2 git add menu.txt, 3 git commit. Below them a blue arrow from git merge --abort curls back to the start." src="../../images/stage5/why_conflicts/04_way_out.png" /></p>
+<h2>VS Code can do step 1 for you</h2>
+<p>Open the conflicted file in VS Code. Git&rsquo;s markers are shown with colours and four small buttons above each conflict:</p>
+<ul>
+<li><strong>Accept Current Change</strong> keeps your side (<code>HEAD</code>).</li>
+<li><strong>Accept Incoming Change</strong> keeps the other branch&rsquo;s side.</li>
+<li><strong>Accept Both Changes</strong> keeps both, one after the other.</li>
+<li><strong>Compare Changes</strong> shows the two sides next to each other.</li>
+</ul>
+<p><strong>Mac:</strong> run <code>code menu.txt</code> in the terminal, or open the file from VS Code.</p>
+<p><strong>WSL:</strong> run <code>code menu.txt</code> inside Ubuntu. VS Code opens on Windows with the WSL extension and shows the same buttons.</p>
+<p>After you click, save the file. You still run <code>git add</code> and <code>git commit</code>. The buttons only edit text.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Committing with the markers still in the file.</strong> Search for <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> before you <code>git add</code>.</li>
+<li><strong>Running <code>git add</code> without editing.</strong> That marks the file resolved with the markers inside it. Git does not check.</li>
+<li><strong>Panicking.</strong> Nothing is lost. Your commits on both branches are safe, and <code>git merge --abort</code> goes back.</li>
+<li><strong>Deleting both sides by mistake.</strong> Keep at least the lines you need, then re-read the file.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

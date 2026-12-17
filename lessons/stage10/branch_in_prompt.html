@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Show the branch in your prompt</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Show the branch in your prompt</h1>
+<p>Many mistakes come from one question: which branch am I on? You can ask <code>git status</code>. Or you can make your <strong>prompt</strong> (the text before your cursor) answer it on every line.</p>
+<p><img alt="Two terminal boxes. Before: the prompt app %. After: the prompt app (add-hours*) % with the branch name in brackets highlighted, and a blue arrow labelled branch plus changes." src="../../images/stage10/branch_in_prompt/01_before_after.png" /></p>
+<p>The prompt shows the branch inside a repo and nothing outside one. A small sign after the name shows the state of your files:</p>
+<p><img alt="Four prompts. app (main) % means clean. app (add-hours*) % means edited files not staged yet. app (add-hours+) % means staged files ready to commit. app % with no brackets means you are not in a repo. A note says bash prints a space before the sign." src="../../images/stage10/branch_in_prompt/02_prompt_parts.png" /></p>
+<p>Mac uses zsh and WSL uses bash. The setup differs, so each has its own section. Do the one for your system.</p>
+<p><img alt="Two boxes. Mac (zsh): file ~/.zshrc, option 1 an Oh My Zsh theme, option 2 vcs_info with a PROMPT line, then source ~/.zshrc. WSL (bash): file ~/.bashrc, source git-sh-prompt, PS1 with __git_ps1, then source ~/.bashrc. A note says Starship works on both." src="../../images/stage10/branch_in_prompt/03_mac_wsl.png" /></p>
+<h2>Mac (zsh)</h2>
+<p><strong>Option 1: Oh My Zsh.</strong> If you installed Oh My Zsh in learn_terminal, you may already have it. The default theme, <code>robbyrussell</code>, shows the branch like this:</p>
+<pre><code>➜  app git:(add-hours) ✗
+</code></pre>
+<p><code>✗</code> means you have changes. Check which theme you use:</p>
+<pre><code class="language-bash">grep ZSH_THEME ~/.zshrc
+</code></pre>
+<p>Most themes show the branch. Change the theme by editing that line and running <code>source ~/.zshrc</code>.</p>
+<p><strong>Option 2: no Oh My Zsh.</strong> Zsh has a built-in helper called <code>vcs_info</code>. Add this block to the end of <code>~/.zshrc</code>, then reload the file:</p>
+<pre><code class="language-bash">autoload -Uz vcs_info
+precmd() { vcs_info }
+setopt PROMPT_SUBST
+zstyle ':vcs_info:*' check-for-changes true
+zstyle ':vcs_info:*' unstagedstr '*'
+zstyle ':vcs_info:*' stagedstr '+'
+zstyle ':vcs_info:git:*' formats ' (%b%u%c)'
+PROMPT='%1~${vcs_info_msg_0_} %# '
+</code></pre>
+<pre><code class="language-bash">source ~/.zshrc
+</code></pre>
+<p>Open the file with <code>nano ~/.zshrc</code> and paste the block at the bottom. Save with <strong>Ctrl + O</strong>, <strong>Enter</strong>, and exit with <strong>Ctrl + X</strong>.</p>
+<ul>
+<li><code>precmd</code> runs before each prompt and asks <code>vcs_info</code> what the repo looks like.</li>
+<li><code>formats ' (%b%u%c)'</code> is the text: <code>%b</code> is the branch, <code>%u</code> the <code>*</code> for unstaged changes, <code>%c</code> the <code>+</code> for staged changes.</li>
+<li><code>PROMPT</code> is the prompt itself: <code>%1~</code> is the current folder, then the branch part, then <code>%#</code> (a <code>%</code> for a normal user).</li>
+<li>The single quotes around the <code>PROMPT</code> value matter. <code>PROMPT_SUBST</code> makes zsh fill in the branch each time the prompt is drawn, and the quotes stop it from filling it in only once.</li>
+</ul>
+<p>Test it: <code>cd</code> into a repo. You should see <code>app (main) %</code>. Outside a repo, the brackets disappear. Do not use this option together with an Oh My Zsh theme, because the theme sets <code>PROMPT</code> as well.</p>
+<h2>WSL (bash)</h2>
+<p>Ubuntu&rsquo;s Git comes with a script called <code>git-sh-prompt</code> that fills in the branch. Check that it is there:</p>
+<pre><code class="language-bash">ls /usr/lib/git-core/git-sh-prompt
+</code></pre>
+<p>If <code>ls</code> finds it, add this block to the end of <code>~/.bashrc</code> (open it with <code>nano ~/.bashrc</code>), then reload the file:</p>
+<pre><code class="language-bash">source /usr/lib/git-core/git-sh-prompt
+GIT_PS1_SHOWDIRTYSTATE=1
+PS1='\W$(__git_ps1 &quot; (%s)&quot;) \$ '
+</code></pre>
+<pre><code class="language-bash">source ~/.bashrc
+</code></pre>
+<ul>
+<li><code>source ...git-sh-prompt</code> loads the function <code>__git_ps1</code>.</li>
+<li><code>GIT_PS1_SHOWDIRTYSTATE=1</code> adds <code>*</code> for unstaged changes and <code>+</code> for staged changes.</li>
+<li><code>PS1</code> is the prompt. <code>\W</code> is the current folder, <code>__git_ps1 " (%s)"</code> prints <code>(branch)</code> inside a repo and nothing outside, and <code>\$</code> is the <code>$</code>.</li>
+<li>Use single quotes around the <code>PS1=</code> value. With double quotes, bash runs <code>__git_ps1</code> once and the branch never updates.</li>
+</ul>
+<p>This replaces Ubuntu&rsquo;s coloured prompt with a plain one. To keep your old prompt, find the line that starts with <code>PS1=</code> in <code>~/.bashrc</code> and add <code>$(__git_ps1 " (%s)")</code> just before the final <code>\$</code> instead.</p>
+<p>If <code>ls</code> says the file is missing, search for it with <code>find /usr -name 'git-*prompt*' 2&gt;/dev/null</code> and use the path it prints.</p>
+<h2>Starship on either system</h2>
+<p><strong>Starship</strong> is a prompt program that works in zsh and bash and shows the branch with no extra settings.</p>
+<ul>
+<li><strong>Mac:</strong> <code>brew install starship</code></li>
+<li><strong>WSL:</strong> <code>curl -sS https://starship.rs/install.sh | sh</code></li>
+</ul>
+<p>Then add one line as the <strong>last line</strong> of <code>~/.zshrc</code> (Mac) or <code>~/.bashrc</code> (WSL), and <code>source</code> the file:</p>
+<pre><code class="language-bash">eval &quot;$(starship init zsh)&quot;
+</code></pre>
+<p>On WSL, use <code>bash</code> instead of <code>zsh</code> in that line.</p>
+<p>Starship draws the branch with a symbol that needs a special font. If you see empty boxes, switch to plain text:</p>
+<pre><code class="language-bash">mkdir -p ~/.config &amp;&amp; starship preset plain-text-symbols -o ~/.config/starship.toml
+</code></pre>
+<p>Remove any hand-made <code>PROMPT</code> or <code>PS1</code> lines first, so they do not fight.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Double quotes around <code>PS1</code> or <code>PROMPT</code>.</strong> The branch is looked up once and then never changes. Use single quotes.</li>
+<li><strong>Forgot <code>source</code>.</strong> Edits to <code>~/.zshrc</code> or <code>~/.bashrc</code> only apply to new tabs. Run <code>source ~/.zshrc</code> (Mac) or <code>source ~/.bashrc</code> (WSL) to reload.</li>
+<li><strong>Two prompt setups at once.</strong> An Oh My Zsh theme or Starship plus a hand-written <code>PROMPT</code> fight each other. Keep one.</li>
+<li><strong>Edited the wrong file.</strong> zsh reads <code>~/.zshrc</code>. bash reads <code>~/.bashrc</code>.</li>
+<li><strong>Slow prompt in a huge repo.</strong> The <code>*</code> and <code>+</code> signs ask Git about every file. Remove the <code>check-for-changes</code> line (zsh) or <code>GIT_PS1_SHOWDIRTYSTATE</code> (bash) if it lags.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git commit --amend: fix the last commit</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git commit &ndash;amend: fix the last commit</h1>
+<h2>The problem</h2>
+<p>You just committed. Then you see a typo in the message, or you remember a file you forgot to add. You do not need a second commit for that. You can fix the last one.</p>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<pre><code>ed259b9 Add contcat page
+2229895 Add readme
+</code></pre>
+<h2>Fix the message</h2>
+<pre><code class="language-bash">git commit --amend -m &quot;Add contact page&quot;
+</code></pre>
+<ul>
+<li><code>--amend</code> means &ldquo;redo the last commit&rdquo;.</li>
+<li><code>-m "..."</code> gives the new message. Without <code>-m</code>, Git opens your editor with the old message.</li>
+</ul>
+<pre><code>[main 4602840] Add contact page
+ Date: Mon Jan 5 10:00:00 2026 +0000
+ 1 file changed, 3 insertions(+)
+ create mode 100644 contact.md
+</code></pre>
+<p>Your hash will differ from the one shown here. That is normal, and it matters: see below.</p>
+<h2>Add a forgotten file</h2>
+<p><code>git status</code> shows a file that belongs in the last commit but is untracked:</p>
+<pre><code>Untracked files:
+    hours.md
+</code></pre>
+<p>Stage it, then amend:</p>
+<pre><code class="language-bash">git add hours.md
+git commit --amend --no-edit
+</code></pre>
+<ul>
+<li><code>--no-edit</code> keeps the old message and does not open the editor.</li>
+<li>The new commit holds everything the old one had, plus <code>hours.md</code>.</li>
+</ul>
+<p>You can change both at once: <code>git add hours.md</code> and <code>git commit --amend -m "Add contact page"</code>.</p>
+<p><img alt="Two panels. Fix the message: git commit --amend -m &quot;Add contact page&quot; changes the subject from Add contcat page to Add contact page. Add the forgotten file: git add hours.md then git commit --amend --no-edit adds hours.md to the last commit." src="../../images/stage3/amend_commit/02_two_fixes.png" /></p>
+<h2>What amend really does</h2>
+<p>A commit cannot be edited. Amend makes a <strong>new commit</strong> with the fixed content and moves <code>main</code> to it. The old commit still exists for a while, but nothing points to it.</p>
+<p><img alt="Before: main points to ed259b9, Add contcat page. After git commit --amend: main points to a new commit 4602840, Add contact page, with contact.md and hours.md. The old ed259b9 sits to the side with a dashed outline, and nothing points to it." src="../../images/stage3/amend_commit/01_amend_replaces.png" /></p>
+<p>That is why the hash changed from <code>ed259b9</code> to <code>4602840</code>.</p>
+<h2>Do not amend what you already pushed</h2>
+<p>Once you push a commit, other people can have it. If you amend it, your copy and the shared copy are two different commits. Git then refuses your next push.</p>
+<p><img alt="The first commit 2229895 splits into two. On GitHub the commit is ed259b9 Add contcat page, and Priya has it. On your laptop it is 4602840 Add contact page. The two are different commits, so git push is rejected." src="../../images/stage3/amend_commit/03_dont_amend_pushed.png" /></p>
+<p>Amend only commits that are still local. Stage 8 shows what to do when a push is rejected. If the commit is already shared, use <code>git revert</code> later in this stage.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Forgetting <code>git add</code> before <code>--amend</code>.</strong> Amend only includes what is staged. An untracked file is left out.</li>
+<li><strong>Typing <code>git commit -m "..."</code> without <code>--amend</code>.</strong> That makes a second commit and the typo stays in the first one.</li>
+<li><strong>Amending an old commit.</strong> <code>--amend</code> only touches the newest commit. Stage 8 shows how to rewrite older commits.</li>
+<li><strong>Stuck in the editor.</strong> If Git opens nano, change the text, press <strong>Ctrl + O</strong>, <strong>Enter</strong>, then <strong>Ctrl + X</strong>. Or avoid the editor with <code>-m</code> or <code>--no-edit</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

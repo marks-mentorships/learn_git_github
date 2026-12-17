@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git reflog: get back a lost commit</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git reflog: get back a lost commit</h1>
+<h2>A commit is not gone after reset</h2>
+<p>In Stage 3 you used <code>git reset --hard</code> to move a branch back. The commits after that point left the branch. They did not leave your computer.</p>
+<p>Git keeps a diary of where <code>HEAD</code> has been. It is the <strong>reflog</strong>. Every commit, switch, reset, merge and rebase adds a line.</p>
+<pre><code class="language-bash">git reflog
+</code></pre>
+<pre><code>0ca72b0 HEAD@{0}: reset: moving to HEAD~1
+f109120 HEAD@{1}: commit: Add pricing page
+0ca72b0 HEAD@{2}: commit: Add about page
+d13d075 HEAD@{3}: commit (initial): Add home page
+</code></pre>
+<ul>
+<li>The first column is the short hash of the commit <code>HEAD</code> pointed at.</li>
+<li><code>HEAD@{N}</code> means &ldquo;where <code>HEAD</code> was N moves ago&rdquo;. <code>HEAD@{0}</code> is now.</li>
+<li>The rest says what happened: <code>commit</code>, <code>reset</code>, <code>checkout</code>, <code>rebase</code> and so on.</li>
+<li>The newest line is at the top.</li>
+</ul>
+<p>Here Sam committed <code>Add pricing page</code>, then ran <code>git reset --hard HEAD~1</code> by mistake. <code>git log</code> no longer shows the pricing commit, but line <code>HEAD@{1}</code> does.</p>
+<p><img alt="The output of git reflog with four lines, newest first. The line f109120 HEAD@{1}: commit: Add pricing page is highlighted and labelled the lost commit, still listed." src="../../images/stage9/reflog_rescue/01_reflog_list.png" /></p>
+<h2>Why the commit is still there</h2>
+<p><code>reset</code> only moves the branch name. The commit object stays in the <code>.git</code> folder. No branch points at it, but the reflog does, so Git keeps it.</p>
+<p><img alt="After git reset --hard HEAD~1, main points at 0ca72b0 Add about page. The commit f109120 Add pricing page has a dashed outline and no branch pointing at it, but HEAD@{1} in the reflog still names it." src="../../images/stage9/reflog_rescue/02_lost_not_gone.png" /></p>
+<h2>Rescue it: put a branch on it</h2>
+<p>Do not move <code>main</code> yet. First give the lost commit a name, so it cannot be lost again:</p>
+<pre><code class="language-bash">git branch rescue f109120
+</code></pre>
+<ul>
+<li><code>git branch rescue &lt;hash&gt;</code> creates a branch called <code>rescue</code> at that commit. You stay where you are.</li>
+<li>You can also write <code>git branch rescue HEAD@{1}</code>.</li>
+</ul>
+<p>Check it:</p>
+<pre><code class="language-bash">git log -1 --format=%s rescue
+</code></pre>
+<pre><code>Add pricing page
+</code></pre>
+<p><strong>Alternative:</strong> <code>git switch -c rescue f109120</code> creates the branch and moves you onto it in one step.</p>
+<p><img alt="Three commits d13d075, 0ca72b0 and f109120. main points at 0ca72b0. A new branch rescue, in blue, points at f109120 Add pricing page, which is highlighted." src="../../images/stage9/reflog_rescue/03_rescue_branch.png" /></p>
+<p>Now decide what to do with <code>rescue</code>. Merge it, cherry-pick from it, or move <code>main</code> forward with <code>git merge rescue</code>.</p>
+<p><strong>Quick undo of a reset.</strong> If you know the reset was a mistake and nothing else changed, <code>git reset --hard HEAD@{1}</code> puts the current branch back. It moves your branch and overwrites your files, so a safe <code>git branch rescue</code> first is the gentler habit.</p>
+<h2>Other things the reflog saves</h2>
+<ul>
+<li><strong>A deleted branch.</strong> <code>git branch -D old-idea</code> prints <code>Deleted branch old-idea (was 3f2a9c1).</code> That hash is your way back: <code>git branch old-idea 3f2a9c1</code>. If you missed it, <code>git reflog</code> still lists the branch&rsquo;s commits on <code>commit:</code> lines.</li>
+<li><strong>A rebase that went wrong.</strong> The line before <code>rebase (start)</code> is where the branch was.</li>
+<li><strong>An amended commit.</strong> The old version is the line before <code>commit (amend)</code>.</li>
+</ul>
+<h2>Limits</h2>
+<ul>
+<li>The reflog is <strong>local</strong>. <code>git push</code> does not send it and a fresh clone starts empty. If you lose the commit on another computer, this computer&rsquo;s reflog cannot help.</li>
+<li>Entries expire. By default, after 90 days, and after 30 days for commits no branch reaches. Git removes them only when it cleans up, so rescue the same day when you can.</li>
+<li>It records where <code>HEAD</code> and branches moved. Changes you never committed (edits or staged files lost to <code>reset --hard</code>) are not in it.</li>
+</ul>
+<p><img alt="Two boxes. Local only: it lives in your .git folder, git push never sends it, a fresh clone starts empty. Entries expire: about 90 days by default, 30 days for commits no branch reaches, so rescue the same day." src="../../images/stage9/reflog_rescue/04_reflog_limits.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Panicking and running more <code>reset --hard</code> commands.</strong> Each one adds a reflog line, but stop and read <code>git reflog</code> first.</li>
+<li><strong>Using <code>git log</code> to look for the commit.</strong> <code>git log</code> follows branches. Use <code>git reflog</code>.</li>
+<li><strong>Rescuing by moving <code>main</code>.</strong> Name the commit first with <code>git branch rescue &lt;hash&gt;</code>, then decide.</li>
+<li><strong>Expecting the reflog to save uncommitted edits.</strong> It only knows commits.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

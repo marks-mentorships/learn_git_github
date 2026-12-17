@@ -35,7 +35,35 @@ stages:
         quiz: quiz/stage0.yaml
         # check: git >= 2.34; global user.name, user.email, core.editor set; init.defaultBranch is main; pull.rebase is false; `gh auth status` logged in
         shell_checks:
-          rules: []
+          rules:
+            - type: git_output
+              args: "--version"
+              expect: "^git version (2\\.(3[4-9]|[4-9][0-9])|[3-9][0-9]*)\\."
+              message: "Git must be 2.34 or newer. Mac: brew install git. WSL: add the git-core PPA (see the Git on Windows lesson)."
+            - type: git_output
+              args: "config --global --get user.name"
+              expect: "^.+$"
+              message: "Set your name: git config --global user.name \"Your Name\""
+            - type: git_output
+              args: "config --global --get user.email"
+              expect: "^.+$"
+              message: "Set your email: git config --global user.email \"you@example.com\""
+            - type: git_output
+              args: "config --global --get core.editor"
+              expect: "^(?!code$).+$"
+              message: "Set an editor: git config --global core.editor nano. If you use VS Code, quote the whole command: git config --global core.editor \"code --wait\""
+            - type: git_output
+              args: "config --global --get init.defaultBranch"
+              expect: "^main$"
+              message: "Run: git config --global init.defaultBranch main"
+            - type: git_output
+              args: "config --global --get pull.rebase"
+              expect: "^false$"
+              message: "Run: git config --global pull.rebase false"
+            - type: shell_output
+              cmd: "gh auth status 2>&1"
+              expect: "Logged in to github\\.com"
+              message: "Log in to GitHub with: gh auth login (see learn_terminal Stage 7)"
 
   - id: stage_1_first_repo
     title: "Stage 1 — First repo"
@@ -49,7 +77,9 @@ stages:
         verifier: shell
         # check: playground/git_init is its own repo (rev-parse --show-toplevel ends in playground/git_init) on branch main
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/git_init, args: "rev-parse --show-toplevel", expect: "/playground/git_init$", message: "Run `git init` inside playground/git_init (check with `pwd` first)."}
+            - {type: git_output, repo: playground/git_init, args: "symbolic-ref --short HEAD", expect: "^main$", message: "The branch must be main. Run `git branch -m main` inside playground/git_init."}
 
       - id: three_areas
         title: "Working tree, staging area, repository"
@@ -65,7 +95,13 @@ stages:
         verifier: shell
         # check: two commits with the exercise's exact messages, the right files in each, working tree clean
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/add_commit, args: "rev-list --count HEAD", expect: "^2$", message: "You need exactly two commits. See them with `git log --oneline`."}
+            - {type: git_output, repo: playground/add_commit, args: "log --reverse --format=%s", expect: "\\A(?:Add homepage\\nAdd stylesheet)\\s*\\Z", message: "The subjects must be `Add homepage` first, then `Add stylesheet`."}
+            - {type: git_output, repo: playground/add_commit, args: "show --name-only --format= HEAD~1", expect: "\\A(?:index\\.html)\\s*\\Z", message: "The first commit must contain only index.html."}
+            - {type: git_output, repo: playground/add_commit, args: "show --name-only --format= HEAD", expect: "\\A(?:style\\.css)\\s*\\Z", message: "The second commit must contain only style.css."}
+            - {type: git_output, repo: playground/add_commit, args: "ls-files notes-to-self.txt", expect: "\\A\\s*\\Z", message: "notes-to-self.txt must stay untracked. Do not add it."}
+            - {type: git_output, repo: playground/add_commit, args: "status --porcelain", expect: "^\\?\\? notes-to-self\\.txt$", message: "Nothing should be modified or staged, and notes-to-self.txt stays untracked."}
 
       - id: commit_messages
         title: "Writing good commit messages"
@@ -82,7 +118,14 @@ stages:
         quiz: quiz/stage1.yaml
         # check: a committed .gitignore; secrets/logs/build output ignored (check-ignore); only source files tracked
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/ignore_files, args: "ls-files .gitignore", expect: "^\\.gitignore$", message: "Commit .gitignore: `git add .gitignore` then `git commit`."}
+            - {type: git_output, repo: playground/ignore_files, args: "check-ignore .env", expect: "^\\.env$", message: "Add `.env` to .gitignore."}
+            - {type: git_output, repo: playground/ignore_files, args: "check-ignore debug.log", expect: "^debug\\.log$", message: "Add a pattern for log files, such as `*.log`."}
+            - {type: git_output, repo: playground/ignore_files, args: "check-ignore __pycache__/app.cpython-312.pyc", expect: "^__pycache__/", message: "Add `__pycache__/` to .gitignore."}
+            - {type: git_output, repo: playground/ignore_files, args: "check-ignore build/app.zip", expect: "^build/app\\.zip$", message: "Add `build/` to .gitignore."}
+            - {type: git_output, repo: playground/ignore_files, args: "ls-files", expect: "\\A\\.gitignore\\napp\\.py\\s*\\Z", message: "Only .gitignore and app.py should be tracked."}
+            - {type: git_output, repo: playground/ignore_files, args: "status --porcelain -uno", expect: "\\A\\s*\\Z", message: "Tracked files must be clean: commit .gitignore and leave app.py unchanged."}
 
   - id: stage_2_history
     title: "Stage 2 — History"
@@ -96,7 +139,10 @@ stages:
         verifier: shell
         # check: answer_equals: a name or commit subject found with log --author/--grep/-- path
         shell_checks:
-          rules: []
+          rules:
+            - type: answer_equals
+              expected: "Round tax to two decimals"
+              message: "Write the subject of Mei's commit that mentions tax into answers/log_search.txt (try git log --author=Mei --grep=tax --format=%s)."
 
       - id: diff_changes
         title: "git diff: see what changed"
@@ -107,7 +153,17 @@ stages:
         verifier: shell
         # check: only the intended file staged (diff --cached --name-only), the other change still unstaged
         shell_checks:
-          rules: []
+          rules:
+            - type: git_output
+              repo: playground/diff_changes
+              args: "diff --cached --name-only"
+              expect: "\\A\\s*tax\\.py\\s*\\Z"
+              message: "Stage only the fix: run git add tax.py and nothing else (staged files must be exactly tax.py)."
+            - type: git_output
+              repo: playground/diff_changes
+              args: "diff --name-only"
+              expect: "\\A\\s*checkout\\.py\\s*\\Z"
+              message: "Leave the debug print in checkout.py unstaged and uncommitted (do not git add it, do not commit)."
 
       - id: blame_show
         title: "git blame and git show"
@@ -118,7 +174,10 @@ stages:
         verifier: shell
         # check: answer_equals: who wrote the line / which commit subject changed it
         shell_checks:
-          rules: []
+          rules:
+            - type: answer_equals
+              expected: "Diego Alvarez"
+              message: "Write the full name of the author who added the line discount = 0.5 into answers/blame_show.txt (use git blame, not git log -1)."
 
       - id: read_the_graph
         title: "Reading the history graph"
@@ -138,7 +197,11 @@ stages:
         verifier: shell
         # check: one file's edits discarded, another file unstaged but its edits kept
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/restore_files, args: "status --porcelain -- plan.txt", expect: "\\A\\s*\\Z", message: "plan.txt still has the bad edits. Throw them away with git restore plan.txt."}
+            - {type: git_output, repo: playground/restore_files, args: "status --porcelain -- todo.txt", expect: "^ M todo\\.txt$", message: "todo.txt should be modified but not staged. Run git restore --staged todo.txt."}
+            - {type: file_contains, path: playground/restore_files/todo.txt, pattern: "^- coffee\\n- bread$", message: "todo.txt lost its edits (coffee and bread). Press x for a fresh copy and use --staged this time."}
+            - {type: git_output, repo: playground/restore_files, args: "rev-list --count HEAD", expect: "^1$", message: "Do not commit in this exercise. There should still be one commit."}
 
       - id: amend_commit
         title: "git commit --amend"
@@ -149,7 +212,12 @@ stages:
         verifier: shell
         # check: last commit has the fixed message and includes the forgotten file; commit count unchanged
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/amend_commit, args: "rev-list --count HEAD", expect: "^2$", message: "There should still be two commits. Use git commit --amend, not a new commit."}
+            - {type: git_output, repo: playground/amend_commit, args: "log -1 --format=%s", expect: "^Add contact page$", message: "Fix the typo in the last commit message: Add contact page."}
+            - {type: git_output, repo: playground/amend_commit, args: "ls-tree -r --name-only HEAD", expect: "^contact\\.md$", message: "contact.md should be in the last commit."}
+            - {type: git_output, repo: playground/amend_commit, args: "ls-tree -r --name-only HEAD", expect: "^hours\\.md$", message: "hours.md is not in the last commit yet. Run git add hours.md, then amend."}
+            - {type: git_output, repo: playground/amend_commit, args: "log --format=%s", expect: "^Add readme$", message: "The first commit Add readme should stay as it is."}
 
       - id: reset_commits
         title: "git reset: soft, mixed, hard"
@@ -160,7 +228,12 @@ stages:
         verifier: shell
         # check: branch moved back to the named commit; the bad commits gone from the branch; required work kept or dropped as asked
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/reset_commits, args: "log -1 --format=%s main", expect: "^Add tax column$", message: "main should end at the commit Add tax column. Move it back two commits."}
+            - {type: git_output, repo: playground/reset_commits, args: "log --format=%s --grep=^Experiment main", expect: "\\A\\s*\\Z", message: "The two Experiment commits are still on main. Remove them with git reset."}
+            - {type: git_output, repo: playground/reset_commits, args: "status --porcelain", expect: "\\A\\s*\\Z", message: "The working tree is not clean. The experiment must be gone completely, so use --hard."}
+            - {type: path_absent, path: playground/reset_commits/layout.md, message: "layout.md belongs to the experiment and should be deleted. Use git reset --hard."}
+            - {type: file_contains, path: playground/reset_commits/budget.csv, pattern: "^rent,900,90$", message: "budget.csv should have the good tax numbers (rent,900,90)."}
 
       - id: revert_commit
         title: "git revert"
@@ -171,7 +244,14 @@ stages:
         verifier: shell
         # check: a new revert commit undoes the named commit; history not rewritten (old commits still there)
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/revert_commit, args: "log -1 --format=%s", expect: "^Revert \"Change button color to red\"$", message: "The newest commit should be the revert of Change button color to red. Run git revert on that commit."}
+            - {type: git_output, repo: playground/revert_commit, args: "log -1 --format=%b", expect: "^This reverts commit [0-9a-f]{40}\\.$", message: "Make the commit with git revert, not by editing the file yourself."}
+            - {type: file_contains, path: playground/revert_commit/button.css, pattern: "color: blue;", message: "button.css should be blue again."}
+            - {type: git_output, repo: playground/revert_commit, args: "log --format=%s", expect: "^Add footer$", message: "The commit Add footer must stay in the history."}
+            - {type: git_output, repo: playground/revert_commit, args: "log --format=%s", expect: "^Add contact link$", message: "The commit Add contact link must stay in the history."}
+            - {type: git_output, repo: playground/revert_commit, args: "log --format=%s", expect: "^Change button color to red$", message: "Do not delete the old commit. Revert adds a new commit and keeps the old one."}
+            - {type: git_output, repo: playground/revert_commit, args: "rev-list --count HEAD", expect: "^5$", message: "There should be five commits: the four from the start plus one revert."}
 
       - id: which_undo
         title: "Which undo do I need?"
@@ -196,7 +276,13 @@ stages:
         verifier: shell
         # check: branch exists with the new commit; main unchanged
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/branch_switch, args: "for-each-ref --format=%(refname:short) refs/heads", expect: "^add-footer$", message: "Create a branch called add-footer: git switch -c add-footer"}
+            - {type: git_output, repo: playground/branch_switch, args: "log -1 --format=%s add-footer", expect: "^Add footer$", message: "The tip commit of add-footer must have the subject \"Add footer\"."}
+            - {type: git_output, repo: playground/branch_switch, args: "ls-tree --name-only add-footer", expect: "^footer\\.html$", message: "Create footer.html, git add it, and commit it while you are on add-footer."}
+            - {type: git_output, repo: playground/branch_switch, args: "ls-tree --name-only main", expect: "^index\\.html$", message: "main must still have its files. Do not delete anything on main."}
+            - {type: git_output, repo: playground/branch_switch, args: "ls-tree --name-only main", expect: "\\A(?:(?!footer\\.html)[\\s\\S])*\\Z", message: "footer.html is on main. Commit it on add-footer only (undo with git reset --hard HEAD~1 on main, then redo it on the branch)."}
+            - {type: git_output, repo: playground/branch_switch, args: "symbolic-ref --short HEAD", expect: "^main$", message: "Switch back to main: git switch main"}
 
       - id: merge_fast_forward
         title: "Fast-forward merge"
@@ -207,7 +293,10 @@ stages:
         verifier: shell
         # check: main points at the feature tip; no merge commit
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/merge_fast_forward, args: "rev-parse main", expect: "^86b13553bb3009e158f4e3717f0efd16a45725a4$", message: "main is not at the last fix-typo commit yet. Run git merge fix-typo while on main. If you changed main some other way, press x and start again."}
+            - {type: git_output, repo: playground/merge_fast_forward, args: "rev-list --merges --count main", expect: "^0$", message: "main has a merge commit. A fast-forward makes none: start again with x and run git merge fix-typo."}
+            - {type: git_output, repo: playground/merge_fast_forward, args: "log -1 --format=%s main", expect: "^Fix typo on about page$", message: "main must end on the last fix-typo commit. Do not delete fix-typo commits."}
 
       - id: merge_three_way
         title: "Merge commits"
@@ -218,7 +307,11 @@ stages:
         verifier: shell
         # check: main has a merge commit with two parents containing both branches' work
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/merge_three_way, args: "log -1 --format=%p main", expect: "^[0-9a-f]+ [0-9a-f]+$", message: "The tip of main must be a merge commit with two parents. Run git merge add-search while on main."}
+            - {type: git_output, repo: playground/merge_three_way, args: "ls-tree --name-only main", expect: "^search\\.html$", message: "search.html is not on main yet. Merge add-search into main."}
+            - {type: git_output, repo: playground/merge_three_way, args: "ls-tree --name-only main", expect: "^contact\\.html$", message: "contact.html is missing from main. Do not drop main work: start again with x."}
+            - {type: git_output, repo: playground/merge_three_way, args: "rev-parse -q --verify MERGE_HEAD", expect: "\\A\\s*\\Z", message: "The merge is not finished. Save and close the editor, or run git merge --continue."}
 
       - id: tidy_branches
         title: "Cleaning up branches"
@@ -230,7 +323,13 @@ stages:
         quiz: quiz/stage4.yaml
         # check: merged branches deleted; unmerged branch kept
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/tidy_branches, args: "for-each-ref --format=%(refname:short) refs/heads", expect: "\\A(?:(?!^add-footer$)[\\s\\S])*\\Z", message: "add-footer is merged into main. Delete it: git branch -d add-footer"}
+            - {type: git_output, repo: playground/tidy_branches, args: "for-each-ref --format=%(refname:short) refs/heads", expect: "\\A(?:(?!^fix-typo$)[\\s\\S])*\\Z", message: "fix-typo is merged into main. Delete it: git branch -d fix-typo"}
+            - {type: git_output, repo: playground/tidy_branches, args: "for-each-ref --format=%(refname:short) refs/heads", expect: "^experiment$", message: "Keep experiment: it has work that main does not. Start again with x if you deleted it."}
+            - {type: git_output, repo: playground/tidy_branches, args: "rev-list --count main..experiment", expect: "^1$", message: "The experiment commit must stay on experiment, unmerged."}
+            - {type: git_output, repo: playground/tidy_branches, args: "log --format=%s main", expect: "^Add footer$", message: "Deleting a branch must not remove commits from main. Start again with x."}
+            - {type: git_output, repo: playground/tidy_branches, args: "symbolic-ref --short HEAD", expect: "^main$", message: "Stay on main: git switch main"}
 
   - id: stage_5_conflicts
     title: "Stage 5 — Merge conflicts"
@@ -249,7 +348,12 @@ stages:
         verifier: shell
         # check: merge completed (merge commit, no MERGE_HEAD), no conflict markers, file has the required final content
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/resolve_conflict, args: "rev-parse -q --verify MERGE_HEAD", expect: "\\A\\s*\\Z", message: "A merge is still in progress. Fix menu.txt, run git add menu.txt, then git commit --no-edit."}
+            - {type: git_output, repo: playground/resolve_conflict, args: "rev-list --parents -n 1 main", expect: "^[0-9a-f]{40} [0-9a-f]{40} [0-9a-f]{40}$", message: "The latest commit on main is not a merge commit. On main, run git merge price-update."}
+            - {type: git_output, repo: playground/resolve_conflict, args: "log -1 --format=%s main^2", expect: "^Raise coffee price to 3\\.50$", message: "price-update is not merged into main yet. Finish the merge with git commit."}
+            - {type: git_output, repo: playground/resolve_conflict, args: 'grep -n -E "^(<<<<<<<|=======|>>>>>>>)" main -- menu.txt', expect: "\\A\\s*\\Z", message: "menu.txt in the commit still has conflict markers. Remove every <<<<<<<, ======= and >>>>>>> line."}
+            - {type: git_output, repo: playground/resolve_conflict, args: "show main:menu.txt", expect: "\\ACafe menu\\nCoffee 3\\.50\\nTea 2\\.50\\nBagel 4\\.00\\nMuffin 3\\.00\\n?\\Z", message: "menu.txt must be exactly: Cafe menu, Coffee 3.50, Tea 2.50, Bagel 4.00, Muffin 3.00 (one per line)."}
 
       - id: ours_theirs
         title: "Ours, theirs and --abort"
@@ -261,7 +365,12 @@ stages:
         quiz: quiz/stage5.yaml
         # check: multi-file conflict resolved: one file kept from ours, one from theirs; merge committed
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/ours_theirs, args: "rev-parse -q --verify MERGE_HEAD", expect: "\\A\\s*\\Z", message: "A merge is still in progress. Run git add config.json README.md, then git commit --no-edit."}
+            - {type: git_output, repo: playground/ours_theirs, args: "rev-list --parents -n 1 main", expect: "^[0-9a-f]{40} [0-9a-f]{40} [0-9a-f]{40}$", message: "The latest commit on main is not a merge commit. On main, run git merge redesign."}
+            - {type: git_output, repo: playground/ours_theirs, args: "log -1 --format=%s main^2", expect: "^Redesign the site$", message: "redesign is not merged into main yet. Finish the merge with git commit."}
+            - {type: git_output, repo: playground/ours_theirs, args: "diff --name-only main^1 main", expect: "\\AREADME\\.md\\n\\Z", message: "config.json must be main's version (git checkout --ours config.json) and README.md must differ from it."}
+            - {type: git_output, repo: playground/ours_theirs, args: "diff --name-only main^2 main", expect: "\\Aconfig\\.json\\n\\Z", message: "README.md must be redesign's version (git checkout --theirs README.md) and config.json must differ from it."}
 
   - id: stage_6_remotes
     title: "Stage 6 — Remotes and GitHub"
@@ -280,7 +389,13 @@ stages:
         verifier: shell
         # check: offline: the bare repo in playground/local_remote has the learner's commit and the teammate's commit is pulled into the learner's clone
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/local_remote/server.git, args: "log --format=%s main", expect: '^Add opening hours$', message: "The server does not have your commit yet. Commit in laptop/, then run git push."}
+            - {type: git_output, repo: playground/local_remote/server.git, args: "log --format=%s main", expect: '^Add specials board$', message: "The teammate's commit is missing from server.git. Press x for a fresh copy and start again."}
+            - {type: git_output, repo: playground/local_remote/laptop, args: "log --format=%s main", expect: '^Add specials board$', message: "laptop/ does not have the teammate's commit. Run git pull inside laptop/."}
+            - {type: git_output, repo: playground/local_remote/laptop, args: "log --format=%s main", expect: '^Add opening hours$', message: "Your commit is missing from laptop/main. Add and commit hours.txt inside laptop/."}
+            - {type: git_output, repo: playground/local_remote/laptop, args: "rev-list --left-right --count main...origin/main", expect: '^0\t0$', message: "laptop main and origin/main differ. Run git pull, then git push, inside laptop/."}
+            - {type: git_output, repo: playground/local_remote/laptop, args: "rev-parse -q --verify MERGE_HEAD", expect: '\A\s*\Z', message: "The merge in laptop/ is not finished. Save the message and close the editor, or run git merge --continue."}
 
       - id: practice_repo
         title: "Your practice repo on GitHub"
@@ -291,7 +406,24 @@ stages:
         verifier: shell
         # check: GH: practice-repo contract row practice_repo
         shell_checks:
-          rules: []
+          rules:
+            - type: shell_output
+              cmd: |-
+                gh repo view "$(gh api user -q .login)/git-learn-practice" --json name,isPrivate --jq '.name + " " + (.isPrivate|tostring)'
+              expect: '^git-learn-practice true$'
+              message: "No private repo named git-learn-practice on your account. From your home folder run: gh repo create git-learn-practice --private --clone"
+            - type: shell_output
+              cmd: |-
+                git -C ~/git-learn-practice remote get-url origin | grep -ic "github.com[:/]$(gh api user -q .login)/git-learn-practice"
+              expect: '^1$'
+              message: "~/git-learn-practice has no origin that points to your git-learn-practice repo. Clone it into your home folder."
+            - type: shell_output
+              cmd: |-
+                gh api "repos/$(gh api user -q .login)/git-learn-practice/contents/README.md?ref=main" --jq .name
+              expect: '^README\.md$'
+              message: "README.md is not on GitHub's main branch. Run git push -u origin main."
+            - {type: git_output, repo: "~/git-learn-practice", args: "rev-parse --abbrev-ref main@{upstream}", expect: '^origin/main$', message: "main does not track origin/main. Run git push -u origin main."}
+            - {type: git_output, repo: "~/git-learn-practice", args: "rev-list --left-right --count main...origin/main", expect: '^0\t0$', message: "Your main and origin/main differ. Run git pull, then git push, until git status says up to date."}
 
       - id: push_pull
         title: "git push and git pull"
@@ -302,7 +434,20 @@ stages:
         verifier: shell
         # check: GH: practice-repo contract row push_pull
         shell_checks:
-          rules: []
+          rules:
+            - type: shell_output
+              cmd: |-
+                gh api "repos/$(gh api user -q .login)/git-learn-practice/commits?per_page=30" --jq '.[].commit.message | split("\n")[0]'
+              expect: '^Add notes$'
+              message: "GitHub has no commit named Add notes. Create notes.md on github.com and commit it with that message."
+            - type: shell_output
+              cmd: |-
+                gh api "repos/$(gh api user -q .login)/git-learn-practice/commits?per_page=30" --jq '.[].commit.message | split("\n")[0]'
+              expect: '^Add todo list$'
+              message: "GitHub has no commit named Add todo list. Commit todo.md locally, then run git push."
+            - {type: git_output, repo: "~/git-learn-practice", args: "ls-tree --name-only main", expect: '^notes\.md$', message: "notes.md is not in your local clone. Run git pull in ~/git-learn-practice."}
+            - {type: git_output, repo: "~/git-learn-practice", args: "ls-tree --name-only main", expect: '^todo\.md$', message: "todo.md is not committed locally. Create it and run git add, then git commit."}
+            - {type: git_output, repo: "~/git-learn-practice", args: "rev-list --left-right --count main...origin/main", expect: '^0\t0$', message: "Your main and origin/main differ. Run git pull, then git push, until git status says up to date."}
 
       - id: rejected_push
         title: "When a push is rejected"
@@ -314,7 +459,25 @@ stages:
         quiz: quiz/stage6.yaml
         # check: GH: practice-repo contract row rejected_push
         shell_checks:
-          rules: []
+          rules:
+            - type: shell_output
+              cmd: |-
+                gh api "repos/$(gh api user -q .login)/git-learn-practice/commits?per_page=30" --jq '.[].commit.message | split("\n")[0]'
+              expect: '^Update notes$'
+              message: "GitHub has no commit named Update notes. Edit notes.md on github.com and commit it with that message."
+            - type: shell_output
+              cmd: |-
+                gh api "repos/$(gh api user -q .login)/git-learn-practice/commits?per_page=30" --jq '.[].commit.message | split("\n")[0]'
+              expect: '^Update todo list$'
+              message: "GitHub has no commit named Update todo list. Commit your todo.md change locally, then pull and push."
+            - type: shell_output
+              cmd: |-
+                gh api "repos/$(gh api user -q .login)/git-learn-practice/commits/main" --jq '.parents | length'
+              expect: '^2$'
+              message: "The newest commit on GitHub's main is not a merge commit. Run git pull (not git pull --rebase) so Git merges, then git push."
+            - {type: git_output, repo: "~/git-learn-practice", args: "rev-parse -q --verify MERGE_HEAD", expect: '\A\s*\Z', message: "The merge is not finished. Fix any conflict, run git add, then git commit."}
+            - {type: git_output, repo: "~/git-learn-practice", args: "grep -l -e ^<<<<<<< main", expect: '\A\s*\Z', message: "Conflict markers (<<<<<<<) are committed on main. Remove them, commit, and push."}
+            - {type: git_output, repo: "~/git-learn-practice", args: "rev-list --left-right --count main...origin/main", expect: '^0\t0$', message: "Your main and origin/main differ. Run git pull, then git push, until git status says up to date."}
 
   - id: stage_7_pull_requests
     title: "Stage 7 — Pull requests"
@@ -333,7 +496,11 @@ stages:
         verifier: shell
         # check: GH: practice-repo contract row first_pr
         shell_checks:
-          rules: []
+          rules:
+            - type: shell_output
+              cmd: 'gh pr list -R "$(gh api user -q .login)/git-learn-practice" --head add-about --state open --json title --jq ".[].title"'
+              expect: '^Add about page$'
+              message: 'Open a pull request titled "Add about page" from the branch add-about: gh pr create --title "Add about page"'
 
       - id: merge_pr
         title: "Merge a pull request"
@@ -344,7 +511,16 @@ stages:
         verifier: shell
         # check: GH: practice-repo contract row merge_pr
         shell_checks:
-          rules: []
+          rules:
+            - type: shell_output
+              cmd: 'gh pr list -R "$(gh api user -q .login)/git-learn-practice" --head add-about --state merged --json title --jq ".[].title"'
+              expect: '^Add about page$'
+              message: 'Merge the PR: gh pr merge add-about --squash --delete-branch'
+            - type: git_output
+              repo: "~/git-learn-practice"
+              args: "ls-tree --name-only main"
+              expect: '^about\.md$'
+              message: 'about.md is not on your local main. Run: git switch main && git pull'
 
       - id: close_issue
         title: "Close an issue with a PR"
@@ -355,7 +531,16 @@ stages:
         verifier: shell
         # check: GH: practice-repo contract row close_issue
         shell_checks:
-          rules: []
+          rules:
+            - type: shell_output
+              cmd: 'gh issue list -R "$(gh api user -q .login)/git-learn-practice" --state closed --limit 100 --json title,closedByPullRequestsReferences --jq ".[] | select(.title == \"Add a contributing guide\" and (.closedByPullRequestsReferences | length > 0)) | .title"'
+              expect: '^Add a contributing guide$'
+              message: 'No closed issue "Add a contributing guide" that a PR closed. Put "Closes #N" in the PR body and merge it into main'
+            - type: git_output
+              repo: "~/git-learn-practice"
+              args: "ls-tree --name-only main"
+              expect: '^CONTRIBUTING\.md$'
+              message: 'CONTRIBUTING.md is not on your local main. Run: git switch main && git pull'
 
       - id: merge_buttons
         title: "Merge, squash or rebase?"
@@ -375,7 +560,14 @@ stages:
         verifier: shell
         # check: fix committed on main; work in progress restored on the feature branch; stash list empty
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/stash_work, args: "log -1 --format=%s main", expect: "^Fix typo on home page$", message: "The fix is not committed on main. Stash your work, switch to main, fix the typo in index.html and commit it."}
+            - {type: git_output, repo: playground/stash_work, args: "show main:index.html", expect: "^<p>Fresh coffee every day\\.</p>$", message: "index.html on main still has the typo. Change cofee to coffee and commit it on main."}
+            - {type: git_output, repo: playground/stash_work, args: "symbolic-ref --short HEAD", expect: "^add-search$", message: "Go back to your feature branch: git switch add-search"}
+            - {type: git_output, repo: playground/stash_work, args: "status --porcelain", expect: "^ M search\\.html$", message: "Your unfinished search.html edit is not back. Run git stash pop on add-search."}
+            - {type: git_output, repo: playground/stash_work, args: "stash list", expect: "\\A\\s*\\Z", message: "The stash still holds an entry. git stash pop restores it and removes it from the list."}
+            - {type: git_output, repo: playground/stash_work, args: "log --format=%s main", expect: "\\A(?:(?!^Add search page$)[\\s\\S])*\\Z", message: "The search work must not go on main. Press x and start again."}
+            - {type: git_output, repo: playground/stash_work, args: "log -1 --format=%s add-search", expect: "^Add search page$", message: "Do not commit the work in progress. It must stay uncommitted on add-search."}
 
       - id: rebase_branch
         title: "git rebase"
@@ -386,7 +578,13 @@ stages:
         verifier: shell
         # check: feature branch rebased onto main: main tip is an ancestor, no merge commits, feature commits kept
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/rebase_branch, args: "rev-list --count add-search..main", expect: "^0$", message: "add-search is still behind main. On add-search, run git rebase main."}
+            - {type: git_output, repo: playground/rebase_branch, args: "rev-list --merges --count add-search", expect: "^0$", message: "add-search has a merge commit. A rebase makes none: press x and run git rebase main instead of git merge main."}
+            - {type: git_output, repo: playground/rebase_branch, args: "rev-list --count main..add-search", expect: "^2$", message: "add-search must keep exactly its 2 own commits, on top of main."}
+            - {type: git_output, repo: playground/rebase_branch, args: "log --format=%s main..add-search", expect: "^Add search styles$", message: "The Add search styles commit is missing from add-search. Press x and start again."}
+            - {type: git_output, repo: playground/rebase_branch, args: "log --format=%s main..add-search", expect: "^Add search page$", message: "The Add search page commit is missing from add-search. Press x and start again."}
+            - {type: git_output, repo: playground/rebase_branch, args: "rev-parse main", expect: "^79c803a2306fe62d4f89408f43b2d5477cdac077$", message: "main has moved. You rebased main onto add-search, the wrong way round. Press x, switch to add-search and run git rebase main."}
 
       - id: squash_commits
         title: "Squash with interactive rebase"
@@ -397,7 +595,11 @@ stages:
         verifier: shell
         # check: the wip commits are one commit with the exact message; content unchanged
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/squash_commits, args: "rev-list --count main..add-footer", expect: "^1$", message: "add-footer must have exactly 1 commit on top of main. Squash the 4 wip commits into one."}
+            - {type: git_output, repo: playground/squash_commits, args: "log -1 --format=%s add-footer", expect: "^Add footer$", message: "The one commit must have the exact subject: Add footer"}
+            - {type: git_output, repo: playground/squash_commits, args: "diff --name-only before-squash add-footer", expect: "\\A\\s*\\Z", message: "The files differ from the original work. Squash must not change content: press x and start again."}
+            - {type: git_output, repo: playground/squash_commits, args: "rev-parse -q --verify refs/tags/before-squash", expect: "^[0-9a-f]{40}$", message: "The tag before-squash is gone. Press x for a fresh copy and do not delete it."}
 
       - id: cherry_pick
         title: "git cherry-pick"
@@ -408,7 +610,14 @@ stages:
         verifier: shell
         # check: main contains the fix commit's change as a new non-merge commit; the rest of the other branch not on main
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/cherry_pick, args: "log --format=%s main", expect: "^Fix rounding in totals$", message: "main does not have the fix yet. On main, run git cherry-pick <hash of the fix>."}
+            - {type: git_output, repo: playground/cherry_pick, args: "show main:totals.txt", expect: "^round: half-up$", message: "totals.txt on main still rounds down. Cherry-pick the Fix rounding in totals commit."}
+            - {type: git_output, repo: playground/cherry_pick, args: "log --format=%s main", expect: "\\A(?:(?!^Bump version to 1\\.0$)[\\s\\S])*\\Z", message: "Bump version to 1.0 came over to main. Press x and pick only the fix."}
+            - {type: git_output, repo: playground/cherry_pick, args: "log --format=%s main", expect: "\\A(?:(?!^Add release notes$)[\\s\\S])*\\Z", message: "Add release notes came over to main. Press x and pick only the fix."}
+            - {type: git_output, repo: playground/cherry_pick, args: "ls-tree --name-only main", expect: "\\A(?![\\s\\S]*^(?:VERSION|RELEASE_NOTES\\.md)$)", message: "VERSION or RELEASE_NOTES.md is on main, so more than the fix came over (git merge --squash does this). Press x and cherry-pick only the fix."}
+            - {type: git_output, repo: playground/cherry_pick, args: "rev-list --merges --count main", expect: "^0$", message: "main has a merge commit. Cherry-pick copies one commit; do not merge release-1.0."}
+            - {type: git_output, repo: playground/cherry_pick, args: "symbolic-ref --short HEAD", expect: "^main$", message: "Stay on main: git switch main"}
 
       - id: rewrite_rules
         title: "Rewriting history safely"
@@ -428,7 +637,10 @@ stages:
         verifier: shell
         # check: branch `rescue` points at the lost commit found in the reflog
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/reflog_rescue, args: "log -1 --format=%s rescue", expect: "^Add pricing page$", message: "Make a branch called rescue on the lost commit: find its hash in git reflog, then git branch rescue <hash>."}
+            - {type: git_output, repo: playground/reflog_rescue, args: "ls-tree --name-only rescue", expect: "^pricing\\.md$", message: "The rescue branch should contain pricing.md. Put it on the commit Add pricing page."}
+            - {type: git_output, repo: playground/reflog_rescue, args: "log -1 --format=%s main", expect: "^Add about page$", message: "main should still end at Add about page. Do not move it; make a separate branch called rescue."}
 
       - id: bisect_bug
         title: "git bisect"
@@ -439,7 +651,9 @@ stages:
         verifier: shell
         # check: answer_equals: subject of the first bad commit; bisect finished (no BISECT_LOG)
         shell_checks:
-          rules: []
+          rules:
+            - {type: answer_equals, expected: "Add gift card", message: "Write the subject of the first bad commit into answers/bisect_bug.txt (git bisect names it; run ./check.sh at each step)."}
+            - {type: path_absent, path: playground/bisect_bug/.git/BISECT_LOG, message: "The bisect is still running. Run git bisect reset inside playground/bisect_bug."}
 
       - id: detached_head
         title: "Detached HEAD"
@@ -456,7 +670,11 @@ stages:
         quiz: quiz/stage9.yaml
         # check: annotated tag v1.0.0 on the named commit (cat-file -t is tag), lightweight tags explained
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/tag_versions, args: "cat-file -t v0.9", expect: "^commit$", message: "v0.9 should be a lightweight tag. Make it with git tag v0.9 <hash>, without -a."}
+            - {type: git_output, repo: playground/tag_versions, args: "log -1 --format=%s v0.9", expect: "^Release prep 0\\.9$", message: "v0.9 should point at the commit Release prep 0.9. Name its hash when you make the tag."}
+            - {type: git_output, repo: playground/tag_versions, args: "cat-file -t v1.0.0", expect: "^tag$", message: "v1.0.0 should be an annotated tag. Make it with git tag -a v1.0.0 -m \"Version 1.0.0\" <hash>."}
+            - {type: git_output, repo: playground/tag_versions, args: "log -1 --format=%s v1.0.0", expect: "^Release prep 1\\.0$", message: "v1.0.0 should point at the commit Release prep 1.0. Name its hash when you make the tag."}
 
   - id: stage_10_power_tools
     title: "Stage 10 — Power tools"
@@ -470,7 +688,10 @@ stages:
         verifier: shell
         # check: global alias.lg (log --oneline --graph --all) and alias.st set
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, args: "config --global --get alias.lg", expect: "^log\\b(?=.*--oneline)(?=.*--graph)(?=.*--all)", message: "Run: git config --global alias.lg \"log --oneline --graph --all\""}
+            - {type: git_output, args: "config --global --get alias.st", expect: "^status +(-sb|-bs|--short --branch|--branch --short)$", message: "Run: git config --global alias.st \"status -sb\""}
+            - {type: git_output, args: "config --global --get push.autoSetupRemote", expect: "^true$", message: "Run: git config --global push.autoSetupRemote true"}
 
       - id: worktrees
         title: "git worktree"
@@ -481,7 +702,10 @@ stages:
         verifier: shell
         # check: a worktree for branch hotfix at playground/worktrees/hotfix with the fix committed there
         shell_checks:
-          rules: []
+          rules:
+            - {type: git_output, repo: playground/worktrees/app, args: "worktree list --porcelain", expect: "^worktree .*/playground/worktrees/hotfix$", message: "Inside app, run: git worktree add ../hotfix hotfix"}
+            - {type: git_output, repo: playground/worktrees/app, args: "worktree list --porcelain", expect: "^branch refs/heads/hotfix$", message: "The new folder must have the branch hotfix checked out: git worktree add ../hotfix hotfix"}
+            - {type: git_output, repo: playground/worktrees/app, args: "log -1 --format=%s hotfix", expect: "^Fix cappuccino typo$", message: "Fix menu.txt inside ../hotfix, then commit with the subject: Fix cappuccino typo"}
 
       - id: branch_in_prompt
         title: "Show the branch in your prompt"
@@ -506,7 +730,15 @@ stages:
         verifier: shell
         # check: GH: practice-repo contract row actions_ci
         shell_checks:
-          rules: []
+          rules:
+            - type: path_exists
+              path: "~/git-learn-practice/.github/workflows/ci.yml"
+              kind: file
+              message: "Save the workflow as .github/workflows/ci.yml inside ~/git-learn-practice."
+            - type: shell_output
+              cmd: "gh run list -R \"$(gh api user -q .login)/git-learn-practice\" --workflow ci.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion'"
+              expect: "^success$"
+              message: "The newest ci.yml run on main has not passed. Run gh run list, and gh run view --log-failed if it shows X."
 
       - id: releases
         title: "Tags and releases on GitHub"
@@ -517,7 +749,24 @@ stages:
         verifier: shell
         # check: GH: practice-repo contract row releases
         shell_checks:
-          rules: []
+          rules:
+            - type: git_output
+              repo: "~/git-learn-practice"
+              args: "cat-file -t v1.0.0"
+              expect: "^tag$"
+              message: "Make an annotated tag: git tag -a v1.0.0 -m \"First release\" (delete a plain one with git tag -d v1.0.0)."
+            - type: shell_output
+              cmd: "gh api \"repos/$(gh api user -q .login)/git-learn-practice/git/ref/tags/v1.0.0\" --jq .object.type 2>&1"
+              expect: "^tag$"
+              message: "Push the annotated tag to GitHub: git push origin v1.0.0."
+            - type: shell_output
+              cmd: "gh release view v1.0.0 -R \"$(gh api user -q .login)/git-learn-practice\" --json tagName --jq .tagName"
+              expect: "^v1\\.0\\.0$"
+              message: "Create the release: gh release create v1.0.0 --title \"v1.0.0\" --generate-notes."
+            - type: shell_output
+              cmd: "gh release view v1.0.0 -R \"$(gh api user -q .login)/git-learn-practice\" --json isDraft --jq .isDraft"
+              expect: "^false$"
+              message: "The release is still a draft. Publish it on github.com, or delete it and create it again."
 
       - id: branch_protection
         title: "Branch protection and rulesets"

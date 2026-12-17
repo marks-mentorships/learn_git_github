@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Working tree, staging area, repository</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Working tree, staging area, repository</h1>
+<p>This page is the mental model for all of Git. Take your time with the pictures.</p>
+<h2>Three places</h2>
+<p>A file in a Git project lives in one of three places:</p>
+<ol>
+<li>The <strong>working tree</strong> is your project folder. These are the files you open and edit.</li>
+<li>The <strong>staging area</strong> (also called the <strong>index</strong>) is a waiting room. It holds the changes you picked for the next commit.</li>
+<li>The <strong>repository</strong> is the saved history, inside <code>.git</code>. It holds every commit.</li>
+</ol>
+<p><img alt="Three boxes from left to right: working tree with index.html, style.css and notes.txt; staging area with index.html highlighted; repository with commits a3f9c1e Add homepage and 7be02d4 Add stylesheet. git add moves files from the first box to the second, git commit from the second to the third." src="../../images/stage1/three_areas/01_three_areas.png" /></p>
+<p>Two commands move changes between them:</p>
+<ul>
+<li><code>git add &lt;file&gt;</code> copies the file&rsquo;s current content from the working tree into the staging area.</li>
+<li><code>git commit</code> takes everything in the staging area and saves it as one new commit in the repository.</li>
+</ul>
+<h2>Why a waiting room?</h2>
+<p>You may have edited five files, but only two belong in one logical change. The staging area lets you pick. <code>git add</code> the two, commit them with a clear message, then deal with the other three in a second commit.</p>
+<p><img alt="Git add index.html style.css moves two files into the staging area, git commit turns them into snapshot 7be02d4, and notes.txt stays behind in the working tree." src="../../images/stage1/three_areas/03_pick_files.png" /></p>
+<p>A commit holds what was in the staging area when you ran <code>git commit</code>, not what is in your folder. If you edit a file after <code>git add</code>, the new edit is not in the commit until you <code>git add</code> the file again.</p>
+<h2>git status shows all three</h2>
+<p><code>git status</code> compares the three places and tells you the difference. Each section is one comparison:</p>
+<pre><code>On branch main
+Changes to be committed:
+  (use &quot;git restore --staged &lt;file&gt;...&quot; to unstage)
+    new file:   index.html
+
+Changes not staged for commit:
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
+    modified:   style.css
+
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+    notes.txt
+</code></pre>
+<ul>
+<li><strong>Changes to be committed</strong>: the staging area differs from the last commit. These go in the next commit.</li>
+<li><strong>Changes not staged for commit</strong>: a file Git already tracks was edited in the working tree, and the edit is not staged yet.</li>
+<li><strong>Untracked files</strong>: files in the working tree that Git has never been told about.</li>
+</ul>
+<p><img alt="A git status output on the left with three sections. Changes to be committed points to the staging area, Changes not staged and Untracked files both point to the working tree." src="../../images/stage1/three_areas/02_status_map.png" /></p>
+<h2>One file, four states</h2>
+<p>A file moves through a small loop. Learn it once and <code>git status</code> always makes sense.</p>
+<p><img alt="Boxes untracked, staged, committed and modified. git add moves untracked to staged, git commit moves staged to committed, an edit moves committed to modified, and git add moves modified back to staged." src="../../images/stage1/three_areas/04_file_life.png" /></p>
+<ul>
+<li>A new file is <strong>untracked</strong>.</li>
+<li><code>git add</code> makes it <strong>staged</strong>.</li>
+<li><code>git commit</code> makes it <strong>committed</strong>.</li>
+<li>You edit it, so it is <strong>modified</strong>. <code>git add</code> stages the new version.</li>
+</ul>
+<p>Run <code>git status</code> often. It costs nothing and it always tells you the next step.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Thinking <code>git commit</code> saves your folder.</strong> It saves only what is staged. Unstaged edits stay out.</li>
+<li><strong>Editing after <code>git add</code>.</strong> The staged version is the old one. Run <code>git add</code> again, or the new edit is left out of the commit.</li>
+<li><strong>Expecting <code>git add</code> to save anything permanently.</strong> It only stages. Nothing is in history until you commit.</li>
+<li><strong>Running <code>git commit</code> with nothing staged.</strong> Git says <code>nothing added to commit</code>. Run <code>git status</code> to see what is missing.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

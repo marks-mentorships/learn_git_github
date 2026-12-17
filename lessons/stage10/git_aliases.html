@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Git aliases and handy config</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Git aliases and handy config</h1>
+<p>You type the same few Git commands all day. An <strong>alias</strong> gives a long command a short name. You set it once, and it stays.</p>
+<p><img alt="The command git lg on the left, an arrow into the file ~/.gitconfig where the line lg = log --oneline --graph --all is highlighted under [alias], and below it the long command git log --oneline --graph --all that Git runs." src="../../images/stage10/git_aliases/01_alias_expands.png" /></p>
+<h2>Make a Git alias</h2>
+<pre><code class="language-bash">git config --global alias.lg &quot;log --oneline --graph --all&quot;
+git config --global alias.st &quot;status -sb&quot;
+</code></pre>
+<ul>
+<li><code>alias.lg</code> is the setting name. <code>lg</code> is the short name you will type.</li>
+<li>The value in quotes is the command, without the word <code>git</code>.</li>
+<li><code>--global</code> saves it in <code>~/.gitconfig</code>, so the alias works in every repo.</li>
+</ul>
+<p>Now run them:</p>
+<pre><code class="language-bash">git lg
+git st
+</code></pre>
+<p><code>git lg</code> is the whole history of every branch, one line per commit, drawn as a graph. In the seed repo of this stage it looks like this. Your pager may show it on its own screen. Press <strong>q</strong> to leave it.</p>
+<pre><code>* b9b0da2 (add-hours) Add opening hours
+*   1f31d69 (HEAD -&gt; main) Merge branch 'add-search'
+|\
+| * 1cb28ce (add-search) Add search styles
+| * 97c8993 Add search page
+* | 9a32d68 Add about page
+|/
+* 6ca027d Add menu page
+* 0b8b711 Add home page
+</code></pre>
+<p><img alt="A vertical commit graph with the newest commit on top: b9b0da2 on branch add-hours, the merge commit 1f31d69 at HEAD of main highlighted in violet, a side line with 1cb28ce and 97c8993 on add-search, then 9a32d68, 6ca027d and 0b8b711 on main." src="../../images/stage10/git_aliases/03_lg_graph.png" /></p>
+<p><code>--all</code> is why <code>add-hours</code> shows up. Without it, Git only draws the branch you are on.</p>
+<p><code>git st</code> is <code>git status -sb</code>. <code>-s</code> is the short format and <code>-b</code> adds the branch line:</p>
+<pre><code>## main
+</code></pre>
+<p>Files appear as two letters, such as <code>M menu.txt</code> (modified, not staged) and <code>?? notes.txt</code> (new, not tracked).</p>
+<p>Read an alias back, or remove it:</p>
+<pre><code class="language-bash">git config --global --get alias.lg
+git config --global --unset alias.lg
+</code></pre>
+<p>An alias that starts with <code>!</code> runs a shell command instead of a Git command. You will rarely need it.</p>
+<h2>Git alias or shell alias?</h2>
+<p>learn_terminal taught shell aliases such as <code>alias gs='git status'</code>. Both save typing. They live in different places.</p>
+<p><img alt="Two boxes side by side. Left: git alias, lives in ~/.gitconfig, you type git st, works in zsh, bash and lazygit. Right: shell alias, lives in ~/.zshrc or ~/.bashrc, you type gs, works in that shell only." src="../../images/stage10/git_aliases/02_git_vs_shell.png" /></p>
+<ul>
+<li>A <strong>Git alias</strong> needs the word <code>git</code> before it (<code>git st</code>). It lives in <code>~/.gitconfig</code> and works wherever Git runs, even inside lazygit or a script.</li>
+<li>A <strong>shell alias</strong> is shorter (<code>gs</code>) but only exists in the shell whose file holds it. Mac uses <code>~/.zshrc</code>. WSL uses <code>~/.bashrc</code>.</li>
+<li>Oh My Zsh on Mac comes with a <code>git</code> plugin that adds hundreds of shell aliases, such as <code>gst</code> and <code>gco</code>. If you use it, you may not need your own.</li>
+</ul>
+<p>Pick one habit and stay with it. This course uses Git aliases because they work the same on Mac and WSL.</p>
+<h2>Push without <code>-u</code></h2>
+<p>The first push of a new branch needs <code>-u</code>, so Git remembers where it goes. One setting removes that:</p>
+<pre><code class="language-bash">git config --global push.autoSetupRemote true
+</code></pre>
+<p><img alt="Two boxes. Before: git push fails because the branch has no upstream, so you must run git push -u origin add-about. After setting push.autoSetupRemote true, a plain git push works and sets up tracking." src="../../images/stage10/git_aliases/04_first_push.png" /></p>
+<p>With this on, the first plain <code>git push</code> of a new branch creates it on GitHub and links the two. It needs Git 2.37 or newer. Check with <code>git --version</code>. Older Git ignores the setting.</p>
+<h2>Three more settings, one line each</h2>
+<p>These are optional. Each one is a single command.</p>
+<pre><code class="language-bash">git config --global fetch.prune true
+git config --global rerere.enabled true
+git config --global diff.colorMoved default
+</code></pre>
+<ul>
+<li><code>fetch.prune true</code>: when a branch is deleted on GitHub, <code>git fetch</code> and <code>git pull</code> also delete your local copy of its remote label (<code>origin/add-about</code>). That keeps <code>git branch -a</code> clean.</li>
+<li><code>rerere.enabled true</code>: &ldquo;reuse recorded resolution&rdquo;. Git remembers how you resolved a conflict and applies it for you if the same conflict comes back.</li>
+<li><code>diff.colorMoved default</code>: <code>git diff</code> shows lines that only moved in a different colour, so you can tell a move from a real change.</li>
+</ul>
+<p>See everything you have set with <code>git config --global --list</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Left out <code>--global</code>.</strong> The alias only works in one repo. Run the command again with <code>--global</code>.</li>
+<li><strong>Typed <code>git</code> inside the quotes.</strong> Write <code>"status -sb"</code>, not <code>"git status -sb"</code>. Git adds the <code>git</code> itself.</li>
+<li><strong>Forgot the quotes.</strong> <code>alias.lg log --oneline</code> stores only <code>log</code>. Put the whole command in quotes.</li>
+<li><strong>Typed <code>lg</code> without <code>git</code>.</strong> <code>lg: command not found</code> means you need <code>git lg</code>. Without <code>git</code>, you are asking the shell, not Git.</li>
+<li><strong>Expected <code>push.autoSetupRemote</code> to change old branches.</strong> It only helps the first push of a branch that has no upstream yet.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

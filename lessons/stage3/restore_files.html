@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git restore: throw away edits, unstage files</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git restore: throw away edits, unstage files</h1>
+<h2>Two kinds of &ldquo;oops&rdquo;</h2>
+<p>You edited a file and the edit is wrong. Or you ran <code>git add</code> on a file and you did not mean to. Git has one command for both: <strong><code>git restore</code></strong>. It copies a file from one place back to another.</p>
+<p>Check where you stand first:</p>
+<pre><code class="language-bash">git status
+</code></pre>
+<pre><code>On branch main
+Changes to be committed:
+  (use &quot;git restore --staged &lt;file&gt;...&quot; to unstage)
+    modified:   todo.txt
+
+Changes not staged for commit:
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
+    modified:   plan.txt
+</code></pre>
+<p>Git prints the right command in the hint line under each heading. Read those hints.</p>
+<p><img alt="Three boxes: working tree, staging area and last commit. git restore plan.txt copies the staged version back into the working tree. git restore --staged todo.txt copies the last commit into the staging area." src="../../images/stage3/restore_files/01_three_places.png" /></p>
+<h2>Throw away edits: <code>git restore &lt;file&gt;</code></h2>
+<pre><code class="language-bash">git restore plan.txt
+</code></pre>
+<ul>
+<li><code>git restore</code> copies the file back from the staging area. If you staged nothing, that copy is the same as the last commit.</li>
+<li><code>plan.txt</code> is the file to fix.</li>
+</ul>
+<p>Your bad edits are replaced by the saved version.</p>
+<p><img alt="A plan.txt with the bad lines &quot;delete everything&quot; and &quot;cancel the launch&quot; on the left, an arrow labelled git restore plan.txt, and the original plan with three good lines on the right. The edits are gone for good." src="../../images/stage3/restore_files/02_discard.png" /></p>
+<p><strong>This cannot be undone.</strong> You never committed those edits, so Git has no copy of them. Use <code>git diff plan.txt</code> first if you are not sure.</p>
+<h2>Unstage a file: <code>git restore --staged &lt;file&gt;</code></h2>
+<pre><code class="language-bash">git restore --staged todo.txt
+</code></pre>
+<ul>
+<li><code>--staged</code> changes the staging area instead of the file in your folder.</li>
+<li>The file leaves the staging area. Your edits stay in the file.</li>
+</ul>
+<p>Before and after, as <code>git status --porcelain</code> prints them:</p>
+<pre><code>M  todo.txt        before: staged
+ M todo.txt        after: modified, not staged
+</code></pre>
+<p>The first column is the staging area. The second column is the working tree. A letter in the first column means &ldquo;staged&rdquo;.</p>
+<p><img alt="Two panels. Before: porcelain shows M in the first column, todo.txt is staged. After git restore --staged todo.txt: M in the second column, and todo.txt still contains coffee and bread." src="../../images/stage3/restore_files/03_unstage.png" /></p>
+<h2>Older guides</h2>
+<p>You will see two older commands in blog posts and answers online:</p>
+<table>
+<thead>
+<tr>
+<th>Old</th>
+<th>Today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git checkout -- plan.txt</code></td>
+<td><code>git restore plan.txt</code></td>
+</tr>
+<tr>
+<td><code>git reset HEAD todo.txt</code></td>
+<td><code>git restore --staged todo.txt</code></td>
+</tr>
+</tbody>
+</table>
+<p>They still work. <code>restore</code> is newer and does only one job, so it is harder to misuse.</p>
+<p><img alt="Two columns. Old guides say git checkout -- plan.txt and git reset HEAD todo.txt. Today you use git restore plan.txt and git restore --staged todo.txt." src="../../images/stage3/restore_files/04_old_names.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Running <code>git restore &lt;file&gt;</code> to &ldquo;undo my last commit&rdquo;.</strong> It only touches uncommitted edits. Stage 3 has other tools for commits.</li>
+<li><strong>Using <code>--staged</code> and expecting the edits to vanish.</strong> <code>--staged</code> only unstages. Run <code>git restore &lt;file&gt;</code> as well if you want the edits gone.</li>
+<li><strong>Running <code>git restore .</code> without looking.</strong> The dot means every file. Run <code>git status</code> first.</li>
+<li><strong>New files.</strong> A brand-new file you staged goes back to untracked with <code>--staged</code>. Git never deletes it.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

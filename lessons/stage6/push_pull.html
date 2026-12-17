@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>git push and git pull</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>git push and git pull</h1>
+<h2>Work flows both ways</h2>
+<p>Your practice repo now exists in two places: GitHub (<code>origin</code>) and <code>~/git-learn-practice</code>. Work can start in either place. This lesson covers both directions:</p>
+<ul>
+<li><strong>GitHub to your laptop:</strong> <code>git pull</code>.</li>
+<li><strong>Your laptop to GitHub:</strong> <code>git push</code>.</li>
+</ul>
+<h2>A change made on github.com</h2>
+<p>You can edit files on the GitHub website. Open the repo, then use <strong>Add file &gt; Create new file</strong>, or the pencil icon on an existing file. Type a file name and some text, press <strong>Commit changes</strong>, type a commit message, and commit to <code>main</code>. GitHub makes a real commit on <code>main</code>, with your name on it.</p>
+<p><img alt="On the left, a mock GitHub page for git-learn-practice with Add file, Create new file, the name notes.md, the text Notes from GitHub, the message Add notes, and a Commit changes button in blue. On the right, origin has commits c7e9a02 and d41b6e8, while your laptop only has c7e9a02 and is behind 1." src="../../images/stage6/push_pull/01_edit_on_github.png" /></p>
+<p>Your laptop does not know yet. After a <code>git fetch</code>, <code>git status</code> shows it:</p>
+<pre><code class="language-bash">git fetch
+git status -sb
+</code></pre>
+<pre><code class="language-text">## main...origin/main [behind 1]
+</code></pre>
+<h2>git pull brings it down</h2>
+<pre><code class="language-bash">git pull
+</code></pre>
+<pre><code class="language-text">From https://github.com/sam/git-learn-practice
+   c7e9a02..d41b6e8  main       -&gt; origin/main
+Updating c7e9a02..d41b6e8
+Fast-forward
+ notes.md | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 notes.md
+</code></pre>
+<p>The two <code>From ...</code> lines appear only if you had not fetched yet. If <code>git fetch</code> already downloaded the commit, <code>git pull</code> starts at <code>Updating ...</code>.</p>
+<p><strong>Fast-forward</strong> means your <code>main</code> only had to move forward to catch up. Nothing needed merging, so Git made no merge commit. <code>notes.md</code> is now in your folder.</p>
+<p><img alt="Before git pull, main is on c7e9a02 and origin/main is on d41b6e8. After git pull, main and origin/main are both on d41b6e8. The output shows Updating, Fast-forward and notes.md | 1 +." src="../../images/stage6/push_pull/02_pull.png" /></p>
+<p>Your commit hashes will differ from the ones in the pictures.</p>
+<h2>git push sends your work up</h2>
+<p>Make a commit on your laptop. Then check where you stand:</p>
+<pre><code class="language-bash">git status -sb
+</code></pre>
+<pre><code class="language-text">## main...origin/main [ahead 1]
+</code></pre>
+<p>Push it:</p>
+<pre><code class="language-bash">git push
+</code></pre>
+<pre><code class="language-text">To https://github.com/sam/git-learn-practice.git
+   d41b6e8..5af03c1  main -&gt; main
+</code></pre>
+<p><code>d41b6e8..5af03c1</code> says GitHub&rsquo;s <code>main</code> moved from the old commit to your new one. Open the repo on GitHub and your commit is in the history.</p>
+<p><img alt="Top: commits c7e9a02, d41b6e8 and 5af03c1, with origin/main on d41b6e8 and main on 5af03c1, and git status showing ahead 1. Bottom: after git push both origin/main and main are on 5af03c1 and nothing shows in brackets." src="../../images/stage6/push_pull/03_push.png" /></p>
+<h2>A good habit</h2>
+<p>Run <code>git pull</code> before you start work, and <code>git push</code> when you finish a piece of it. If you pull first, your push is almost always a simple fast-forward. When someone else pushed in between, the push fails. That is the next lesson.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Editing on GitHub and then on your laptop without pulling.</strong> Your laptop is now behind. Pull first.</li>
+<li><strong>Forgetting to commit before you push.</strong> <code>git push</code> sends commits, not files. If you see <code>Everything up-to-date</code> after editing a file, run <code>git add</code> and <code>git commit</code> first.</li>
+<li><strong>Pulling with uncommitted edits to the same file.</strong> Git refuses and asks you to commit or stash first. Commit your work, then pull.</li>
+<li><strong>Expecting <code>git push</code> to show your change at once on the web page you already had open.</strong> Reload the page.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

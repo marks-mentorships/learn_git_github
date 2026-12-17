@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: git push and git pull</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: git push and git pull</h1>
+<h2>Goal</h2>
+<p>Add a file on github.com and pull it down. Then commit a file on your laptop and push it up. Both commits end up on <code>origin/main</code> and your laptop is level with GitHub.</p>
+<h2>Before you start</h2>
+<p>This exercise uses your practice repo, not the course playground. Open a terminal tab (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab) and go there:</p>
+<pre><code class="language-bash">cd ~/git-learn-practice
+</code></pre>
+<h2>Steps</h2>
+<p><strong>1. Open the repo in your browser.</strong></p>
+<pre><code class="language-bash">gh browse
+</code></pre>
+<p>If no browser opens on WSL, run <code>gh browse --no-browser</code>, then paste the URL into your browser.</p>
+<p><strong>2. Create <code>notes.md</code> on GitHub.</strong> Click <strong>Add file</strong>, then <strong>Create new file</strong>. Name it <code>notes.md</code>. Type any text, for example <code>Notes from GitHub</code>. Click <strong>Commit changes&hellip;</strong>. Set the commit message to exactly <code>Add notes</code>, keep <strong>Commit directly to the main branch</strong>, and click <strong>Commit changes</strong>.</p>
+<p><strong>3. See that you are behind.</strong> Your laptop does not know about the commit yet.</p>
+<pre><code class="language-bash">git fetch
+git status -sb
+</code></pre>
+<pre><code>## main...origin/main [behind 1]
+</code></pre>
+<p><strong>4. Pull it.</strong> This is a fast-forward.</p>
+<pre><code class="language-bash">git pull
+ls
+</code></pre>
+<p>You should see <code>README.md</code> and <code>notes.md</code>.</p>
+<p><strong>5. Make a local commit.</strong></p>
+<pre><code class="language-bash">printf -- '- learn git\n' &gt; todo.md
+git add todo.md
+git commit -m &quot;Add todo list&quot;
+</code></pre>
+<p><strong>6. Push it.</strong></p>
+<pre><code class="language-bash">git push
+</code></pre>
+<p><strong>7. Check that you are level.</strong> Nothing should show in brackets.</p>
+<pre><code class="language-bash">git status -sb
+</code></pre>
+<p><strong>8.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li>GitHub&rsquo;s <code>main</code> has a commit named <code>Add notes</code>.</li>
+<li>GitHub&rsquo;s <code>main</code> has a commit named <code>Add todo list</code>.</li>
+<li><code>notes.md</code> and <code>todo.md</code> are both in your local <code>main</code>.</li>
+<li>Your local <code>main</code> and <code>origin/main</code> are level (ahead 0, behind 0).</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The verifier says <code>GitHub has no commit named Add notes.</code></td>
+<td>The commit message on GitHub must be exactly <code>Add notes</code>. Edit it by making a new commit, or create the file again with that message.</td>
+</tr>
+<tr>
+<td><code>notes.md</code> is missing locally</td>
+<td>You did not pull. Run <code>git pull</code> inside <code>~/git-learn-practice</code>.</td>
+</tr>
+<tr>
+<td><code>! [rejected] main -&gt; main (fetch first)</code></td>
+<td>GitHub has a commit you lack. Run <code>git pull</code>, then <code>git push</code>. The next exercise covers this.</td>
+</tr>
+<tr>
+<td><code>Everything up-to-date</code></td>
+<td>Your commit is missing. Run <code>git add todo.md</code> and <code>git commit -m "Add todo list"</code>.</td>
+</tr>
+<tr>
+<td><code>fatal: not a git repository</code></td>
+<td>Run <code>cd ~/git-learn-practice</code>.</td>
+</tr>
+<tr>
+<td>Your commit message on GitHub says <code>Create notes.md</code></td>
+<td>You did not change the default message. Change it in the dialog before you commit.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

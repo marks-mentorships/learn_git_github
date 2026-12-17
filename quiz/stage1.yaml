@@ -1,0 +1,139 @@
+topic: stage1
+questions:
+  - id: stage1_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `git init` create?"
+    options:
+      a: "A hidden `.git` folder right here"
+      b: "A backup copy of the project on GitHub"
+      c: "A new branch named `init` in the repo"
+      d: "A starter file called `.gitignore` here"
+    answer: a
+    explanation: |
+      `git init` makes the `.git` folder, which holds the history and settings. It touches nothing on GitHub and does not change your files.
+    related_item: git_init
+
+  - id: stage1_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You run `git status` in a new folder inside a cloned repo and it prints `On branch main`, although you never ran `git init`. Why?"
+    options:
+      a: "Git made a new repo for you the first time you ran any command"
+      b: "Git searches parent folders and found the outer repo's `.git`"
+      c: "Every folder on your computer counts as a repo by default"
+      d: "`git status` runs `git init` quietly when it finds no repo"
+    answer: b
+    explanation: |
+      Git looks for `.git` in the current folder, then each parent folder. `git rev-parse --show-toplevel` shows which repo it found.
+    related_item: git_init
+
+  - id: stage1_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which command makes Git save what is in the staging area as a new commit?"
+    options:
+      a: "`git add`"
+      b: "`git status`"
+      c: "`git push`"
+      d: "`git commit`"
+    answer: d
+    explanation: |
+      `git add` copies changes into the staging area. `git commit` turns the staged changes into a commit in the repository.
+    related_item: three_areas
+
+  - id: stage1_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "In `git status`, a file under `Changes not staged for commit` is in which state?"
+    options:
+      a: "Tracked and edited, but not staged yet"
+      b: "Staged, and it will go in the next commit"
+      c: "Untracked, so Git has never seen the file"
+      d: "Saved in the last commit with no new edits"
+    answer: a
+    explanation: |
+      That section lists tracked files whose working-tree content differs from the staging area. Run `git add <file>` to stage the edit.
+    related_item: three_areas
+
+  - id: stage1_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You run `git add notes.txt`, then edit `notes.txt` again, then run `git commit`. What does the commit contain?"
+    options:
+      a: "The file as it is now, with the second edit"
+      b: "Nothing, because the file changed after `git add`"
+      c: "The file as it was when you ran `git add`"
+      d: "Both versions of the file"
+    answer: c
+    explanation: |
+      A commit holds what is in the staging area. The second edit is still only in the working tree. Run `git add notes.txt` again to include it.
+    related_item: three_areas
+
+  - id: stage1_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why run `git status` before `git add .`?"
+    options:
+      a: "`git add .` refuses to run until you have run `git status`"
+      b: "`git status` stages every changed file for you, to save time"
+      c: "It stages everything, so you check for private files first"
+      d: "`git add .` only works in a repo that has no commits yet"
+    answer: c
+    explanation: |
+      The dot means "everything here". Notes, logs and secrets get committed by accident when you do not look first.
+    related_item: add_commit
+
+  - id: stage1_07
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which commit subject follows the usual style?"
+    options:
+      a: "fixed stuff"
+      b: "Fix tax rounding on invoices"
+      c: "Fixed the tax bug!!!"
+      d: "changes to the invoice code that round tax per item"
+    answer: b
+    explanation: |
+      Use the imperative mood, a capital letter, no full stop, and say what changed. Keep it near 50 characters.
+    related_item: commit_messages
+
+  - id: stage1_08
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A commit message needs a blank line between the subject and the body."
+    options:
+      a: "True"
+      b: "False"
+    answer: a
+    explanation: |
+      Git and GitHub use the blank line to tell the subject from the body. Without it, the whole text counts as the subject.
+    related_item: commit_messages
+
+  - id: stage1_09
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`.env` was committed last week. You add `.env` to `.gitignore` today. What happens?"
+    options:
+      a: "Git deletes `.env` from every old commit in the history"
+      b: "Git stops tracking `.env` and deletes your copy of it"
+      c: "Git still tracks `.env`, so its changes still show up"
+      d: "Git warns you on each commit, then skips the file"
+    answer: c
+    explanation: |
+      `.gitignore` only affects untracked files. Run `git rm --cached .env` and commit to stop tracking it. The old commits still contain the file, so change the secret if it was real.
+    related_item: ignore_files
+
+  - id: stage1_10
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Which command tells you which `.gitignore` line ignores `debug.log`?"
+    options:
+      a: "`git status --why debug.log`"
+      b: "`git ignore --explain debug.log`"
+      c: "`git log debug.log`"
+      d: "`git check-ignore -v debug.log`"
+    answer: d
+    explanation: |
+      `git check-ignore -v` prints the file, line number and pattern that matched, for example `.gitignore:2:*.log	debug.log`.
+    related_item: ignore_files

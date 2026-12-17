@@ -1,0 +1,167 @@
+topic: stage2
+questions:
+  - id: stage2_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `git log --oneline -n 3` print?"
+    options:
+      a: "Every commit, with three lines each"
+      b: "The 3 newest commits, one line each"
+      c: "The 3 oldest commits, one line each"
+      d: "Three lines about the current branch"
+    answer: b
+    explanation: |
+      `--oneline` gives one line per commit (short hash and subject). `-n 3` stops after 3 commits. `git log` lists the newest first, so these are the 3 newest.
+    related_item: log_search
+
+  - id: stage2_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Which command lists only the commits that changed `prices.csv`?"
+    options:
+      a: "`git log --file prices.csv`"
+      b: "`git log --grep=prices.csv`"
+      c: "`git log -- prices.csv`"
+      d: "`git log --only prices.csv`"
+    answer: c
+    explanation: |
+      Two dashes end the flags, and the path after them limits the log to commits that touched that file. `--grep` searches commit messages, not file names. The other two flags do not exist.
+    related_item: log_search
+
+  - id: stage2_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A commit message says \"Round tax to two decimals\", but `git log --grep=Tax` prints nothing. Why?"
+    options:
+      a: "`--grep` only searches the newest ten commits in the log"
+      b: "`--grep` needs `--author` before it will search anything"
+      c: "Git hides commits that are older than one week by default"
+      d: "The search is case-sensitive: `Tax` does not match `tax`"
+    answer: d
+    explanation: |
+      The match is case-sensitive by default. Use `--grep=tax` or add `-i` to ignore case.
+    related_item: log_search
+
+  - id: stage2_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "In `git log --format=\"%h %an: %s\"`, what does `%s` print?"
+    options:
+      a: "The abbreviated hash of every commit"
+      b: "The author name of each commit"
+      c: "The subject line of the message"
+      d: "The commit date in a short format"
+    answer: c
+    explanation: |
+      `%h` is the short hash, `%an` is the author name and `%s` is the subject. `git log --format=%s` alone prints just the subjects.
+    related_item: log_search
+
+  - id: stage2_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You edited a file and have not run `git add`. What does `git diff` compare?"
+    options:
+      a: "The last commit with the commit before it"
+      b: "The working tree with the staging area"
+      c: "The staging area with the last commit"
+      d: "Your computer with GitHub"
+    answer: b
+    explanation: |
+      Plain `git diff` shows changes that are not staged yet. `git diff --staged` compares the staging area with the last commit.
+    related_item: diff_changes
+
+  - id: stage2_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You ran `git add tax.py`, and now `git diff` prints nothing for that file. Where is the change?"
+    options:
+      a: "In the staging area; `git diff --staged` shows it"
+      b: "Gone, because `git add` already saved it as a commit"
+      c: "Still unstaged, so `git diff` must be broken here"
+      d: "In a hidden commit that `git log` can show you"
+    answer: a
+    explanation: |
+      `git add` copies the change to the staging area. `git diff` only shows what is not staged, so the file looks clean. `git diff --staged` shows what the next commit will hold.
+    related_item: diff_changes
+
+  - id: stage2_07
+    difficulty: easy
+    type: multiple_choice
+    prompt: "In a diff hunk, what does a line that starts with `-` mean?"
+    options:
+      a: "The line is a comment that Git left out of the file"
+      b: "The line was added to the new version of the file"
+      c: "The line is unchanged and shown only as context"
+      d: "The line was removed from the old version"
+    answer: d
+    explanation: |
+      `-` marks a line that was in the old version and is gone. `+` marks an added line. A line that starts with a space is unchanged context.
+    related_item: diff_changes
+
+  - id: stage2_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`git diff --name-only` prints the changed lines of each file."
+    options:
+      a: "True"
+      b: "False"
+    answer: b
+    explanation: |
+      `--name-only` prints only the file names. Use `git diff` for the lines and `--stat` for a count of changed lines per file.
+    related_item: diff_changes
+
+  - id: stage2_09
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Which command shows who last changed each line of `cart.py`?"
+    options:
+      a: "`git log -1 -- cart.py`"
+      b: "`git diff cart.py`"
+      c: "`git blame cart.py`"
+      d: "`git status cart.py`"
+    answer: c
+    explanation: |
+      `git blame` tags every line with the commit and author that last changed it. `git log -1 -- cart.py` names only the last person to touch the file, who may not have written the line you care about.
+    related_item: blame_show
+
+  - id: stage2_10
+    difficulty: easy
+    type: multiple_choice
+    prompt: "`git blame` shows the hash `32a402af` on a line. Which command opens that whole commit?"
+    options:
+      a: "`git show 32a402af`"
+      b: "`git open 32a402af`"
+      c: "`git blame 32a402af`"
+      d: "`git diff 32a402af`"
+    answer: a
+    explanation: |
+      `git show <hash>` prints the author, date, message and the lines the commit changed. `git open` does not exist, and `git diff` with one hash compares it with your working tree.
+    related_item: blame_show
+
+  - id: stage2_11
+    difficulty: easy
+    type: multiple_choice
+    prompt: "In `git log --oneline --graph --all`, what does `(HEAD -> main)` mean?"
+    options:
+      a: "The newest commit that exists on GitHub"
+      b: "You are on the branch main, at this commit"
+      c: "The commit was copied here from the main branch"
+      d: "A merge that has been started but not finished"
+    answer: b
+    explanation: |
+      `HEAD` marks where you are now. `HEAD -> main` says you are on the branch `main`, and the label sits on its newest commit.
+    related_item: read_the_graph
+
+  - id: stage2_12
+    difficulty: medium
+    type: multiple_choice
+    prompt: "How many parents does a merge commit have?"
+    options:
+      a: "None, merge commits start a new history"
+      b: "One, the same as every other commit"
+      c: "Three or more, one for each branch in the repo"
+      d: "Two, one for each line of work it joined"
+    answer: d
+    explanation: |
+      An ordinary commit has one parent. A merge commit joins two lines of work, so it has two: the branch you were on and the branch you merged in.
+    related_item: read_the_graph

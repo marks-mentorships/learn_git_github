@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Search the history</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Search the history</h1>
+<h2>Goal</h2>
+<p>A small shop project has 12 commits by four people. Answer one question with <code>git log</code>: <strong>What is the subject of the commit by Mei that mentions tax?</strong> Write the subject into an answer file.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong>:</p>
+<ul>
+<li><strong>Mac:</strong> <strong>Cmd + T</strong>.</li>
+<li><strong>Windows (WSL):</strong> <strong>Ctrl + Shift + D</strong>, which duplicates your <strong>Ubuntu</strong> tab.</li>
+</ul>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/log_search
+</code></pre>
+<p>If you break the playground, press <code>x</code> in the course window for a fresh copy.</p>
+<h2>Steps</h2>
+<p><strong>1. See the whole history in short form.</strong></p>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<p>Count the commits. There are 12. If the screen shows <code>:</code> at the bottom, press <code>q</code>.</p>
+<p><strong>2. Warm up: who last changed <code>prices.csv</code>?</strong> This answer is not checked.</p>
+<pre><code class="language-bash">git log -n 1 --format=&quot;%an&quot; -- prices.csv
+</code></pre>
+<p><strong>3. List only Mei&rsquo;s commits.</strong></p>
+<pre><code class="language-bash">git log --oneline --author=Mei
+</code></pre>
+<p>You see 3 commits. Only one is about tax.</p>
+<p><strong>4. Add the second filter.</strong> Use both flags in one command:</p>
+<pre><code class="language-bash">git log --oneline --author=Mei --grep=tax
+</code></pre>
+<p>One commit is left. Print only its subject, so you can copy it exactly:</p>
+<pre><code class="language-bash">git log --author=Mei --grep=tax --format=%s
+</code></pre>
+<p><strong>5. Write the subject into the answer file.</strong> Go to the course folder first. Replace <code>THE-SUBJECT</code> with the line from step 4, keeping the quotes:</p>
+<pre><code class="language-bash">cd ~/learn_git_github
+echo &quot;THE-SUBJECT&quot; &gt; answers/log_search.txt
+</code></pre>
+<p><strong>6.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>answers/log_search.txt</code> holds the exact subject of Mei&rsquo;s commit about tax. Write the subject only, not the hash and not the author.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The terminal looks stuck</td>
+<td>You are in the pager. Press <code>q</code>.</td>
+</tr>
+<tr>
+<td><code>answer does not match yet</code></td>
+<td>Copy the subject exactly, with the same capital letters and no extra text. Run step 4&rsquo;s <code>--format=%s</code> command again.</td>
+</tr>
+<tr>
+<td><code>answers/log_search.txt not found</code></td>
+<td>Run the <code>echo</code> command from <code>~/learn_git_github</code>, not from the playground folder.</td>
+</tr>
+<tr>
+<td>Several commits match <code>--grep=tax</code></td>
+<td>Add <code>--author=Mei</code>. Both flags together keep only commits that match both.</td>
+</tr>
+<tr>
+<td><code>fatal: not a git repository</code></td>
+<td>You are in the wrong folder. Run <code>cd ~/learn_git_github/playground/log_search</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

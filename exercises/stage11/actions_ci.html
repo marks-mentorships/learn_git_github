@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: Add a CI workflow</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: Add a CI workflow</h1>
+<h2>Goal</h2>
+<p>Add <code>.github/workflows/ci.yml</code> to <code>git-learn-practice</code>. It runs on every push and checks that <code>README.md</code> and <code>CONTRIBUTING.md</code> exist. Push it to <code>main</code> and wait for a green tick.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab). This exercise uses your practice repo, not the playground:</p>
+<pre><code class="language-bash">cd ~/git-learn-practice
+</code></pre>
+<p>Inside this folder, <code>gh</code> talks to your practice repo by itself. There is no seeded folder, so <code>x</code> has nothing to reset.</p>
+<h2>Steps</h2>
+<p><strong>1. Start from an up-to-date <code>main</code>.</strong></p>
+<pre><code class="language-bash">git switch main
+git pull
+</code></pre>
+<p><strong>2. Make the workflow folder.</strong></p>
+<pre><code class="language-bash">mkdir -p .github/workflows
+</code></pre>
+<p><strong>3. Write the workflow.</strong> Paste the whole block. The spaces matter.</p>
+<pre><code class="language-bash">cat &gt; .github/workflows/ci.yml &lt;&lt;'EOF'
+name: CI
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check files
+        run: |
+          test -f README.md
+          test -f CONTRIBUTING.md
+EOF
+</code></pre>
+<p><strong>4. Commit and push.</strong></p>
+<pre><code class="language-bash">git add .github/workflows/ci.yml
+git commit -m &quot;Add CI workflow&quot;
+git push
+</code></pre>
+<p><strong>5. Watch the run.</strong> Wait a few seconds after the push, then run:</p>
+<pre><code class="language-bash">gh run watch
+</code></pre>
+<p>Pick the top run with the arrow keys and press <strong>Enter</strong>. It ends with a tick when the run passes.</p>
+<p><strong>6. Check the list.</strong></p>
+<pre><code class="language-bash">gh run list --limit 3
+</code></pre>
+<p>The top row should show a tick, the workflow <code>CI</code> and the branch <code>main</code>.</p>
+<p><strong>7.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>.github/workflows/ci.yml</code> exists in <code>~/git-learn-practice</code>.</li>
+<li>The newest run of <code>ci.yml</code> on <code>main</code>, in your <code>git-learn-practice</code> repo on GitHub, ended with the result <code>success</code>.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gh run list</code> prints nothing</td>
+<td>Wait ten seconds and try again. If it is still empty, check that the file is at <code>.github/workflows/ci.yml</code> and that you ran <code>git push</code>.</td>
+</tr>
+<tr>
+<td>The run shows <code>X</code></td>
+<td>Run <code>gh run view --log-failed</code> and read the last line. If the failing command is <code>test -f CONTRIBUTING.md</code>, that file is not on <code>main</code>: finish the <code>close_issue</code> exercise and run <code>git pull</code>.</td>
+</tr>
+<tr>
+<td>The run fails at once with a &ldquo;workflow file issue&rdquo;</td>
+<td>A tab or a wrong indent in the YAML. Compare the file with step 3, fix it, and push again.</td>
+</tr>
+<tr>
+<td><code>refusing to allow an OAuth App to create or update workflow</code></td>
+<td>Run <code>gh auth refresh -s workflow</code>, then <code>git push</code> again.</td>
+</tr>
+<tr>
+<td>The verifier says <code>The newest ci.yml run on main has not passed.</code> and <code>gh run list</code> prints nothing</td>
+<td>The run does not exist yet, or it is not on <code>main</code>. Run <code>git branch --show-current</code> and <code>git push origin main</code>.</td>
+</tr>
+<tr>
+<td>The verifier says <code>The newest ci.yml run on main has not passed.</code> and <code>gh run list</code> shows a <code>*</code></td>
+<td>The run is still going. Wait until <code>gh run list</code> shows a tick, then press <code>v</code>.</td>
+</tr>
+<tr>
+<td>The verifier says <code>Save the workflow as .github/workflows/ci.yml inside ~/git-learn-practice.</code></td>
+<td>The file is missing or in the wrong place. Check it with <code>ls ~/git-learn-practice/.github/workflows</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

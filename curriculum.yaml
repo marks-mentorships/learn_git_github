@@ -1,0 +1,531 @@
+# curriculum.yaml: every lesson and exercise in the git-learn course.
+#
+# Item ids are descriptive (no numeric prefix), so reordering means moving lines.
+# Item format, check rules and the practice-repo contract: see CLAUDE.md.
+# Each exercise's `# check:` comment says what its shell_checks must prove.
+
+stages:
+  - id: stage_0_setup
+    title: "Stage 0 — Setup"
+    items:
+      - id: welcome
+        title: "Welcome to Git and GitHub"
+        type: lesson
+        file: lessons/stage0/welcome.html
+
+      - id: git_on_mac
+        title: "Git on your Mac"
+        type: lesson
+        platform: mac
+        file: lessons/stage0/git_on_mac.html
+
+      - id: git_on_wsl
+        title: "Git on Windows (WSL)"
+        type: lesson
+        platform: wsl
+        file: lessons/stage0/git_on_wsl.html
+
+      - id: ready_check
+        title: "Ready check"
+        type: exercise
+        lesson:   lessons/stage0/ready_check.html
+        exercise: exercises/stage0/ready_check.html
+        hints:    hints/stage0/ready_check.md
+        verifier: shell
+        quiz: quiz/stage0.yaml
+        # check: git >= 2.34; global user.name, user.email, core.editor set; init.defaultBranch is main; pull.rebase is false; `gh auth status` logged in
+        shell_checks:
+          rules: []
+
+  - id: stage_1_first_repo
+    title: "Stage 1 — First repo"
+    items:
+      - id: git_init
+        title: "git init and git status"
+        type: exercise
+        lesson:   lessons/stage1/git_init.html
+        exercise: exercises/stage1/git_init.html
+        hints:    hints/stage1/git_init.md
+        verifier: shell
+        # check: playground/git_init is its own repo (rev-parse --show-toplevel ends in playground/git_init) on branch main
+        shell_checks:
+          rules: []
+
+      - id: three_areas
+        title: "Working tree, staging area, repository"
+        type: lesson
+        file: lessons/stage1/three_areas.html
+
+      - id: add_commit
+        title: "git add and git commit"
+        type: exercise
+        lesson:   lessons/stage1/add_commit.html
+        exercise: exercises/stage1/add_commit.html
+        hints:    hints/stage1/add_commit.md
+        verifier: shell
+        # check: two commits with the exercise's exact messages, the right files in each, working tree clean
+        shell_checks:
+          rules: []
+
+      - id: commit_messages
+        title: "Writing good commit messages"
+        type: lesson
+        file: lessons/stage1/commit_messages.html
+
+      - id: ignore_files
+        title: ".gitignore"
+        type: exercise
+        lesson:   lessons/stage1/ignore_files.html
+        exercise: exercises/stage1/ignore_files.html
+        hints:    hints/stage1/ignore_files.md
+        verifier: shell
+        quiz: quiz/stage1.yaml
+        # check: a committed .gitignore; secrets/logs/build output ignored (check-ignore); only source files tracked
+        shell_checks:
+          rules: []
+
+  - id: stage_2_history
+    title: "Stage 2 — History"
+    items:
+      - id: log_search
+        title: "git log: search the history"
+        type: exercise
+        lesson:   lessons/stage2/log_search.html
+        exercise: exercises/stage2/log_search.html
+        hints:    hints/stage2/log_search.md
+        verifier: shell
+        # check: answer_equals: a name or commit subject found with log --author/--grep/-- path
+        shell_checks:
+          rules: []
+
+      - id: diff_changes
+        title: "git diff: see what changed"
+        type: exercise
+        lesson:   lessons/stage2/diff_changes.html
+        exercise: exercises/stage2/diff_changes.html
+        hints:    hints/stage2/diff_changes.md
+        verifier: shell
+        # check: only the intended file staged (diff --cached --name-only), the other change still unstaged
+        shell_checks:
+          rules: []
+
+      - id: blame_show
+        title: "git blame and git show"
+        type: exercise
+        lesson:   lessons/stage2/blame_show.html
+        exercise: exercises/stage2/blame_show.html
+        hints:    hints/stage2/blame_show.md
+        verifier: shell
+        # check: answer_equals: who wrote the line / which commit subject changed it
+        shell_checks:
+          rules: []
+
+      - id: read_the_graph
+        title: "Reading the history graph"
+        type: lesson
+        file: lessons/stage2/read_the_graph.html
+        quiz: quiz/stage2.yaml
+
+  - id: stage_3_undo
+    title: "Stage 3 — Undo"
+    items:
+      - id: restore_files
+        title: "git restore"
+        type: exercise
+        lesson:   lessons/stage3/restore_files.html
+        exercise: exercises/stage3/restore_files.html
+        hints:    hints/stage3/restore_files.md
+        verifier: shell
+        # check: one file's edits discarded, another file unstaged but its edits kept
+        shell_checks:
+          rules: []
+
+      - id: amend_commit
+        title: "git commit --amend"
+        type: exercise
+        lesson:   lessons/stage3/amend_commit.html
+        exercise: exercises/stage3/amend_commit.html
+        hints:    hints/stage3/amend_commit.md
+        verifier: shell
+        # check: last commit has the fixed message and includes the forgotten file; commit count unchanged
+        shell_checks:
+          rules: []
+
+      - id: reset_commits
+        title: "git reset: soft, mixed, hard"
+        type: exercise
+        lesson:   lessons/stage3/reset_commits.html
+        exercise: exercises/stage3/reset_commits.html
+        hints:    hints/stage3/reset_commits.md
+        verifier: shell
+        # check: branch moved back to the named commit; the bad commits gone from the branch; required work kept or dropped as asked
+        shell_checks:
+          rules: []
+
+      - id: revert_commit
+        title: "git revert"
+        type: exercise
+        lesson:   lessons/stage3/revert_commit.html
+        exercise: exercises/stage3/revert_commit.html
+        hints:    hints/stage3/revert_commit.md
+        verifier: shell
+        # check: a new revert commit undoes the named commit; history not rewritten (old commits still there)
+        shell_checks:
+          rules: []
+
+      - id: which_undo
+        title: "Which undo do I need?"
+        type: lesson
+        file: lessons/stage3/which_undo.html
+        quiz: quiz/stage3.yaml
+
+  - id: stage_4_branches
+    title: "Stage 4 — Branches"
+    items:
+      - id: what_is_a_branch
+        title: "What a branch is"
+        type: lesson
+        file: lessons/stage4/what_is_a_branch.html
+
+      - id: branch_switch
+        title: "git branch and git switch"
+        type: exercise
+        lesson:   lessons/stage4/branch_switch.html
+        exercise: exercises/stage4/branch_switch.html
+        hints:    hints/stage4/branch_switch.md
+        verifier: shell
+        # check: branch exists with the new commit; main unchanged
+        shell_checks:
+          rules: []
+
+      - id: merge_fast_forward
+        title: "Fast-forward merge"
+        type: exercise
+        lesson:   lessons/stage4/merge_fast_forward.html
+        exercise: exercises/stage4/merge_fast_forward.html
+        hints:    hints/stage4/merge_fast_forward.md
+        verifier: shell
+        # check: main points at the feature tip; no merge commit
+        shell_checks:
+          rules: []
+
+      - id: merge_three_way
+        title: "Merge commits"
+        type: exercise
+        lesson:   lessons/stage4/merge_three_way.html
+        exercise: exercises/stage4/merge_three_way.html
+        hints:    hints/stage4/merge_three_way.md
+        verifier: shell
+        # check: main has a merge commit with two parents containing both branches' work
+        shell_checks:
+          rules: []
+
+      - id: tidy_branches
+        title: "Cleaning up branches"
+        type: exercise
+        lesson:   lessons/stage4/tidy_branches.html
+        exercise: exercises/stage4/tidy_branches.html
+        hints:    hints/stage4/tidy_branches.md
+        verifier: shell
+        quiz: quiz/stage4.yaml
+        # check: merged branches deleted; unmerged branch kept
+        shell_checks:
+          rules: []
+
+  - id: stage_5_conflicts
+    title: "Stage 5 — Merge conflicts"
+    items:
+      - id: why_conflicts
+        title: "Why conflicts happen"
+        type: lesson
+        file: lessons/stage5/why_conflicts.html
+
+      - id: resolve_conflict
+        title: "Resolve a conflict"
+        type: exercise
+        lesson:   lessons/stage5/resolve_conflict.html
+        exercise: exercises/stage5/resolve_conflict.html
+        hints:    hints/stage5/resolve_conflict.md
+        verifier: shell
+        # check: merge completed (merge commit, no MERGE_HEAD), no conflict markers, file has the required final content
+        shell_checks:
+          rules: []
+
+      - id: ours_theirs
+        title: "Ours, theirs and --abort"
+        type: exercise
+        lesson:   lessons/stage5/ours_theirs.html
+        exercise: exercises/stage5/ours_theirs.html
+        hints:    hints/stage5/ours_theirs.md
+        verifier: shell
+        quiz: quiz/stage5.yaml
+        # check: multi-file conflict resolved: one file kept from ours, one from theirs; merge committed
+        shell_checks:
+          rules: []
+
+  - id: stage_6_remotes
+    title: "Stage 6 — Remotes and GitHub"
+    items:
+      - id: remotes_explained
+        title: "Remotes, origin and fetch"
+        type: lesson
+        file: lessons/stage6/remotes_explained.html
+
+      - id: local_remote
+        title: "Push and pull with a local remote"
+        type: exercise
+        lesson:   lessons/stage6/local_remote.html
+        exercise: exercises/stage6/local_remote.html
+        hints:    hints/stage6/local_remote.md
+        verifier: shell
+        # check: offline: the bare repo in playground/local_remote has the learner's commit and the teammate's commit is pulled into the learner's clone
+        shell_checks:
+          rules: []
+
+      - id: practice_repo
+        title: "Your practice repo on GitHub"
+        type: exercise
+        lesson:   lessons/stage6/practice_repo.html
+        exercise: exercises/stage6/practice_repo.html
+        hints:    hints/stage6/practice_repo.md
+        verifier: shell
+        # check: GH: practice-repo contract row practice_repo
+        shell_checks:
+          rules: []
+
+      - id: push_pull
+        title: "git push and git pull"
+        type: exercise
+        lesson:   lessons/stage6/push_pull.html
+        exercise: exercises/stage6/push_pull.html
+        hints:    hints/stage6/push_pull.md
+        verifier: shell
+        # check: GH: practice-repo contract row push_pull
+        shell_checks:
+          rules: []
+
+      - id: rejected_push
+        title: "When a push is rejected"
+        type: exercise
+        lesson:   lessons/stage6/rejected_push.html
+        exercise: exercises/stage6/rejected_push.html
+        hints:    hints/stage6/rejected_push.md
+        verifier: shell
+        quiz: quiz/stage6.yaml
+        # check: GH: practice-repo contract row rejected_push
+        shell_checks:
+          rules: []
+
+  - id: stage_7_pull_requests
+    title: "Stage 7 — Pull requests"
+    items:
+      - id: github_flow
+        title: "The GitHub flow"
+        type: lesson
+        file: lessons/stage7/github_flow.html
+
+      - id: first_pr
+        title: "Open a pull request"
+        type: exercise
+        lesson:   lessons/stage7/first_pr.html
+        exercise: exercises/stage7/first_pr.html
+        hints:    hints/stage7/first_pr.md
+        verifier: shell
+        # check: GH: practice-repo contract row first_pr
+        shell_checks:
+          rules: []
+
+      - id: merge_pr
+        title: "Merge a pull request"
+        type: exercise
+        lesson:   lessons/stage7/merge_pr.html
+        exercise: exercises/stage7/merge_pr.html
+        hints:    hints/stage7/merge_pr.md
+        verifier: shell
+        # check: GH: practice-repo contract row merge_pr
+        shell_checks:
+          rules: []
+
+      - id: close_issue
+        title: "Close an issue with a PR"
+        type: exercise
+        lesson:   lessons/stage7/close_issue.html
+        exercise: exercises/stage7/close_issue.html
+        hints:    hints/stage7/close_issue.md
+        verifier: shell
+        # check: GH: practice-repo contract row close_issue
+        shell_checks:
+          rules: []
+
+      - id: merge_buttons
+        title: "Merge, squash or rebase?"
+        type: lesson
+        file: lessons/stage7/merge_buttons.html
+        quiz: quiz/stage7.yaml
+
+  - id: stage_8_clean_history
+    title: "Stage 8 — Clean history"
+    items:
+      - id: stash_work
+        title: "git stash"
+        type: exercise
+        lesson:   lessons/stage8/stash_work.html
+        exercise: exercises/stage8/stash_work.html
+        hints:    hints/stage8/stash_work.md
+        verifier: shell
+        # check: fix committed on main; work in progress restored on the feature branch; stash list empty
+        shell_checks:
+          rules: []
+
+      - id: rebase_branch
+        title: "git rebase"
+        type: exercise
+        lesson:   lessons/stage8/rebase_branch.html
+        exercise: exercises/stage8/rebase_branch.html
+        hints:    hints/stage8/rebase_branch.md
+        verifier: shell
+        # check: feature branch rebased onto main: main tip is an ancestor, no merge commits, feature commits kept
+        shell_checks:
+          rules: []
+
+      - id: squash_commits
+        title: "Squash with interactive rebase"
+        type: exercise
+        lesson:   lessons/stage8/squash_commits.html
+        exercise: exercises/stage8/squash_commits.html
+        hints:    hints/stage8/squash_commits.md
+        verifier: shell
+        # check: the wip commits are one commit with the exact message; content unchanged
+        shell_checks:
+          rules: []
+
+      - id: cherry_pick
+        title: "git cherry-pick"
+        type: exercise
+        lesson:   lessons/stage8/cherry_pick.html
+        exercise: exercises/stage8/cherry_pick.html
+        hints:    hints/stage8/cherry_pick.md
+        verifier: shell
+        # check: main contains the fix commit's change as a new non-merge commit; the rest of the other branch not on main
+        shell_checks:
+          rules: []
+
+      - id: rewrite_rules
+        title: "Rewriting history safely"
+        type: lesson
+        file: lessons/stage8/rewrite_rules.html
+        quiz: quiz/stage8.yaml
+
+  - id: stage_9_rescue
+    title: "Stage 9 — Rescue"
+    items:
+      - id: reflog_rescue
+        title: "git reflog to the rescue"
+        type: exercise
+        lesson:   lessons/stage9/reflog_rescue.html
+        exercise: exercises/stage9/reflog_rescue.html
+        hints:    hints/stage9/reflog_rescue.md
+        verifier: shell
+        # check: branch `rescue` points at the lost commit found in the reflog
+        shell_checks:
+          rules: []
+
+      - id: bisect_bug
+        title: "git bisect"
+        type: exercise
+        lesson:   lessons/stage9/bisect_bug.html
+        exercise: exercises/stage9/bisect_bug.html
+        hints:    hints/stage9/bisect_bug.md
+        verifier: shell
+        # check: answer_equals: subject of the first bad commit; bisect finished (no BISECT_LOG)
+        shell_checks:
+          rules: []
+
+      - id: detached_head
+        title: "Detached HEAD"
+        type: lesson
+        file: lessons/stage9/detached_head.html
+
+      - id: tag_versions
+        title: "Tags"
+        type: exercise
+        lesson:   lessons/stage9/tag_versions.html
+        exercise: exercises/stage9/tag_versions.html
+        hints:    hints/stage9/tag_versions.md
+        verifier: shell
+        quiz: quiz/stage9.yaml
+        # check: annotated tag v1.0.0 on the named commit (cat-file -t is tag), lightweight tags explained
+        shell_checks:
+          rules: []
+
+  - id: stage_10_power_tools
+    title: "Stage 10 — Power tools"
+    items:
+      - id: git_aliases
+        title: "Git aliases and handy config"
+        type: exercise
+        lesson:   lessons/stage10/git_aliases.html
+        exercise: exercises/stage10/git_aliases.html
+        hints:    hints/stage10/git_aliases.md
+        verifier: shell
+        # check: global alias.lg (log --oneline --graph --all) and alias.st set
+        shell_checks:
+          rules: []
+
+      - id: worktrees
+        title: "git worktree"
+        type: exercise
+        lesson:   lessons/stage10/worktrees.html
+        exercise: exercises/stage10/worktrees.html
+        hints:    hints/stage10/worktrees.md
+        verifier: shell
+        # check: a worktree for branch hotfix at playground/worktrees/hotfix with the fix committed there
+        shell_checks:
+          rules: []
+
+      - id: branch_in_prompt
+        title: "Show the branch in your prompt"
+        type: lesson
+        file: lessons/stage10/branch_in_prompt.html
+
+      - id: git_guis
+        title: "VS Code and lazygit"
+        type: lesson
+        file: lessons/stage10/git_guis.html
+        quiz: quiz/stage10.yaml
+
+  - id: stage_11_github_more
+    title: "Stage 11 — More GitHub"
+    items:
+      - id: actions_ci
+        title: "GitHub Actions CI"
+        type: exercise
+        lesson:   lessons/stage11/actions_ci.html
+        exercise: exercises/stage11/actions_ci.html
+        hints:    hints/stage11/actions_ci.md
+        verifier: shell
+        # check: GH: practice-repo contract row actions_ci
+        shell_checks:
+          rules: []
+
+      - id: releases
+        title: "Tags and releases on GitHub"
+        type: exercise
+        lesson:   lessons/stage11/releases.html
+        exercise: exercises/stage11/releases.html
+        hints:    hints/stage11/releases.md
+        verifier: shell
+        # check: GH: practice-repo contract row releases
+        shell_checks:
+          rules: []
+
+      - id: branch_protection
+        title: "Branch protection and rulesets"
+        type: lesson
+        file: lessons/stage11/branch_protection.html
+
+      - id: forks_upstream
+        title: "Forks and upstream"
+        type: lesson
+        file: lessons/stage11/forks_upstream.html
+        quiz: quiz/stage11.yaml

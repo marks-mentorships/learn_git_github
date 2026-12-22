@@ -10,7 +10,7 @@ import pytest
 import yaml
 
 from build_lessons import render
-from quiz.loader import _load_topic_at
+from learn_engine.quiz import load_topic
 
 ROOT = Path(__file__).resolve().parent.parent
 STAGES = yaml.safe_load((ROOT / "curriculum.yaml").read_text())["stages"]
@@ -55,20 +55,18 @@ QUIZZED = [i for i in ITEMS if i.get("quiz")]
 
 @pytest.mark.parametrize("item", QUIZZED, ids=[i["id"] for i in QUIZZED])
 def test_quiz(item):
-    topic = _load_topic_at(ROOT / item["quiz"], item["id"])
-    assert topic, f"missing {item['quiz']}"
+    topic = load_topic(ROOT / item["quiz"])
     assert 8 <= len(topic.questions) <= 12, f"{item['quiz']} has {len(topic.questions)} questions, want 8-12"
     letters, longest, multi = set(), [], 0
     for q in topic.questions:
         assert q.related_item in IDS, f"{q.id}: related_item {q.related_item!r} is not an item id"
-        if q.type == "multiple_choice":
-            assert q.answer in q.options, f"{q.id}: answer {q.answer!r} is not an option"
-            if len(q.options) > 2:
-                letters.add(q.answer)
-                multi += 1
-                lens = {k: len(str(v)) for k, v in q.options.items()}
-                if all(lens[q.answer] > n for k, n in lens.items() if k != q.answer):
-                    longest.append(q.id)
+        assert q.answer in q.options, f"{q.id}: answer {q.answer!r} is not an option"
+        if len(q.options) > 2:  # not True/False
+            letters.add(q.answer)
+            multi += 1
+            lens = {k: len(v) for k, v in q.options.items()}
+            if all(lens[q.answer] > n for k, n in lens.items() if k != q.answer):
+                longest.append(q.id)
     assert len(letters) > 1 or not letters, f"{item['quiz']}: every answer is {letters}, vary the letter"
     # the right option being the longest is a tell; allow it about as often as chance would
     assert len(longest) <= multi // 4, f"{item['quiz']}: right option is the longest in {longest}, even out the lengths"

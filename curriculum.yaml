@@ -4,6 +4,11 @@
 # Item format, check rules and the practice-repo contract: see CLAUDE.md.
 # Each exercise's `# check:` comment says what its shell_checks must prove.
 
+requires:  # read by `git-learn doctor`
+  python: "3.11"
+  uv: true
+  commands: [git, gh]
+
 stages:
   - id: stage_0_setup
     title: "Stage 0 — Setup"

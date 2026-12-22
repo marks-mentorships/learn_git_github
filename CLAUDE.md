@@ -2,7 +2,18 @@
 
 An interactive, rustlings-style CLI course for Git and GitHub (`git-learn`). It runs on **Mac** (zsh) and on **Windows through WSL** (Ubuntu, bash). Learners have finished [learn_terminal](https://github.com/marks-mentorships/learn_terminal). That course already covers `cd`/`ls`, `git config user.name/email`, SSH keys and `gh auth login`, so do not teach those again; link back when needed.
 
-The engine (`cli/`, `verifier/`, `quiz/`) is copied from learn_terminal. The course clone lives at `~/learn_git_github`. Learners do exercises in a second terminal tab inside `playground/<id>/`.
+The CLI comes from the shared engine, [learn_engine](https://github.com/marks-mentorships/learn_engine), a git dependency pinned to a tag. This repo holds only the content, its own verifier (`verifier/shell.py`) and the settings in `cli/main.py`. Words are defined in [GLOSSARY.md](GLOSSARY.md). The course clone lives at `~/learn_git_github`. Learners do exercises in a second terminal tab inside `playground/<id>/`.
+
+## The engine
+
+Lessons, keys, quizzes, progress, `reset`, `lint`, `doctor` and `certificate` live in learn_engine, so fix or change them there, not here. `run()` in `cli/main.py` passes this course's settings; the engine README explains each one. `requires:` at the top of `curriculum.yaml` is what `doctor` checks.
+
+To move to a new engine version:
+
+1. Change the tag in `pyproject.toml`: `learn-engine @ git+https://github.com/marks-mentorships/learn_engine@v0.1.0`.
+2. Run `uv lock` and `uv sync`.
+3. Run `uv run pytest` and `uv run git-learn lint`.
+4. Commit `pyproject.toml` and `uv.lock` together.
 
 ## Files for one item
 
@@ -52,7 +63,7 @@ Branch names are lowercase with dashes (`add-about`, `fix-tax`). The default bra
 
 A committed seed cannot contain a nested `.git`. So `seed/<id>/setup.sh` builds the repo when the exercise is seeded. The CLI copies `seed/<id>/` to `playground/<id>/`, runs `bash setup.sh` there, then deletes `setup.sh`.
 
-The CLI runs it with a fixed environment (`SEED_ENV` in `cli/curriculum.py`): author and committer **Sam Lee <sam@example.com>**, date `2026-01-05T10:00:00+0000`, the learner's own git config hidden. Histories and hashes are the same on every machine.
+The CLI runs it with a fixed environment (`SEED_ENV` in `cli/main.py`): author and committer **Sam Lee <sam@example.com>**, date `2026-01-05T10:00:00+0000`, the learner's own git config hidden. Histories and hashes are the same on every machine.
 
 - Start with `git init -q -b main`.
 - Another author for one commit: `GIT_AUTHOR_NAME="Priya Shah" GIT_AUTHOR_EMAIL="priya@example.com" git commit -qm "..."`.
@@ -67,7 +78,7 @@ The CLI runs it with a fixed environment (`SEED_ENV` in `cli/curriculum.py`): au
 
 `tests/solutions/<id>.sh` runs with the current directory set to the seeded `playground/<id>/`. `$ANSWERS` is the answers folder, so an answer goes to `"$ANSWERS/<id>.txt"`. It may reach the end state by any route. A squash solution can use `git reset --soft HEAD~4 && git commit -qm "..."` and needs no editor.
 
-`tests/test_solutions.py` seeds each local exercise into a temp course root (itself a git repo, like a real clone) and checks three things: the checks fail on the fresh seed, the solution exits 0, and the checks then pass. It uses a temp HOME and global config (`user.name = Test Learner`, `init.defaultBranch = main`, `pull.rebase = false`, `GIT_EDITOR=true`), so your own `~/.gitconfig` is never touched.
+`tests/test_engine_smoke.py` seeds each local exercise into a temp course root (itself a git repo, like a real clone) and checks three things: the checks fail on the fresh seed, the solution exits 0, and the checks then pass. It uses a temp HOME and global config (`user.name = Test Learner`, `init.defaultBranch = main`, `pull.rebase = false`, `GIT_EDITOR=true`), so your own `~/.gitconfig` is never touched.
 
 ## Check rules
 
@@ -108,6 +119,8 @@ Every `gh` rule must name the repo: `gh ... -R "$(gh api user -q .login)/git-lea
 
 Copy the format of `../learn_terminal/quiz/stage7.yaml`: 8 to 12 questions, `multiple_choice` with `a`–`d` options or True/False, an `explanation`, and a `related_item` that names an item id from this stage. Make options similar in length and vary the right letter. The longest option must not be the right one by habit.
 
+The engine shuffles the options each learner sees. In an `explanation`, write "option b" for the option with key `b`; the engine changes it to the letter shown. Never write "(b)", "the first option" or "all of the above".
+
 ## Drawings
 
 Load the `draw-like-me` skill and follow its style. The pipeline is already here:
@@ -124,9 +137,12 @@ Load the `draw-like-me` skill and follow its style. The pipeline is already here
 
 ```bash
 uv run pytest                                              # everything
-uv run pytest tests/test_solutions.py -k "add_commit or ignore_files"
+uv run pytest tests/test_engine_smoke.py -k "add_commit or ignore_files"
 uv run pytest tests/test_course_files.py -k "stage_ids or ..."
+uv run git-learn lint                                      # curriculum.yaml, files and quizzes agree
 ```
+
+`tests/test_engine_smoke.py` loads the course through learn_engine. It skips the GitHub exercises and `ready_check`, because they need a real account. CI (`.github/workflows/ci.yml`) runs all of `tests/` and the lint.
 
 `tests/test_course_files.py` checks each item: pages exist and are built, 3 hints, check rules with messages, 3+ drawings with alt text that resolve, and quizzes with 8 to 12 questions whose answer letters vary.
 
@@ -136,4 +152,4 @@ uv run pytest tests/test_course_files.py -k "stage_ids or ..."
 - Touch only your own stage's files: `lessons/stageN/`, `exercises/stageN/`, `hints/stageN/`, `seed/<your ids>/`, `tests/solutions/<your ids>.sh`, `quiz/stageN.yaml`, `drawings/src/stageN/`, `images/stageN/`.
 - In `curriculum.yaml`, edit only your stage's items (fill in `rules: []`, and you may fix a title). If an edit fails because the file changed, read it again and retry. Do not reorder or rename items.
 - Never run a `gh` command that changes anything (create, edit, merge, delete). Read-only `gh ... --help` is fine.
-- Do not edit `cli/`, `verifier/`, `quiz/*.py`, `drawings/helpers.js`, `drawings/render.py` or the tests. If the engine blocks you, say so in your report.
+- Do not edit `cli/`, `verifier/`, `drawings/helpers.js`, `drawings/render.py` or the tests. If the engine blocks you, say so in your report.

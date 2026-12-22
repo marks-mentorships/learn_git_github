@@ -136,6 +136,13 @@ git-learn
 
 The course remembers where you stopped.
 
+To get the newest version of the course, update it and install it again. Your progress stays.
+
+```bash
+git pull
+uv pip install -e .
+```
+
 ## How it works
 
 ![Two terminal tabs side by side. In tab 1 the course window, you press l to read the lesson, v to check, n for next. In tab 2 you do the exercise. If the check fails, fix it in tab 2 and press v again. If it passes, press n.](images/readme/readme_loop.png)
@@ -172,8 +179,13 @@ git-learn                  # start the interactive course
 git-learn list             # see every item and your progress
 git-learn quiz             # take the quiz questions
 git-learn reset-progress   # start over; keeps your playground files
-git-learn reset            # start over AND wipe playground/ and answers/
+git-learn reset            # start over AND wipe playground/ and answers/; asks first
+git-learn doctor           # check that Python, uv, git and gh are installed
+git-learn certificate      # make your certificate once every exercise passes
+git-learn lint             # for contributors: check the course files for mistakes
 ```
+
+`reset` asks before it deletes anything. `git-learn reset --yes` skips the question. An exercise you skipped does not count for the certificate until it passes. To see a sample first, run `git-learn certificate --preview`.
 
 `reset` never touches your `~/.gitconfig`, your SSH keys, `~/git-learn-practice` or your GitHub account.
 
@@ -194,14 +206,15 @@ git-learn reset            # start over AND wipe playground/ and answers/
 | 10 Power tools | Aliases and handy config · `git worktree` · branch in your prompt · VS Code and lazygit |
 | 11 More GitHub | GitHub Actions CI · releases · branch protection and rulesets · forks and upstream |
 
-## Next steps
+## Next course
 
-Finished? You can now work on any team's repo. Use Git and GitHub in your next course: **learn_dbt**, **learn_airflow** or **learn_spark**. They expect you to commit, branch and open pull requests without help.
+Finished? You can now work on any team's repo. The next course on the path is [learn_sql](https://github.com/marks-mentorships/learn_sql). It teaches SQL, the language you use to ask questions of data.
 
 ## For contributors
 
-- Authoring guide: see `CLAUDE.md`. It covers the item file layout, writing style, seeds and `setup.sh`, reference solutions, check rules, the practice-repo contract, quizzes and drawings. Follow it when you add or change a lesson.
+- The commands and keys come from [learn_engine](https://github.com/marks-mentorships/learn_engine), the engine all our courses share. This repo holds the content, the Git checks in `verifier/shell.py` and the settings in `cli/main.py`.
+- Authoring guide: see `CLAUDE.md`. Words are defined in `GLOSSARY.md`. It covers the item file layout, writing style, seeds and `setup.sh`, reference solutions, check rules, the practice-repo contract, quizzes and drawings. Follow it when you add or change a lesson.
 - Lessons and exercise pages are written in Markdown. To regenerate the HTML: `uv run python build_lessons.py [file.md ...]`. Never edit the `.html` by hand.
 - The full curriculum is in `curriculum.yaml`. Exercise checks are declared there under `shell_checks.rules`; see `verifier/shell.py`.
-- Run the tests: `uv run pytest`
+- Run the tests: `uv run pytest`. Check the course files: `uv run git-learn lint`
 - Lesson drawings: the source of each one is a small JS file in `drawings/src/<stage>/<lesson>/`, rendered to `images/` with rough.js. To redraw: `cd drawings && npm ci && cd .. && uv run python drawings/render.py [file.js ...]`. This needs Google Chrome; set `CHROME=/path/to/chrome` if it isn't in the default Mac location.

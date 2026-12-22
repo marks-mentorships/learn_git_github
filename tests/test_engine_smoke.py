@@ -75,6 +75,13 @@ def test_list_command(tmp_path, monkeypatch):
     assert result.exit_code == 0 and "Welcome to Git and GitHub" in result.output
 
 
+def test_missing_engine_says_how_to_install_it():
+    run = subprocess.run([sys.executable, "-c", "import sys; sys.modules['learn_engine'] = None; import cli.main"],
+                         cwd=ROOT, capture_output=True, text=True)
+    assert run.returncode == 1
+    assert "uv pip install -e ." in run.stderr and "Traceback" not in run.stderr
+
+
 def test_cli_seeds_the_hashes_the_lessons_show(course):
     env = {**os.environ, "COURSE_ROOT": str(course.root), "STATE_DIR": str(course.root)}
     subprocess.run([sys.executable, "-m", "cli.main", "--go", "log_search"], cwd=ROOT, env=env,

@@ -2,7 +2,11 @@
 
 from pathlib import Path
 
-from learn_engine import run
+try:
+    from learn_engine import run
+except ModuleNotFoundError:  # a clone from before the shared engine, updated with `git pull` only
+    raise SystemExit("This update needs one more step. In the course folder, run:\n\n"
+                     "  uv pip install -e .\n\nYour progress is kept.")
 from verifier.shell import ShellVerifier
 
 ROOT = Path(__file__).resolve().parent.parent

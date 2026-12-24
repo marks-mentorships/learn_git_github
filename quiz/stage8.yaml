@@ -14,20 +14,6 @@ questions:
       `git stash` saves your uncommitted edits on a shelf and leaves a clean folder. `git reset --hard` and `git checkout .` throw the edits away, and `git revert` is about commits, not edits.
     related_item: stash_work
 
-  - id: stage8_02
-    difficulty: easy
-    type: multiple_choice
-    prompt: "What is the difference between `git stash pop` and `git stash apply`?"
-    options:
-      a: "`pop` also removes the entry from the stash list, `apply` keeps it"
-      b: "`apply` also removes the entry from the stash list, `pop` keeps it"
-      c: "`pop` restores only new files, `apply` only edited files"
-      d: "There is no difference, they are two names for one command"
-    answer: a
-    explanation: |
-      Both bring the edits back. `pop` drops the entry after it succeeds. `apply` leaves it on the shelf, so you can use it again or remove it later with `git stash drop`.
-    related_item: stash_work
-
   - id: stage8_03
     difficulty: medium
     type: multiple_choice
@@ -139,6 +125,20 @@ questions:
     explanation: |
       `-x` appends `(cherry picked from commit <hash>)` to the message. It is a trail, so people can find the original later.
     related_item: cherry_pick
+
+  - id: stage8_13
+    difficulty: medium
+    type: multiple_choice
+    prompt: "GitHub refuses your push: an earlier commit added a 200 MB file. You delete the file, commit that, and push again. What happens?"
+    options:
+      a: "The push works, because the file is gone from your folder now"
+      b: "The push is refused, as the earlier commit still holds it"
+      c: "The push works, but GitHub keeps only your newest commit"
+      d: "The push is refused, because deleted files need `--force`"
+    answer: b
+    explanation: |
+      A push sends every commit GitHub lacks, and the commit that added the file is one of them. Change that commit: `git rebase -i origin/main`, mark it `edit`, then `git rm --cached` and `git commit --amend`.
+    related_item: blocked_push
 
   - id: stage8_11
     difficulty: hard

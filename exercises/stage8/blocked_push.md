@@ -130,7 +130,7 @@ git push
 | The same `GH001` message after you deleted the file and committed | The commit that added the file is still in your history. Press `x`, run the `cd` command again, then follow steps 4 to 10. |
 | `The previous cherry-pick is now empty` during the rebase | You made a commit that deletes the file before the rebase. It has nothing left to do. Run `git rebase --skip`. |
 | `untracked working tree files would be overwritten` | Git will not write over the `data/raw.csv` in your folder. Press `x`, run the `cd` command again, then follow steps 4 to 10. |
-| The verifier says `laptop/ is not back on main.` | The rebase is still open. Do step 6 if you have not, then step 7. To start over, press `x`. |
+| The verifier says `laptop/ is not back on main.` | If Git said `would be overwritten`, use the row above. If not, the rebase is still open: do step 6 if you have not, then step 7. To start over, press `x`. |
 | The verifier says `load.py or summary.py is gone from main.` | You used `drop`, which removes the whole commit. Press `x` and use `edit`. |
 | `ls data` shows nothing | You ran `git rm` without `--cached`. Press `x` and start again. |
 | You are stuck in nano | **Ctrl + O**, **Enter**, **Ctrl + X**. |

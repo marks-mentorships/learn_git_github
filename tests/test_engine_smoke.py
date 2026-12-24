@@ -124,6 +124,8 @@ SOLVED = SOLUTIONS / "blocked_push.sh"
                  "You removed a whole commit", id="dropped_the_commit"),
     pytest.param(SOLVED.read_text().split("git rm")[0], "git rm --cached data/raw.csv", id="stopped_with_the_file_still_in"),
     pytest.param(SOLVED.read_text().split("git rebase --continue")[0], "run git rebase --continue", id="rebase_left_open"),
+    pytest.param(SOLVED.read_text().split("git rm")[0].replace("cd laptop", "cd laptop; git rm -q --cached data/raw.csv; git commit -qm 'Remove raw export'"),
+                 "If Git said data/raw.csv would be overwritten, press x", id="stopped_on_the_untracked_file"),
     pytest.param(SOLVED.read_text().split("git add .gitignore")[0] + "git push -q", "Run git add .gitignore", id="ignore_not_committed"),
     pytest.param(SOLVED.read_text().split("git push")[0], "Run git push", id="only_the_push_is_left"),
 ])

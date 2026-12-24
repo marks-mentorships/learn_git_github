@@ -97,7 +97,7 @@ def test_shell_output_says_why_a_command_failed(fake_home, root):
     with open(root / ".bash_profile", "a") as f:
         f.write("echo 'noise from the rc file' >&2\n")
     rule = {"type": "shell_output", "expect": "^x$", "message": "redo the PR"}
-    failed = run({**rule, "cmd": "echo 'Unknown JSON field' >&2; false"})
+    failed = run({**rule, "cmd": "printf 'Unknown JSON field\\nAvailable fields:\\n' >&2; false"})
     assert not failed.passed and failed.message == "redo the PR\nThe command failed with: Unknown JSON field"
     # exit 0: the command worked, so a wrong answer keeps its plain message
     assert run({**rule, "cmd": "echo warning >&2; echo y"}).message == "redo the PR"

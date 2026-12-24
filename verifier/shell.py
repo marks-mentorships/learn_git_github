@@ -94,10 +94,10 @@ def _check_shell_output(rule: dict, item_id: str) -> list[TestResult]:
     except OSError as e:
         return _result(rule, name, False, f"`{rule['cmd']}` did not run", f"Could not run {shell}: {e}")
     out = _ESCAPES.sub("", run.stdout)  # rc files / terminal integration can prepend escape codes
-    err = " ".join(_ESCAPES.sub("", run.stderr.split(_RC_DONE)[-1]).split())
+    err = _ESCAPES.sub("", run.stderr.split(_RC_DONE)[-1]).strip()
     return _result(rule, name, re.search(rule["expect"], out, re.M) is not None,
                    f"`{rule['cmd']}` printed {out.strip()!r}, expected /{rule['expect']}/",
-                   f"The command failed with: {err[:300]}" if run.returncode and err else "")
+                   f"The command failed with: {err.splitlines()[0]}" if run.returncode and err else "")
 
 
 def _check_command_exists(rule: dict, item_id: str) -> list[TestResult]:

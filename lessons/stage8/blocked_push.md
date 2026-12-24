@@ -31,9 +31,9 @@ error: failed to push some refs to '../server.git'
 
 On GitHub the same refusal reads `this exceeds GitHub's file size limit of 100.00 MB`.
 
-![Four commit boxes in laptop: 841cb8d Add sales report at origin/main, then c81506c Add loader and raw export highlighted, b59b954 Add monthly summary and 07e826e Fix number format at main. A label says data/raw.csv, 1.59 MB sits in c81506c. A blue git push arrow to server.git, limit 1.00 MB for one file, is marked refused. Nothing was sent.](../../images/stage8/blocked_push/01_refused.png)
+![Four commit boxes in laptop: 841cb8d Add sales report at origin/main, then c81506c Add loader and raw export highlighted, b59b954 Add monthly summary and 07e826e Fix number format in summary at main. A label says data/raw.csv, 1.59 MB sits in c81506c. A blue git push arrow to server.git, limit 1.00 MB for one file, is marked refused. The server kept nothing.](../../images/stage8/blocked_push/01_refused.png)
 
-The server refuses the whole push. None of the three commits arrived.
+The server refuses the whole push. It keeps none of the three commits.
 
 ## Deleting the file does not help
 
@@ -52,6 +52,8 @@ The push fails with the same message. A push sends every commit the server lacks
 ![Five commits: 841cb8d at origin/main, c81506c highlighted with plus data/raw.csv, b59b954, 07e826e and a new dc848d7 Remove raw export with minus data/raw.csv. A bracket under the last four says git push sends all four, and a blue arrow says same refusal. The file is gone from the folder but still inside c81506c.](../../images/stage8/blocked_push/02_delete_does_not_help.png)
 
 The file has to leave the commit that added it.
+
+If you already made the commit that deletes it, undo that commit first: `git reset --hard HEAD~1` (Stage 3). The file comes back to your folder. `--hard` also throws away edits you have not committed, so stash those before you run it.
 
 ## Find the commit
 

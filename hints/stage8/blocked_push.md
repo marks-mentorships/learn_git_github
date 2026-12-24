@@ -8,6 +8,8 @@ Run `git rebase -i origin/main` and change `pick` to `edit` on the line of the c
 
 ## Hint 3
 
+If you already made a new commit that takes the file out, press `x` first.
+
 ```bash
 cd ~/learn_git_github/playground/blocked_push/laptop
 git rebase -i origin/main

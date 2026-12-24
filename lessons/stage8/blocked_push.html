@@ -36,8 +36,8 @@ error: failed to push some refs to '../server.git'
 <li><code>pre-receive hook declined</code>: a <strong>hook</strong> is a check the server runs before it accepts a push.</li>
 </ul>
 <p>On GitHub the same refusal reads <code>this exceeds GitHub's file size limit of 100.00 MB</code>.</p>
-<p><img alt="Four commit boxes in laptop: 841cb8d Add sales report at origin/main, then c81506c Add loader and raw export highlighted, b59b954 Add monthly summary and 07e826e Fix number format at main. A label says data/raw.csv, 1.59 MB sits in c81506c. A blue git push arrow to server.git, limit 1.00 MB for one file, is marked refused. Nothing was sent." src="../../images/stage8/blocked_push/01_refused.png" /></p>
-<p>The server refuses the whole push. None of the three commits arrived.</p>
+<p><img alt="Four commit boxes in laptop: 841cb8d Add sales report at origin/main, then c81506c Add loader and raw export highlighted, b59b954 Add monthly summary and 07e826e Fix number format in summary at main. A label says data/raw.csv, 1.59 MB sits in c81506c. A blue git push arrow to server.git, limit 1.00 MB for one file, is marked refused. The server kept nothing." src="../../images/stage8/blocked_push/01_refused.png" /></p>
+<p>The server refuses the whole push. It keeps none of the three commits.</p>
 <h2>Deleting the file does not help</h2>
 <p>The first idea is to delete the file and commit that:</p>
 <pre><code class="language-bash">git rm data/raw.csv
@@ -48,6 +48,7 @@ git push
 <p><code>git push --force</code> fails too. The server checks a forced push in the same way.</p>
 <p><img alt="Five commits: 841cb8d at origin/main, c81506c highlighted with plus data/raw.csv, b59b954, 07e826e and a new dc848d7 Remove raw export with minus data/raw.csv. A bracket under the last four says git push sends all four, and a blue arrow says same refusal. The file is gone from the folder but still inside c81506c." src="../../images/stage8/blocked_push/02_delete_does_not_help.png" /></p>
 <p>The file has to leave the commit that added it.</p>
+<p>If you already made the commit that deletes it, undo that commit first: <code>git reset --hard HEAD~1</code> (Stage 3). The file comes back to your folder. <code>--hard</code> also throws away edits you have not committed, so stash those before you run it.</p>
 <h2>Find the commit</h2>
 <pre><code class="language-bash">git log --oneline -- data/raw.csv
 </code></pre>

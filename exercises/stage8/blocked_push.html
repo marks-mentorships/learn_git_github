@@ -18,7 +18,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab). Go to the <code>laptop</code> folder, your clone:</p>
 <pre><code class="language-bash">cd ~/learn_git_github/playground/blocked_push/laptop
 </code></pre>
-<p><code>server.git</code>, next to it, plays the part of GitHub. Press <code>x</code> in the course window any time to get a fresh copy of the whole exercise folder.</p>
+<p><code>server.git</code>, next to it, plays the part of GitHub. Press <code>x</code> in the course window any time to get a fresh copy of the whole exercise folder. Then run the <code>cd</code> command again, because the old folder is gone.</p>
 <h2>Steps</h2>
 <p><strong>1. Look at the log.</strong> Three commits are not on the server yet.</p>
 <pre><code class="language-bash">git log --oneline
@@ -81,9 +81,10 @@ git commit -m &quot;Ignore the data folder&quot;
 <h2>What the verifier checks</h2>
 <ul>
 <li><code>laptop/</code> is on <code>main</code>, with no rebase left open.</li>
-<li>No commit on <code>main</code> holds <code>data/raw.csv</code>.</li>
-<li><code>server.git</code> has your work: <code>summary.py</code> and <code>load.py</code> are on its <code>main</code>.</li>
-<li>Git ignores <code>data/raw.csv</code>, and <code>.gitignore</code> is committed.</li>
+<li>No commit holds <code>data/raw.csv</code>.</li>
+<li><code>load.py</code> and <code>summary.py</code> are still on <code>main</code>.</li>
+<li>Git ignores <code>data/raw.csv</code>.</li>
+<li><code>.gitignore</code> is committed.</li>
 <li><code>laptop/</code> is level with <code>origin/main</code>: ahead 0, behind 0.</li>
 </ul>
 <h2>If it fails</h2>
@@ -97,18 +98,22 @@ git commit -m &quot;Ignore the data folder&quot;
 <tbody>
 <tr>
 <td>The same <code>GH001</code> message after you deleted the file and committed</td>
-<td>The commit that added the file is still in your history. Follow steps 4 to 7.</td>
+<td>The commit that added the file is still in your history. Press <code>x</code>, run the <code>cd</code> command again, then follow steps 4 to 10.</td>
 </tr>
 <tr>
 <td><code>The previous cherry-pick is now empty</code> during the rebase</td>
 <td>You made a commit that deletes the file before the rebase. It has nothing left to do. Run <code>git rebase --skip</code>.</td>
 </tr>
 <tr>
-<td>The verifier says <code>laptop/ is not on main.</code></td>
-<td>The rebase is still open. Run <code>git status</code>, then <code>git rebase --continue</code>. To start over, run <code>git rebase --abort</code>.</td>
+<td><code>untracked working tree files would be overwritten</code></td>
+<td>Git will not write over the <code>data/raw.csv</code> in your folder. Press <code>x</code>, run the <code>cd</code> command again, then follow steps 4 to 10.</td>
 </tr>
 <tr>
-<td>The verifier says <code>load.py did not reach the server.</code></td>
+<td>The verifier says <code>laptop/ is not back on main.</code></td>
+<td>The rebase is still open. Do step 6 if you have not, then step 7. To start over, press <code>x</code>.</td>
+</tr>
+<tr>
+<td>The verifier says <code>load.py or summary.py is gone from main.</code></td>
 <td>You used <code>drop</code>, which removes the whole commit. Press <code>x</code> and use <code>edit</code>.</td>
 </tr>
 <tr>
@@ -116,16 +121,12 @@ git commit -m &quot;Ignore the data folder&quot;
 <td>You ran <code>git rm</code> without <code>--cached</code>. Press <code>x</code> and start again.</td>
 </tr>
 <tr>
-<td>The verifier says <code>data/raw.csv is not ignored.</code></td>
-<td>Do step 9. Check with <code>git check-ignore -v data/raw.csv</code>.</td>
-</tr>
-<tr>
 <td>You are stuck in nano</td>
 <td><strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong>.</td>
 </tr>
 <tr>
-<td><code>fatal: not a git repository</code></td>
-<td>You are in the wrong folder. Run the <code>cd</code> command from &ldquo;Before you start&rdquo;.</td>
+<td><code>fatal: not a git repository</code>, or <code>Unable to read current working directory</code></td>
+<td>You are in the wrong folder, or you pressed <code>x</code> and the old folder is gone. Run the <code>cd</code> command from &ldquo;Before you start&rdquo;.</td>
 </tr>
 </tbody>
 </table>

@@ -3,7 +3,7 @@
 rect(60,60,1880,400,{});
 text('GNU nano   git-rebase-todo',100,125,40,'start','#666');
 line(70,150,1930,148,{strokeWidth:2});
-highlight(130,190,150,90);
+highlight(130,190,100,90);
 text('edit c81506c Add loader and raw export',140,250,54,'start');
 text('pick b59b954 Add monthly summary',140,340,54,'start');
 text('pick 07e826e Fix number format in summary',140,430,54,'start');

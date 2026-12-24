@@ -12,7 +12,7 @@ Open a **second terminal tab** (Mac: **Cmd + T**, Windows Terminal: **Ctrl + Shi
 cd ~/learn_git_github/playground/blocked_push/laptop
 ```
 
-`server.git`, next to it, plays the part of GitHub. Press `x` in the course window any time to get a fresh copy of the whole exercise folder.
+`server.git`, next to it, plays the part of GitHub. Press `x` in the course window any time to get a fresh copy of the whole exercise folder. Then run the `cd` command again, because the old folder is gone.
 
 ## Steps
 
@@ -117,23 +117,24 @@ git push
 ## What the verifier checks
 
 - `laptop/` is on `main`, with no rebase left open.
-- No commit on `main` holds `data/raw.csv`.
-- `server.git` has your work: `summary.py` and `load.py` are on its `main`.
-- Git ignores `data/raw.csv`, and `.gitignore` is committed.
+- No commit holds `data/raw.csv`.
+- `load.py` and `summary.py` are still on `main`.
+- Git ignores `data/raw.csv`.
+- `.gitignore` is committed.
 - `laptop/` is level with `origin/main`: ahead 0, behind 0.
 
 ## If it fails
 
 | What you see | Fix |
 |--------------|-----|
-| The same `GH001` message after you deleted the file and committed | The commit that added the file is still in your history. Follow steps 4 to 7. |
+| The same `GH001` message after you deleted the file and committed | The commit that added the file is still in your history. Press `x`, run the `cd` command again, then follow steps 4 to 10. |
 | `The previous cherry-pick is now empty` during the rebase | You made a commit that deletes the file before the rebase. It has nothing left to do. Run `git rebase --skip`. |
-| The verifier says `laptop/ is not on main.` | The rebase is still open. Run `git status`, then `git rebase --continue`. To start over, run `git rebase --abort`. |
-| The verifier says `load.py did not reach the server.` | You used `drop`, which removes the whole commit. Press `x` and use `edit`. |
+| `untracked working tree files would be overwritten` | Git will not write over the `data/raw.csv` in your folder. Press `x`, run the `cd` command again, then follow steps 4 to 10. |
+| The verifier says `laptop/ is not back on main.` | The rebase is still open. Do step 6 if you have not, then step 7. To start over, press `x`. |
+| The verifier says `load.py or summary.py is gone from main.` | You used `drop`, which removes the whole commit. Press `x` and use `edit`. |
 | `ls data` shows nothing | You ran `git rm` without `--cached`. Press `x` and start again. |
-| The verifier says `data/raw.csv is not ignored.` | Do step 9. Check with `git check-ignore -v data/raw.csv`. |
 | You are stuck in nano | **Ctrl + O**, **Enter**, **Ctrl + X**. |
-| `fatal: not a git repository` | You are in the wrong folder. Run the `cd` command from "Before you start". |
+| `fatal: not a git repository`, or `Unable to read current working directory` | You are in the wrong folder, or you pressed `x` and the old folder is gone. Run the `cd` command from "Before you start". |
 
 ## After you pass
 

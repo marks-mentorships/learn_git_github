@@ -537,8 +537,10 @@ stages:
         # check: GH: practice-repo contract row close_issue
         shell_checks:
           rules:
+            # gh api graphql, not `gh issue list --json closedByPullRequestsReferences`: gh older than 2.73 (Ubuntu's apt gh) lacks that field
             - type: shell_output
-              cmd: 'gh issue list -R "$(gh api user -q .login)/git-learn-practice" --state closed --limit 100 --json title,closedByPullRequestsReferences --jq ".[] | select(.title == \"Add a contributing guide\" and (.closedByPullRequestsReferences | length > 0)) | .title"'
+              cmd: |-
+                gh api graphql -f owner="$(gh api user -q .login)" -f name=git-learn-practice -f query='query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { issues(states: CLOSED, first: 100, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { title closedByPullRequestsReferences(first: 1) { totalCount } } } } }' --jq '.data.repository.issues.nodes[] | select(.closedByPullRequestsReferences.totalCount > 0) | .title'
               expect: '^Add a contributing guide$'
               message: 'No closed issue "Add a contributing guide" that a PR closed. Put "Closes #N" in the PR body and merge it into main'
             - type: git_output

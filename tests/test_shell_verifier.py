@@ -1,6 +1,11 @@
 """One pass + one fail test per ShellVerifier rule type."""
 
+import json
+import shutil
+from pathlib import Path
+
 import pytest
+import yaml
 
 from verifier import shell
 from verifier.shell import RULE_HANDLERS
@@ -106,6 +111,40 @@ def test_escape_noise_is_stripped(fake_home, root):
         f.write("printf '\\033]111\\033\\\\'\n")
     assert run({"type": "command_exists", "command": "mytool"}).passed
     assert run({"type": "shell_output", "cmd": "echo $TL_TEST", "expect": "^hello$"}).passed
+
+
+# Stands in for Ubuntu's apt gh (2.45): `gh api` works, `--json closedByPullRequestsReferences` does not.
+OLD_GH = """#!/bin/sh
+case "$1 $2" in
+  "api user") echo sam-lee ;;
+  "api graphql")
+    printf '%s\\n' "$@" > "$HOME/gh_args"
+    while [ "$1" != --jq ]; do shift; done
+    jq -r "$2" "$HOME/gh_answer.json" ;;
+  *) echo 'Unknown JSON field: "closedByPullRequestsReferences"' >&2; exit 1 ;;
+esac
+"""
+
+
+@pytest.mark.skipif(shutil.which("jq") is None, reason="the stand-in gh applies --jq with jq")
+def test_close_issue_rule_works_on_an_old_gh(fake_home, root):
+    stages = yaml.safe_load((Path(__file__).parent.parent / "curriculum.yaml").read_text())["stages"]
+    rule = next(r for s in stages for i in s["items"] if i["id"] == "close_issue"
+                for r in i["shell_checks"]["rules"] if r["type"] == "shell_output")
+    (root / "bin" / "gh").write_text(OLD_GH)
+    (root / "bin" / "gh").chmod(0o755)
+
+    def check(*closed_issues):  # (title, how many PRs closed it), as GitHub's GraphQL API answers
+        nodes = [{"title": t, "closedByPullRequestsReferences": {"totalCount": n}} for t, n in closed_issues]
+        (root / "gh_answer.json").write_text(json.dumps({"data": {"repository": {"issues": {"nodes": nodes}}}}))
+        return run(rule)
+
+    assert check(("Fix the menu", 1), ("Add a contributing guide", 1)).passed
+    sent = (root / "gh_args").read_text().splitlines()
+    assert "owner=sam-lee" in sent and "name=git-learn-practice" in sent  # the learner's practice repo, by name
+    by_hand = check(("Fix the menu", 1), ("Add a contributing guide", 0))
+    assert not by_hand.passed and by_hand.message.startswith("No closed issue")
+    assert not check().passed
 
 
 def test_verify_dispatch_end_to_end(root):

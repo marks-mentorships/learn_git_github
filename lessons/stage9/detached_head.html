@@ -79,7 +79,7 @@ Switched to branch 'main'
 <pre><code class="language-bash">git switch -c dark-mode
 </code></pre>
 <p>This makes a new branch at the current commit and attaches <code>HEAD</code> to it. Nothing else changes.</p>
-<p>If you already left, the warning printed the hash, and the reflog from the last lesson lists it too:</p>
+<p>If you already left, the warning printed the hash, and <code>git reflog</code> lists it too:</p>
 <pre><code class="language-bash">git branch dark-mode b332a2d
 </code></pre>
 <p><img alt="A commit b332a2d Try dark mode, dashed and highlighted, hangs off 8a66ff9 Add login while main sits at 0f9ae69. After git switch main no name points at b332a2d. A blue branch dark-mode, made with git switch -c dark-mode, points at it." src="../../images/stage9/detached_head/02_lost_commit.png" /></p>

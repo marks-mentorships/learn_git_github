@@ -23,7 +23,7 @@ To make one: open the repo on github.com (`gh browse` works on Mac and WSL), cli
 
 - **Require a pull request before merging.** Nobody pushes straight to `main`. Every change comes in through a pull request, like the ones you made in Stage 7.
 - **Require approvals.** A pull request needs one or more approving reviews. The author cannot approve their own pull request, so a solo repo usually leaves this off.
-- **Require status checks to pass.** The pull request cannot merge until the checks you name are green. The name is the **job name** from your workflow. Your `ci.yml` has a job called `check`, so you would type `check`. This is what makes the CI from the last exercise useful: a red run blocks the merge.
+- **Require status checks to pass.** The pull request cannot merge until the checks you name are green. The name is the **job name** from your workflow. Your `ci.yml` has a job called `check`, so you would type `check`. This is what makes your CI useful: a red run blocks the merge.
 - **Block force pushes.** Nobody can rewrite `main`. A force push overwrites the commits on GitHub. On a shared branch it can destroy other people's work.
 - **Restrict deletions.** Nobody can delete `main`.
 

@@ -32,14 +32,17 @@ ROOT = Path(os.environ.get("COURSE_ROOT", Path(__file__).parent.parent))
 SHELL_TIMEOUT = 10  # seconds
 # OSC (e.g. ESC]111ESC\ from terminal shell integration), CSI colour codes, other 2-byte escapes
 _ESCAPES = re.compile(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[[0-?]*[ -/]*[@-~]|\x1b[@-Z\\-_]")
+_RC_DONE = "TL_RC_DONE"  # printed to stderr after the rc files ran: what they print there is not the command's error
 
 
 def _path(p: str) -> Path:
     return ROOT / os.path.expanduser(p)  # absolute paths ignore ROOT
 
 
-def _result(rule: dict, name: str, ok: bool, fail_msg: str) -> list[TestResult]:
-    return [TestResult(name=name, passed=ok, message="" if ok else rule.get("message", fail_msg))]
+def _result(rule: dict, name: str, ok: bool, fail_msg: str, why: str = "") -> list[TestResult]:
+    """`why` goes under the rule's own message: the check got no answer, so the learner's work may be fine."""
+    msg = rule.get("message", fail_msg) + (f"\n{why}" if why else "")
+    return [TestResult(name=name, passed=ok, message="" if ok else msg)]
 
 
 # ---------------------------------------------------------------------------
@@ -83,19 +86,18 @@ def _check_shell_output(rule: dict, item_id: str) -> list[TestResult]:
     name = f"shell_output:{rule['cmd']}"
     shell = os.environ.get("SHELL", "/bin/bash")
     try:  # -ilc: login + interactive, so the student's real rc file is loaded
-        run = subprocess.run([shell, "-ilc", rule["cmd"]], capture_output=True, text=True,
+        run = subprocess.run([shell, "-ilc", f"echo {_RC_DONE} >&2; {rule['cmd']}"], capture_output=True, text=True,
                              stdin=subprocess.DEVNULL, timeout=SHELL_TIMEOUT)
     except subprocess.TimeoutExpired:
-        return _result(rule, name, False, f"`{rule['cmd']}` took longer than {SHELL_TIMEOUT}s (is your rc file hanging?)")
+        return _result(rule, name, False, f"`{rule['cmd']}` did not finish",
+                       f"The command took longer than {SHELL_TIMEOUT}s. Is your network slow, or does your terminal start slowly?")
     except OSError as e:
-        return _result(rule, name, False, f"could not run {shell}: {e}")
+        return _result(rule, name, False, f"`{rule['cmd']}` did not run", f"Could not run {shell}: {e}")
     out = _ESCAPES.sub("", run.stdout)  # rc files / terminal integration can prepend escape codes
-    ok = re.search(rule["expect"], out, re.M) is not None
-    msg = rule.get("message", f"`{rule['cmd']}` printed {out.strip()!r}, expected /{rule['expect']}/")
-    err = " ".join(_ESCAPES.sub("", run.stderr).split())
-    if run.returncode and err:  # an old gh, no login or no network is not a wrong answer: say what the command said
-        msg += f"\nThe command failed with: {err[:300]}"
-    return [TestResult(name=name, passed=ok, message="" if ok else msg)]
+    err = " ".join(_ESCAPES.sub("", run.stderr.split(_RC_DONE)[-1]).split())
+    return _result(rule, name, re.search(rule["expect"], out, re.M) is not None,
+                   f"`{rule['cmd']}` printed {out.strip()!r}, expected /{rule['expect']}/",
+                   f"The command failed with: {err[:300]}" if run.returncode and err else "")
 
 
 def _check_command_exists(rule: dict, item_id: str) -> list[TestResult]:

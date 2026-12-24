@@ -93,18 +93,20 @@ def test_shell_output(fake_home):
     assert not r.passed and r.message == "rc not loaded"
 
 
-def test_shell_output_says_why_a_command_failed(fake_home):
-    failed = run({"type": "shell_output", "cmd": "echo 'Unknown JSON field' >&2; exit 1", "expect": "^x$", "message": "redo the PR"})
-    assert not failed.passed and failed.message.startswith("redo the PR\n") and "Unknown JSON field" in failed.message
-    # exit 0: stderr is only noise, so a wrong answer keeps its plain message
-    wrong = run({"type": "shell_output", "cmd": "echo noise >&2; echo y", "expect": "^x$", "message": "redo the PR"})
-    assert not wrong.passed and wrong.message == "redo the PR"
+def test_shell_output_says_why_a_command_failed(fake_home, root):
+    with open(root / ".bash_profile", "a") as f:
+        f.write("echo 'noise from the rc file' >&2\n")
+    rule = {"type": "shell_output", "expect": "^x$", "message": "redo the PR"}
+    failed = run({**rule, "cmd": "echo 'Unknown JSON field' >&2; false"})
+    assert not failed.passed and failed.message == "redo the PR\nThe command failed with: Unknown JSON field"
+    # exit 0: the command worked, so a wrong answer keeps its plain message
+    assert run({**rule, "cmd": "echo warning >&2; echo y"}).message == "redo the PR"
 
 
 def test_shell_output_timeout(fake_home, monkeypatch):
     monkeypatch.setattr(shell, "SHELL_TIMEOUT", 1)
-    r = run({"type": "shell_output", "cmd": "sleep 5", "expect": "."})
-    assert not r.passed and "took longer" in r.message
+    r = run({"type": "shell_output", "cmd": "sleep 5", "expect": ".", "message": "redo the PR"})
+    assert not r.passed and r.message.startswith("redo the PR\n") and "took longer" in r.message
 
 
 def test_command_exists(fake_home):
@@ -149,7 +151,7 @@ def test_close_issue_rule_works_on_an_old_gh(fake_home, root):
 
     assert check(("Fix the menu", 1), ("Add a contributing guide", 1)).passed
     sent = (root / "gh_args").read_text().splitlines()
-    assert "owner=sam-lee" in sent and "name=git-learn-practice" in sent  # the learner's practice repo, by name
+    assert "owner=sam-lee" in sent and 'name: "git-learn-practice"' in " ".join(sent)  # the learner's own practice repo
     by_hand = check(("Fix the menu", 1), ("Add a contributing guide", 0))
     assert not by_hand.passed and by_hand.message.startswith("No closed issue")
     assert not check().passed

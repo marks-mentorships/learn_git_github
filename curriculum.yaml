@@ -540,7 +540,7 @@ stages:
             # gh api graphql, not `gh issue list --json closedByPullRequestsReferences`: gh older than 2.73 (Ubuntu's apt gh) lacks that field
             - type: shell_output
               cmd: |-
-                gh api graphql -f owner="$(gh api user -q .login)" -f name=git-learn-practice -f query='query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { issues(states: CLOSED, first: 100, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { title closedByPullRequestsReferences(first: 1) { totalCount } } } } }' --jq '.data.repository.issues.nodes[] | select(.closedByPullRequestsReferences.totalCount > 0) | .title'
+                gh api graphql -f owner="$(gh api user -q .login)" -f query='query($owner: String!) { repository(owner: $owner, name: "git-learn-practice") { issues(states: CLOSED, last: 100) { nodes { title closedByPullRequestsReferences(first: 1) { totalCount } } } } }' --jq '.data.repository.issues.nodes[] | select(.closedByPullRequestsReferences.totalCount > 0) | .title'
               expect: '^Add a contributing guide$'
               message: 'No closed issue "Add a contributing guide" that a PR closed. Put "Closes #N" in the PR body and merge it into main'
             - type: git_output
@@ -633,16 +633,16 @@ stages:
         exercise: exercises/stage8/blocked_push.html
         hints:    hints/stage8/blocked_push.md
         verifier: shell
-        # check: offline: data/raw.csv is in no commit on laptop main; the rest of the work reached server.git; data/ is ignored by a committed .gitignore
+        # check: offline: data/raw.csv is in no commit of laptop/; load.py and summary.py are kept; data/ is ignored by a committed .gitignore; everything is pushed
         shell_checks:
           rules:
-            - {type: git_output, repo: playground/blocked_push/laptop, args: "symbolic-ref --short HEAD", expect: '^main$', message: "laptop/ is not on main. A rebase is still open: run git rebase --continue, or git rebase --abort to start over."}
-            - {type: git_output, repo: playground/blocked_push/laptop, args: "log --format=%s main -- data/raw.csv", expect: '\A\s*\Z', message: "data/raw.csv is still in a commit on main. A new commit that deletes it does not help. Change the commit that added it: git rebase -i origin/main, then edit."}
-            - {type: git_output, repo: playground/blocked_push/server.git, args: "ls-tree -r --name-only main", expect: '^summary\.py$', message: "The server does not have your commits yet. Take data/raw.csv out of your history, then run git push inside laptop/."}
-            - {type: git_output, repo: playground/blocked_push/server.git, args: "ls-tree -r --name-only main", expect: '^load\.py$', message: "load.py did not reach the server. You removed the whole commit, not only the big file. Press x and start again."}
+            # HEAD where it matters, not main: during an open rebase main still shows the old commits, and only the rebase needs a message then
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "symbolic-ref --short HEAD", expect: '^main$', message: "laptop/ is not back on main. If a rebase is still open, run git rebase --continue. To start over, press x."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "log --format=%s HEAD -- data/raw.csv", expect: '\A\s*\Z', message: "data/raw.csv is still inside a commit. A new commit that deletes it does not help. Press x for a fresh copy, run git rebase -i origin/main, and change pick to edit on the commit that added the file."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "ls-tree --name-only main", expect: '^load\.py$[\s\S]*^summary\.py$', message: "load.py or summary.py is gone from main. You removed a whole commit, not only the big file. Press x and start again."}
             - {type: git_output, repo: playground/blocked_push/laptop, args: "check-ignore data/raw.csv", expect: '^data/raw\.csv$', message: "data/raw.csv is not ignored. Add data/ to .gitignore, so git add cannot pick the file up again."}
-            - {type: git_output, repo: playground/blocked_push/laptop, args: "ls-tree --name-only main", expect: '^\.gitignore$', message: ".gitignore is not committed on main. Run git add .gitignore, commit it, then git push."}
-            - {type: git_output, repo: playground/blocked_push/laptop, args: "rev-list --left-right --count main...origin/main", expect: '^0\t0$', message: "laptop main and origin/main differ. Run git push inside laptop/."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "ls-tree --name-only HEAD", expect: '^\.gitignore$', message: ".gitignore is not committed. Run git add .gitignore, commit it, then git push."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "rev-list --left-right --count main...origin/main", expect: '^0\t0$', message: "The server does not have all your commits yet. Run git push inside laptop/."}
 
       - id: rewrite_rules
         title: "Rewriting history safely"

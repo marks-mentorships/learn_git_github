@@ -56,12 +56,6 @@ Resolves #2
 <p><strong>Mac:</strong> run <code>gh browse 2</code> to open the issue page.</p>
 <p><strong>WSL:</strong> run <code>gh browse 2 -n</code> and open the address it prints in Windows.</p>
 <p>If you close an issue by hand, the timeline names no PR. The verifier asks GitHub for the PRs that closed the issue. That is how it knows the PR did the job.</p>
-<p><code>gh</code> 2.73 and newer can print that list in the terminal:</p>
-<pre><code class="language-bash">gh issue view 2 --json closedByPullRequestsReferences
-</code></pre>
-<pre><code class="language-text">{&quot;closedByPullRequestsReferences&quot;:[{&quot;number&quot;:3, ...}]}
-</code></pre>
-<p>Older versions answer <code>Unknown JSON field</code>. The <code>gh</code> that Ubuntu installs with <code>apt</code> is one of them. Run <code>gh --version</code> to see yours. The exercise does not need this command.</p>
 <p>To see all closed issues, run <code>gh issue list --state closed</code>.</p>
 <h2>Common mistakes</h2>
 <ul>

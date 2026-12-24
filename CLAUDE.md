@@ -86,7 +86,7 @@ Rule types are listed in `verifier/shell.py`. For this course:
 
 - **`git_output`**: `{type: git_output, repo: playground/<id>, args: "log --format=%s main", expect: "^Add notes$", message: "..."}`. It runs `git -C <repo> <args>` with no shell, `LC_ALL=C` and no colour, and matches stdout as a multi-line regex. `repo` defaults to the course root, which suits `config --global ...`. An empty-output check is `expect: "\\A\\s*\\Z"`. Git stops looking for a repo at `playground/`, so an uninitialized exercise folder fails, as it should.
 - **`answer_equals`** for detective tasks: the learner writes a name or a commit subject into `answers/<id>.txt`. Ask for a name or a subject, never a hash.
-- **`shell_output`** runs through the learner's login shell. Use it for `gh` and for anything that needs their PATH.
+- **`shell_output`** runs through the learner's login shell. Use it for `gh` and for anything that needs their PATH. When the command itself fails, the learner sees its error under the `message`.
 
 Rules:
 
@@ -113,7 +113,7 @@ Stages 6, 7 and 11 use one private repo on the learner's own account, `git-learn
 
 GitHub exercises have no `seed/` folder and no solution script. Their exercise page's "Before you start" says `cd ~/git-learn-practice`, not the playground. To confirm a `gh` command, its `--json` fields and its `--jq` expression, run it read-only against a public repo that already has PRs, issues and releases, for example `gh pr list -R marks-mentorships/learn_terminal --state merged --json title,headRefName`. Never create, edit or merge anything.
 
-Every `gh` rule must name the repo: `gh ... -R "$(gh api user -q .login)/git-learn-practice" --json ... --jq ...`. Two commands take it differently: `gh repo view` takes the repo as a positional argument, and `gh api` takes the login inside the path (`repos/$(gh api user -q .login)/git-learn-practice/...`). Without `-R`, `gh` reads the course clone (`marks-mentorships/learn_git_github`) and the check can pass falsely. Local state is checked with `git_output` and `repo: "~/git-learn-practice"`. Confirm every `gh` flag with `gh <command> --help` before using it. These exercises have no solution script and cannot run in tests.
+Every `gh` rule must name the repo: `gh ... -R "$(gh api user -q .login)/git-learn-practice" --json ... --jq ...`. Two commands take it differently: `gh repo view` takes the repo as a positional argument, and `gh api` takes the login inside the path (`repos/$(gh api user -q .login)/git-learn-practice/...`) or, for `gh api graphql`, in a field (`-f owner="$(gh api user -q .login)"`). Without `-R`, `gh` reads the course clone (`marks-mentorships/learn_git_github`) and the check can pass falsely. Local state is checked with `git_output` and `repo: "~/git-learn-practice"`. Confirm every `gh` flag with `gh <command> --help` before using it. Ubuntu's `apt` installs `gh` 2.45, so use only flags and `--json` fields it has. Read a newer field with `gh api graphql`, as `close_issue` does. These exercises have no solution script and cannot run in tests.
 
 ## Quizzes
 

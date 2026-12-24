@@ -72,18 +72,6 @@ GitHub also records which PR closed the issue. The issue page shows it in the ti
 
 If you close an issue by hand, the timeline names no PR. The verifier asks GitHub for the PRs that closed the issue. That is how it knows the PR did the job.
 
-`gh` 2.73 and newer can print that list in the terminal:
-
-```bash
-gh issue view 2 --json closedByPullRequestsReferences
-```
-
-```text
-{"closedByPullRequestsReferences":[{"number":3, ...}]}
-```
-
-Older versions answer `Unknown JSON field`. The `gh` that Ubuntu installs with `apt` is one of them. Run `gh --version` to see yours. The exercise does not need this command.
-
 To see all closed issues, run `gh issue list --state closed`.
 
 ## Common mistakes

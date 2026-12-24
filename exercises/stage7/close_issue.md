@@ -71,6 +71,7 @@ gh issue view N --json state --jq .state
 
 | What you see | Fix |
 |--------------|-----|
+| The verifier adds a second line: `The command failed with: ...` or `The command took longer than 10s.` | The check got no answer from GitHub, so your work may be fine. Fix what that line names (for example, log in with `gh auth login`), then press `v` again. |
 | The verifier says `No closed issue "Add a contributing guide" that a PR closed.` and the issue is not closed | Run `gh issue view N`. If it is `OPEN`, check the PR body with `gh pr view add-contributing`: it needs `Closes #N` with your number. |
 | The same message, but the issue is closed | You closed it by hand, or the PR body had no keyword. Reopen it with `gh issue reopen N`, then add a new branch and PR with `Closes #N`. |
 | The PR body is wrong and the PR is still open | Fix it: `gh pr edit add-contributing --body "Adds CONTRIBUTING.md. Closes #N"`. |

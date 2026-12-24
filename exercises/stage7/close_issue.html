@@ -61,6 +61,10 @@ git pull
 </thead>
 <tbody>
 <tr>
+<td>The verifier adds a second line: <code>The command failed with: ...</code> or <code>The command took longer than 10s.</code></td>
+<td>The check got no answer from GitHub, so your work may be fine. Fix what that line names (for example, log in with <code>gh auth login</code>), then press <code>v</code> again.</td>
+</tr>
+<tr>
 <td>The verifier says <code>No closed issue "Add a contributing guide" that a PR closed.</code> and the issue is not closed</td>
 <td>Run <code>gh issue view N</code>. If it is <code>OPEN</code>, check the PR body with <code>gh pr view add-contributing</code>: it needs <code>Closes #N</code> with your number.</td>
 </tr>

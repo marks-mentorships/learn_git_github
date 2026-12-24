@@ -111,3 +111,29 @@ def test_solution(item_id, course):
     after = run_verifier(course, item)
     failed = [f"{t.name}: {t.message}" for t in after.failed_tests]
     assert after.passed, "checks fail after the solution:\n" + "\n".join(failed)
+
+
+SOLVED = SOLUTIONS / "blocked_push.sh"
+
+
+@pytest.mark.parametrize("script, first_message", [
+    pytest.param("cd laptop; git push", "A new commit that deletes it does not help", id="nothing_changed"),
+    pytest.param("cd laptop; git rm -q data/raw.csv; git commit -qm 'Remove raw export'; git push",
+                 "A new commit that deletes it does not help", id="deleted_in_a_new_commit"),
+    pytest.param("cd laptop; git rebase -q --onto origin/main c81506c main; git push",
+                 "You removed a whole commit", id="dropped_the_commit"),
+    pytest.param(SOLVED.read_text().split("git rm")[0], "git rm --cached data/raw.csv", id="stopped_with_the_file_still_in"),
+    pytest.param(SOLVED.read_text().split("git rebase --continue")[0], "run git rebase --continue", id="rebase_left_open"),
+    pytest.param(SOLVED.read_text().split("git rm")[0].replace("cd laptop", "cd laptop; git rm -q --cached data/raw.csv; git commit -qm 'Remove raw export'"),
+                 "If Git said data/raw.csv would be overwritten, press x", id="stopped_on_the_untracked_file"),
+    pytest.param(SOLVED.read_text().split("git add .gitignore")[0] + "git push -q", "Run git add .gitignore", id="ignore_not_committed"),
+    pytest.param(SOLVED.read_text().split("git push")[0], "Run git push", id="only_the_push_is_left"),
+])
+def test_blocked_push_says_the_next_step(script, first_message, course):
+    item = course.get_item("blocked_push")
+    seed_exercise(course, item)
+    subprocess.run(["bash", "-c", script], cwd=course.root / "playground" / "blocked_push", capture_output=True, timeout=60)
+    messages = [t.message for t in run_verifier(course, item).failed_tests]
+    assert first_message in messages[0]
+    # "start again" throws work away: say it only to a learner who lost a commit
+    assert any("start again" in m for m in messages) == ("whole commit" in first_message)

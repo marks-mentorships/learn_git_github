@@ -51,7 +51,7 @@ Git found where the two branches split, set your commits aside, moved `add-searc
 
 Look at the hashes. In this run, `Add search page` was `5d904fe` and is now `dfe149f`. `Add search styles` was `b9964cd` and is now `c56796d`. The message and the change are the same, but each commit has a **new parent**, and a hash covers the parent, so the hash changes. Your new hashes will differ from the ones shown here.
 
-The old commits still exist for a while, but no branch points to them. Rebase **rewrites history**. The next lesson says when that is safe.
+The old commits still exist for a while, but no branch points to them. Rebase **rewrites history**. The lesson "Rewriting history safely" says when that is safe.
 
 `main` did not move. Rebase changes only the branch you stand on.
 
@@ -126,6 +126,6 @@ Without `--global`, this setting lives in that repo only. This course keeps your
 - **Rebasing the wrong way round.** `git rebase add-search` on `main` moves `main`. Stand on the feature branch and rebase onto `main`.
 - **Panicking in a conflict.** `git status` says "You are currently rebasing" (or "interactive rebase in progress"). You are mid-rebase. Fix, `git add`, `git rebase --continue`, or `git rebase --abort`.
 - **Running `git commit` mid-rebase to finish.** Use `git rebase --continue` instead.
-- **Rebasing after you pushed.** The remote still has the old commits. A normal push is rejected. The next lesson covers it.
+- **Rebasing after you pushed.** The remote still has the old commits. A normal push is rejected. See "Rewriting history safely".
 
 Press `n` and do the exercise.

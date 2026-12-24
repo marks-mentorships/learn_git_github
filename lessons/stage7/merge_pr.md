@@ -9,7 +9,7 @@ gh pr merge add-about --squash --delete-branch
 ```
 
 - `add-about` says which PR. It can be the branch name, the PR number (`1`), or the PR address. With nothing, `gh` uses the PR of the branch you are on.
-- `--squash` picks the merge style. You learn all three in the next lesson. **Squash** turns all the commits of the branch into one commit on `main`.
+- `--squash` picks the merge style. The lesson "Merge, squash or rebase?" explains all three. **Squash** turns all the commits of the branch into one commit on `main`.
 - `--delete-branch` (short: `-d`) deletes the branch after the merge. The help says: *Delete the local and remote branch after merge*.
 
 ![On the left, three commits of the branch add-about (e09a4d2 Add about page, f4b21aa Fix typo, 91c0d3e Add heading) flow through a highlighted box "gh pr merge --squash, 3 commits in, 1 out". On the right, main has 7d21b0c Add todo and a new highlighted commit b71840d Add about page (#1).](../../images/stage7/merge_pr/01_squash.png)

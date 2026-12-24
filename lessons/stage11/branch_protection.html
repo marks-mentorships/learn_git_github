@@ -28,7 +28,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <ul>
 <li><strong>Require a pull request before merging.</strong> Nobody pushes straight to <code>main</code>. Every change comes in through a pull request, like the ones you made in Stage 7.</li>
 <li><strong>Require approvals.</strong> A pull request needs one or more approving reviews. The author cannot approve their own pull request, so a solo repo usually leaves this off.</li>
-<li><strong>Require status checks to pass.</strong> The pull request cannot merge until the checks you name are green. The name is the <strong>job name</strong> from your workflow. Your <code>ci.yml</code> has a job called <code>check</code>, so you would type <code>check</code>. This is what makes the CI from the last exercise useful: a red run blocks the merge.</li>
+<li><strong>Require status checks to pass.</strong> The pull request cannot merge until the checks you name are green. The name is the <strong>job name</strong> from your workflow. Your <code>ci.yml</code> has a job called <code>check</code>, so you would type <code>check</code>. This is what makes your CI useful: a red run blocks the merge.</li>
 <li><strong>Block force pushes.</strong> Nobody can rewrite <code>main</code>. A force push overwrites the commits on GitHub. On a shared branch it can destroy other people&rsquo;s work.</li>
 <li><strong>Restrict deletions.</strong> Nobody can delete <code>main</code>.</li>
 </ul>

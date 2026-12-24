@@ -1,6 +1,14 @@
 """One pass + one fail test per ShellVerifier rule type."""
 
+import json
+import os
+import pty
+import shutil
+import sys
+from pathlib import Path
+
 import pytest
+import yaml
 
 from verifier import shell
 from verifier.shell import RULE_HANDLERS
@@ -88,10 +96,34 @@ def test_shell_output(fake_home):
     assert not r.passed and r.message == "rc not loaded"
 
 
+def test_shell_output_says_why_a_command_failed(fake_home, root):
+    with open(root / ".bash_profile", "a") as f:
+        f.write("echo 'noise from the rc file' >&2\n")
+    rule = {"type": "shell_output", "expect": "^x$", "message": "redo the PR"}
+    failed = run({**rule, "cmd": "printf 'Unknown JSON field\\nAvailable fields:\\n' >&2; false"})
+    assert not failed.passed and failed.message == "redo the PR\nThe command failed with: Unknown JSON field"
+    # exit 0: the command worked, so a wrong answer keeps its plain message
+    assert run({**rule, "cmd": "echo warning >&2; echo y"}).message == "redo the PR"
+
+
 def test_shell_output_timeout(fake_home, monkeypatch):
     monkeypatch.setattr(shell, "SHELL_TIMEOUT", 1)
-    r = run({"type": "shell_output", "cmd": "sleep 5", "expect": "."})
-    assert not r.passed and "took longer" in r.message
+    r = run({"type": "shell_output", "cmd": "sleep 5", "expect": ".", "message": "redo the PR"})
+    assert not r.passed and r.message.startswith("redo the PR\n") and "took longer" in r.message
+
+
+def test_shell_output_leaves_the_terminal_to_the_course(fake_home, monkeypatch):
+    """A shell started with -i takes the terminal, and the course is suspended if it does not give it back."""
+    monkeypatch.setenv("SHELL", "/bin/zsh" if sys.platform == "darwin" else "/bin/bash")  # the learners' shells
+    pid, _ = pty.fork()
+    if pid == 0:  # stands in for the course, in a terminal of its own
+        try:
+            # an external command comes last, like gh: the shell is gone before it can give the terminal back
+            assert run({"type": "shell_output", "cmd": "/bin/echo hi", "expect": "^hi$"}).passed
+            os._exit(0 if os.tcgetpgrp(0) == os.getpgrp() else 1)
+        finally:
+            os._exit(2)  # the check itself broke
+    assert os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]) == 0
 
 
 def test_command_exists(fake_home):
@@ -106,6 +138,40 @@ def test_escape_noise_is_stripped(fake_home, root):
         f.write("printf '\\033]111\\033\\\\'\n")
     assert run({"type": "command_exists", "command": "mytool"}).passed
     assert run({"type": "shell_output", "cmd": "echo $TL_TEST", "expect": "^hello$"}).passed
+
+
+# Stands in for Ubuntu's apt gh (2.45): `gh api` works, `--json closedByPullRequestsReferences` does not.
+OLD_GH = """#!/bin/sh
+case "$1 $2" in
+  "api user") echo sam-lee ;;
+  "api graphql")
+    printf '%s\\n' "$@" > "$HOME/gh_args"
+    while [ "$1" != --jq ]; do shift; done
+    jq -r "$2" "$HOME/gh_answer.json" ;;
+  *) echo 'Unknown JSON field: "closedByPullRequestsReferences"' >&2; exit 1 ;;
+esac
+"""
+
+
+@pytest.mark.skipif(shutil.which("jq") is None, reason="the stand-in gh applies --jq with jq")
+def test_close_issue_rule_works_on_an_old_gh(fake_home, root):
+    stages = yaml.safe_load((Path(__file__).parent.parent / "curriculum.yaml").read_text())["stages"]
+    rule = next(r for s in stages for i in s["items"] if i["id"] == "close_issue"
+                for r in i["shell_checks"]["rules"] if r["type"] == "shell_output")
+    (root / "bin" / "gh").write_text(OLD_GH)
+    (root / "bin" / "gh").chmod(0o755)
+
+    def check(*closed_issues):  # (title, how many PRs closed it), as GitHub's GraphQL API answers
+        nodes = [{"title": t, "closedByPullRequestsReferences": {"totalCount": n}} for t, n in closed_issues]
+        (root / "gh_answer.json").write_text(json.dumps({"data": {"repository": {"issues": {"nodes": nodes}}}}))
+        return run(rule)
+
+    assert check(("Fix the menu", 1), ("Add a contributing guide", 1)).passed
+    sent = (root / "gh_args").read_text().splitlines()
+    assert "owner=sam-lee" in sent and 'name: "git-learn-practice"' in " ".join(sent)  # the learner's own practice repo
+    by_hand = check(("Fix the menu", 1), ("Add a contributing guide", 0))
+    assert not by_hand.passed and by_hand.message.startswith("No closed issue")
+    assert not check().passed
 
 
 def test_verify_dispatch_end_to_end(root):

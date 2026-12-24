@@ -97,7 +97,7 @@ Your hash will differ. The four commits became one.
 ## If you get lost
 
 - **Wrong list, or you want to start over:** delete every line of the todo and save, or run `git rebase --abort` while the rebase is running. The branch goes back as it was.
-- **After it finished and you hate the result:** `git reset --hard ORIG_HEAD` puts the branch back. The next lesson explains it.
+- **After it finished and you hate the result:** `git reset --hard ORIG_HEAD` puts the branch back. See "Rewriting history safely".
 - **Same files, any route:** `git reset --soft HEAD~4` followed by `git commit -m "Add footer"` gives the same result without an editor. `--soft` moves the branch back and keeps all your changes staged.
 
 ## Common mistakes

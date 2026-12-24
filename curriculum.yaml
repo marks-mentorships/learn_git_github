@@ -537,8 +537,10 @@ stages:
         # check: GH: practice-repo contract row close_issue
         shell_checks:
           rules:
+            # gh api graphql, not `gh issue list --json closedByPullRequestsReferences`: gh older than 2.73 (Ubuntu's apt gh) lacks that field
             - type: shell_output
-              cmd: 'gh issue list -R "$(gh api user -q .login)/git-learn-practice" --state closed --limit 100 --json title,closedByPullRequestsReferences --jq ".[] | select(.title == \"Add a contributing guide\" and (.closedByPullRequestsReferences | length > 0)) | .title"'
+              cmd: |-
+                gh api graphql -f owner="$(gh api user -q .login)" -f query='query($owner: String!) { repository(owner: $owner, name: "git-learn-practice") { issues(states: CLOSED, last: 100) { nodes { title closedByPullRequestsReferences(first: 1) { totalCount } } } } }' --jq '.data.repository.issues.nodes[] | select(.closedByPullRequestsReferences.totalCount > 0) | .title'
               expect: '^Add a contributing guide$'
               message: 'No closed issue "Add a contributing guide" that a PR closed. Put "Closes #N" in the PR body and merge it into main'
             - type: git_output
@@ -623,6 +625,24 @@ stages:
             - {type: git_output, repo: playground/cherry_pick, args: "ls-tree --name-only main", expect: "\\A(?![\\s\\S]*^(?:VERSION|RELEASE_NOTES\\.md)$)", message: "VERSION or RELEASE_NOTES.md is on main, so more than the fix came over (git merge --squash does this). Press x and cherry-pick only the fix."}
             - {type: git_output, repo: playground/cherry_pick, args: "rev-list --merges --count main", expect: "^0$", message: "main has a merge commit. Cherry-pick copies one commit; do not merge release-1.0."}
             - {type: git_output, repo: playground/cherry_pick, args: "symbolic-ref --short HEAD", expect: "^main$", message: "Stay on main: git switch main"}
+
+      - id: blocked_push
+        title: "A push blocked by a big file"
+        type: exercise
+        lesson:   lessons/stage8/blocked_push.html
+        exercise: exercises/stage8/blocked_push.html
+        hints:    hints/stage8/blocked_push.md
+        verifier: shell
+        # check: offline: data/raw.csv is in no commit of laptop/; load.py and summary.py are kept; data/ is ignored by a committed .gitignore; everything is pushed
+        shell_checks:
+          rules:
+            # HEAD where it matters, not main: during an open rebase main still shows the old commits, and only the rebase needs a message then
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "symbolic-ref --short HEAD", expect: '^main$', message: "laptop/ is not back on main. If Git said data/raw.csv would be overwritten, press x and run the cd command again. Otherwise, if a rebase is still open, take the file out (git rm --cached data/raw.csv, then git commit --amend --no-edit) and run git rebase --continue. To start over, press x."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "log --format=%s HEAD -- data/raw.csv", expect: '\A\s*\Z', message: "data/raw.csv is still inside a commit. A new commit that deletes it does not help. Press x for a fresh copy, run the cd command again, then run git rebase -i origin/main and change pick to edit on the commit that added the file."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "ls-tree --name-only main", expect: '^load\.py$[\s\S]*^summary\.py$', message: "load.py or summary.py is gone from main. You removed a whole commit, not only the big file. Press x and start again."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "check-ignore data/raw.csv", expect: '^data/raw\.csv$', message: "data/raw.csv is not ignored. Add data/ to .gitignore, so git add cannot pick the file up again."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "ls-tree --name-only HEAD", expect: '^\.gitignore$', message: ".gitignore is not committed. Run git add .gitignore, commit it, then git push."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "rev-list --left-right --count main...origin/main", expect: '^0\t0$', message: "The server does not have all your commits yet. Run git push inside laptop/."}
 
       - id: rewrite_rules
         title: "Rewriting history safely"

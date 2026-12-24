@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exercise: A push blocked by a big file</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Exercise: A push blocked by a big file</h1>
+<h2>Goal</h2>
+<p>The server refuses your push because one commit holds <code>data/raw.csv</code>, which is over its 1 MB limit. Take the file out of that commit, keep <code>load.py</code>, ignore the <code>data/</code> folder, and push.</p>
+<h2>Before you start</h2>
+<p>Open a <strong>second terminal tab</strong> (Mac: <strong>Cmd + T</strong>, Windows Terminal: <strong>Ctrl + Shift + D</strong>, which duplicates your Ubuntu tab). Go to the <code>laptop</code> folder, your clone:</p>
+<pre><code class="language-bash">cd ~/learn_git_github/playground/blocked_push/laptop
+</code></pre>
+<p><code>server.git</code>, next to it, plays the part of GitHub. Press <code>x</code> in the course window any time to get a fresh copy of the whole exercise folder. Then run the <code>cd</code> command again, because the old folder is gone.</p>
+<h2>Steps</h2>
+<p><strong>1. Look at the log.</strong> Three commits are not on the server yet.</p>
+<pre><code class="language-bash">git log --oneline
+</code></pre>
+<pre><code class="language-text">07e826e (HEAD -&gt; main) Fix number format in summary
+b59b954 Add monthly summary
+c81506c Add loader and raw export
+841cb8d (origin/main) Add sales report
+</code></pre>
+<p><strong>2. Try to push.</strong> The server refuses.</p>
+<pre><code class="language-bash">git push
+</code></pre>
+<pre><code class="language-text">remote: error: File data/raw.csv is 1.59 MB; this exceeds the practice server's file size limit of 1.00 MB
+remote: error: GH001: Large files detected.
+To ../server.git
+ ! [remote rejected] main -&gt; main (pre-receive hook declined)
+error: failed to push some refs to '../server.git'
+</code></pre>
+<p><strong>3. Find the commit that added the file.</strong></p>
+<pre><code class="language-bash">git log --oneline -- data/raw.csv
+</code></pre>
+<pre><code class="language-text">c81506c Add loader and raw export
+</code></pre>
+<p><strong>4. Open the interactive rebase</strong> for the commits the server lacks.</p>
+<pre><code class="language-bash">git rebase -i origin/main
+</code></pre>
+<p><strong>5. Edit the todo list.</strong> Change the first word of the first line from <code>pick</code> to <code>edit</code>, so it reads:</p>
+<pre><code class="language-text">edit c81506c Add loader and raw export
+pick b59b954 Add monthly summary
+pick 07e826e Fix number format in summary
+</code></pre>
+<p>Newer Git versions write a <code>#</code> before each subject. Leave the rest of each line alone. Save and close.</p>
+<ul>
+<li><strong>nano:</strong> <strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong>.</li>
+<li><strong>VS Code:</strong> save the file, then close its tab.</li>
+</ul>
+<p>Git prints <code>Stopped at c81506c...</code>.</p>
+<p><strong>6. Take the file out of the commit.</strong> It stays in your folder.</p>
+<pre><code class="language-bash">git rm --cached data/raw.csv
+git commit --amend --no-edit
+</code></pre>
+<p><strong>7. Let Git replay the other two commits.</strong></p>
+<pre><code class="language-bash">git rebase --continue
+</code></pre>
+<pre><code class="language-text">Successfully rebased and updated refs/heads/main.
+</code></pre>
+<p><strong>8. Check.</strong> The first command prints nothing. The second shows the file is still in your folder.</p>
+<pre><code class="language-bash">git log --oneline -- data/raw.csv
+ls data
+</code></pre>
+<p><strong>9. Ignore the folder and commit that.</strong></p>
+<pre><code class="language-bash">printf 'data/\n' &gt; .gitignore
+git add .gitignore
+git commit -m &quot;Ignore the data folder&quot;
+</code></pre>
+<p><strong>10. Push.</strong> This time the server accepts.</p>
+<pre><code class="language-bash">git push
+</code></pre>
+<p><strong>11.</strong> Go back to the course window and press <code>v</code>.</p>
+<h2>What the verifier checks</h2>
+<ul>
+<li><code>laptop/</code> is on <code>main</code>, with no rebase left open.</li>
+<li>No commit holds <code>data/raw.csv</code>.</li>
+<li><code>load.py</code> and <code>summary.py</code> are still on <code>main</code>.</li>
+<li>Git ignores <code>data/raw.csv</code>.</li>
+<li><code>.gitignore</code> is committed.</li>
+<li><code>laptop/</code> is level with <code>origin/main</code>: ahead 0, behind 0.</li>
+</ul>
+<h2>If it fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The same <code>GH001</code> message after you deleted the file and committed</td>
+<td>The commit that added the file is still in your history. Press <code>x</code>, run the <code>cd</code> command again, then follow steps 4 to 10.</td>
+</tr>
+<tr>
+<td><code>The previous cherry-pick is now empty</code> during the rebase</td>
+<td>You made a commit that deletes the file before the rebase. It has nothing left to do. Run <code>git rebase --skip</code>.</td>
+</tr>
+<tr>
+<td><code>untracked working tree files would be overwritten</code></td>
+<td>Git will not write over the <code>data/raw.csv</code> in your folder. Press <code>x</code>, run the <code>cd</code> command again, then follow steps 4 to 10.</td>
+</tr>
+<tr>
+<td>The verifier says <code>laptop/ is not back on main.</code></td>
+<td>If Git said <code>would be overwritten</code>, use the row above. If not, the rebase is still open: do step 6 if you have not, then step 7. To start over, press <code>x</code>.</td>
+</tr>
+<tr>
+<td>The verifier says <code>load.py or summary.py is gone from main.</code></td>
+<td>You used <code>drop</code>, which removes the whole commit. Press <code>x</code> and use <code>edit</code>.</td>
+</tr>
+<tr>
+<td><code>ls data</code> shows nothing</td>
+<td>You ran <code>git rm</code> without <code>--cached</code>. Press <code>x</code> and start again.</td>
+</tr>
+<tr>
+<td>You are stuck in nano</td>
+<td><strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong>.</td>
+</tr>
+<tr>
+<td><code>fatal: not a git repository</code>, or <code>Unable to read current working directory</code></td>
+<td>You are in the wrong folder, or you pressed <code>x</code> and the old folder is gone. Run the <code>cd</code> command from &ldquo;Before you start&rdquo;.</td>
+</tr>
+</tbody>
+</table>
+<h2>After you pass</h2>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

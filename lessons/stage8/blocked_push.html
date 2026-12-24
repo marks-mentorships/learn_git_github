@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>A push blocked by a big file</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>A push blocked by a big file</h1>
+<h2>A new kind of &ldquo;no&rdquo;</h2>
+<p>In Stage 6 a push was rejected because GitHub had a commit you lacked. You pulled, then pushed. This lesson is about a different refusal. Here GitHub reads what you send and refuses it because of what is inside.</p>
+<p>Two things cause it most often:</p>
+<ul>
+<li><strong>A file over 100 MB.</strong> GitHub refuses any single file above that size. A data export is the usual one.</li>
+<li><strong>A secret.</strong> GitHub scans pushes to public repos for API keys and tokens, and refuses a push that holds one. This is called <strong>push protection</strong>.</li>
+</ul>
+<p>In the exercise, the folder <code>server.git</code> plays the part of GitHub, as it did in Stage 6. Its limit is 1 MB, not 100 MB, so the exercise file can stay small. You push three commits:</p>
+<pre><code class="language-bash">git push
+</code></pre>
+<pre><code class="language-text">remote: error: File data/raw.csv is 1.59 MB; this exceeds the practice server's file size limit of 1.00 MB
+remote: error: GH001: Large files detected.
+To ../server.git
+ ! [remote rejected] main -&gt; main (pre-receive hook declined)
+error: failed to push some refs to '../server.git'
+</code></pre>
+<ul>
+<li>Lines that start with <code>remote:</code> come from the server, not from your Git.</li>
+<li>The first line names the file and its size.</li>
+<li><code>GH001</code> is GitHub&rsquo;s code for a file that is too big.</li>
+<li><code>[remote rejected]</code> means the server said no. In Stage 6 you saw <code>[rejected]</code>, which your own Git says when you are behind.</li>
+<li><code>pre-receive hook declined</code>: a <strong>hook</strong> is a check the server runs before it accepts a push.</li>
+</ul>
+<p>On GitHub the same refusal reads <code>this exceeds GitHub's file size limit of 100.00 MB</code>.</p>
+<p><img alt="Four commit boxes in laptop: 841cb8d Add sales report at origin/main, then c81506c Add loader and raw export highlighted, b59b954 Add monthly summary and 07e826e Fix number format in summary at main. A label says data/raw.csv, 1.59 MB sits in c81506c. A blue git push arrow to server.git, limit 1.00 MB for one file, is marked refused. The server kept nothing." src="../../images/stage8/blocked_push/01_refused.png" /></p>
+<p>The server refuses the whole push. It keeps none of the three commits.</p>
+<h2>Deleting the file does not help</h2>
+<p>The first idea is to delete the file and commit that:</p>
+<pre><code class="language-bash">git rm data/raw.csv
+git commit -m &quot;Remove raw export&quot;
+git push
+</code></pre>
+<p>The push fails with the same message. A push sends every commit the server lacks. The commit that added the file is one of them, and the file is still inside it. A later commit that deletes the file does not change the earlier one.</p>
+<p><code>git push --force</code> fails too. The server checks a forced push in the same way.</p>
+<p><img alt="Five commits: 841cb8d at origin/main, c81506c highlighted with plus data/raw.csv, b59b954, 07e826e and a new dc848d7 Remove raw export with minus data/raw.csv. A bracket under the last four says git push sends all four, and a blue arrow says same refusal. The file is gone from the folder but still inside c81506c." src="../../images/stage8/blocked_push/02_delete_does_not_help.png" /></p>
+<p>The file has to leave the commit that added it.</p>
+<p>If you already made the commit that deletes it, undo that commit first: <code>git reset --hard HEAD~1</code> (Stage 3). The file comes back to your folder. <code>--hard</code> also throws away edits you have not committed, so stash those before you run it.</p>
+<h2>Find the commit</h2>
+<pre><code class="language-bash">git log --oneline -- data/raw.csv
+</code></pre>
+<pre><code class="language-text">c81506c Add loader and raw export
+</code></pre>
+<p><code>-- data/raw.csv</code> limits the log to commits that touched that file. Here one commit added it, together with <code>load.py</code>. You want to keep <code>load.py</code>.</p>
+<h2>Take the file out with <code>edit</code></h2>
+<p>The three commits are only on your laptop, because the push failed. So you can rewrite them. Open an interactive rebase over everything that is not on the server:</p>
+<pre><code class="language-bash">git rebase -i origin/main
+</code></pre>
+<p><code>origin/main</code> is the last commit the server has. Git lists the commits after it:</p>
+<pre><code class="language-text">pick c81506c Add loader and raw export
+pick b59b954 Add monthly summary
+pick 07e826e Fix number format in summary
+</code></pre>
+<p>You know five words for this list. Here is a sixth: <strong><code>edit</code></strong> (or <code>e</code>). It tells Git to stop at that commit so you can change it. Change the first line:</p>
+<pre><code class="language-text">edit c81506c Add loader and raw export
+pick b59b954 Add monthly summary
+pick 07e826e Fix number format in summary
+</code></pre>
+<p>Save and close (nano: <strong>Ctrl + O</strong>, <strong>Enter</strong>, <strong>Ctrl + X</strong>). Git stops:</p>
+<pre><code class="language-text">Stopped at c81506c...  Add loader and raw export
+You can amend the commit now, with
+
+  git commit --amend
+
+Once you are satisfied with your changes, run
+
+  git rebase --continue
+</code></pre>
+<p>Now run three commands:</p>
+<pre><code class="language-bash">git rm --cached data/raw.csv
+git commit --amend --no-edit
+git rebase --continue
+</code></pre>
+<ul>
+<li><code>git rm --cached</code> takes the file out of the commit and leaves it in your folder (Stage 1). Without <code>--cached</code>, Git deletes your file too.</li>
+<li><code>git commit --amend --no-edit</code> replaces the commit with one that has no <code>data/raw.csv</code>, and keeps its message (Stage 3).</li>
+<li><code>git rebase --continue</code> replays the other two commits on top.</li>
+</ul>
+<pre><code class="language-text">Successfully rebased and updated refs/heads/main.
+</code></pre>
+<p><img alt="The todo file in nano: edit c81506c Add loader and raw export with the word edit highlighted and a blue note git stops here, then two pick lines. Below, the three commands to run at the stop: git rm --cached data/raw.csv, git commit --amend --no-edit, git rebase --continue. All three commits get new hashes and none holds the file." src="../../images/stage8/blocked_push/03_edit.png" /></p>
+<p>Check that no commit holds the file. This prints nothing:</p>
+<pre><code class="language-bash">git log --oneline -- data/raw.csv
+</code></pre>
+<p><strong>Why not <code>drop</code>?</strong> <code>drop</code> deletes the whole commit. <code>load.py</code> would go with it, and so would the file in your folder.</p>
+<h2>Keep it out, then push</h2>
+<p>The file is still in your folder, and the next <code>git add .</code> would stage it again. Ignore the folder (Stage 1):</p>
+<pre><code class="language-bash">printf 'data/\n' &gt; .gitignore
+git add .gitignore
+git commit -m &quot;Ignore the data folder&quot;
+git push
+</code></pre>
+<pre><code class="language-text">To ../server.git
+   841cb8d..698bd57  main -&gt; main
+</code></pre>
+<p>Your last hash will differ. A plain <code>git push</code> works, with no force, because the server never had the old commits.</p>
+<p>Big data does not belong in Git. Keep it in a shared drive, cloud storage or a database, and commit the code that loads it. When a big file must live with the code, teams use Git LFS, a separate tool.</p>
+<h2>If it was a secret</h2>
+<p>For a key or a token, GitHub&rsquo;s message says <code>GH013</code> and <code>Push cannot contain secrets</code>. It names the commit and the file. Take the secret out the same way: <code>edit</code> the commit, remove the secret, amend, continue, and ignore the file.</p>
+<p>One more rule applies. If the secret was pushed before, even once, treat it as leaked. Make a new key first and switch the old one off. Clean the history after that.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Deleting the file in a new commit.</strong> The old commit still holds it. Change the old commit.</li>
+<li><strong>Trying <code>git push --force</code>.</strong> The server checks it in the same way.</li>
+<li><strong>Using <code>drop</code> on a commit that holds other work.</strong> Use <code>edit</code>.</li>
+<li><strong>Forgetting <code>--cached</code>.</strong> <code>git rm data/raw.csv</code> deletes the file from your folder.</li>
+<li><strong>Forgetting <code>git rebase --continue</code>.</strong> <code>git status</code> says &ldquo;interactive rebase in progress&rdquo; until you run it.</li>
+<li><strong>Doing this to commits that are already on GitHub.</strong> That rewrites shared history. See &ldquo;Rewriting history safely&rdquo;.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

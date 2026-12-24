@@ -104,7 +104,7 @@ git switch -c dark-mode
 
 This makes a new branch at the current commit and attaches `HEAD` to it. Nothing else changes.
 
-If you already left, the warning printed the hash, and the reflog from the last lesson lists it too:
+If you already left, the warning printed the hash, and `git reflog` lists it too:
 
 ```bash
 git branch dark-mode b332a2d

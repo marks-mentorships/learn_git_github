@@ -57,14 +57,20 @@ Before you merge, look at the PR page. When the link is set, GitHub writes *"Suc
 After you merge, check the issue:
 
 ```bash
-gh issue view 2 --json state,closedByPullRequestsReferences
+gh issue view 2 --json state --jq .state
 ```
 
 ```text
-{"closedByPullRequestsReferences":[{"number":3, ...}],"state":"CLOSED"}
+CLOSED
 ```
 
-`state` is `CLOSED`, and `closedByPullRequestsReferences` lists the PR that closed it. If you close an issue by hand, that list is empty. The verifier uses this field to know the PR did the job.
+GitHub also records which PR closed the issue. The issue page shows it in the timeline.
+
+**Mac:** run `gh browse 2` to open the issue page.
+
+**WSL:** run `gh browse 2 -n` and open the address it prints in Windows.
+
+If you close an issue by hand, the timeline names no PR. The verifier asks GitHub for the PRs that closed the issue. That is how it knows the PR did the job.
 
 To see all closed issues, run `gh issue list --state closed`.
 

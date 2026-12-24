@@ -48,11 +48,14 @@ Resolves #2
 <p><img alt="Two PR boxes that both say Closes #2. The left one merges add-contributing into main, and below it issue #2: Closed is highlighted. The right one merges add-contributing into draft, and below it issue #2: Open is struck through." src="../../images/stage7/close_issue/03_default_branch.png" /></p>
 <h2>See the result</h2>
 <p>After you merge, check the issue:</p>
-<pre><code class="language-bash">gh issue view 2 --json state,closedByPullRequestsReferences
+<pre><code class="language-bash">gh issue view 2 --json state --jq .state
 </code></pre>
-<pre><code class="language-text">{&quot;closedByPullRequestsReferences&quot;:[{&quot;number&quot;:3, ...}],&quot;state&quot;:&quot;CLOSED&quot;}
+<pre><code class="language-text">CLOSED
 </code></pre>
-<p><code>state</code> is <code>CLOSED</code>, and <code>closedByPullRequestsReferences</code> lists the PR that closed it. If you close an issue by hand, that list is empty. The verifier uses this field to know the PR did the job.</p>
+<p>GitHub also records which PR closed the issue. The issue page shows it in the timeline.</p>
+<p><strong>Mac:</strong> run <code>gh browse 2</code> to open the issue page.</p>
+<p><strong>WSL:</strong> run <code>gh browse 2 -n</code> and open the address it prints in Windows.</p>
+<p>If you close an issue by hand, the timeline names no PR. The verifier asks GitHub for the PRs that closed the issue. That is how it knows the PR did the job.</p>
 <p>To see all closed issues, run <code>gh issue list --state closed</code>.</p>
 <h2>Common mistakes</h2>
 <ul>

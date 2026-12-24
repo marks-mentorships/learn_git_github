@@ -122,6 +122,7 @@ SOLVED = SOLUTIONS / "blocked_push.sh"
                  "A new commit that deletes it does not help", id="deleted_in_a_new_commit"),
     pytest.param("cd laptop; git rebase -q --onto origin/main c81506c main; git push",
                  "You removed a whole commit", id="dropped_the_commit"),
+    pytest.param(SOLVED.read_text().split("git rm")[0], "git rm --cached data/raw.csv", id="stopped_with_the_file_still_in"),
     pytest.param(SOLVED.read_text().split("git rebase --continue")[0], "run git rebase --continue", id="rebase_left_open"),
     pytest.param(SOLVED.read_text().split("git add .gitignore")[0] + "git push -q", "Run git add .gitignore", id="ignore_not_committed"),
     pytest.param(SOLVED.read_text().split("git push")[0], "Run git push", id="only_the_push_is_left"),

@@ -637,7 +637,7 @@ stages:
         shell_checks:
           rules:
             # HEAD where it matters, not main: during an open rebase main still shows the old commits, and only the rebase needs a message then
-            - {type: git_output, repo: playground/blocked_push/laptop, args: "symbolic-ref --short HEAD", expect: '^main$', message: "laptop/ is not back on main. If a rebase is still open, run git rebase --continue. To start over, press x."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "symbolic-ref --short HEAD", expect: '^main$', message: "laptop/ is not back on main. If a rebase is still open, take data/raw.csv out (git rm --cached data/raw.csv, then git commit --amend --no-edit) and run git rebase --continue. To start over, press x."}
             - {type: git_output, repo: playground/blocked_push/laptop, args: "log --format=%s HEAD -- data/raw.csv", expect: '\A\s*\Z', message: "data/raw.csv is still inside a commit. A new commit that deletes it does not help. Press x for a fresh copy, run the cd command again, then run git rebase -i origin/main and change pick to edit on the commit that added the file."}
             - {type: git_output, repo: playground/blocked_push/laptop, args: "ls-tree --name-only main", expect: '^load\.py$[\s\S]*^summary\.py$', message: "load.py or summary.py is gone from main. You removed a whole commit, not only the big file. Press x and start again."}
             - {type: git_output, repo: playground/blocked_push/laptop, args: "check-ignore data/raw.csv", expect: '^data/raw\.csv$', message: "data/raw.csv is not ignored. Add data/ to .gitignore, so git add cannot pick the file up again."}

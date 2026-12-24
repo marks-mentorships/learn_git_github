@@ -43,7 +43,7 @@ git rebase main
 <p>Git found where the two branches split, set your commits aside, moved <code>add-search</code> to the tip of <code>main</code>, and <strong>replayed</strong> your commits one by one on top.</p>
 <p><img alt="Before: main ends at Add footer, add-search has Add search page and Add search styles branching from Add about page. After: add-search has the same two commits with new hashes c56796d and dfe149f, placed after Add footer." src="../../images/stage8/rebase_branch/02_replay.png" /></p>
 <p>Look at the hashes. In this run, <code>Add search page</code> was <code>5d904fe</code> and is now <code>dfe149f</code>. <code>Add search styles</code> was <code>b9964cd</code> and is now <code>c56796d</code>. The message and the change are the same, but each commit has a <strong>new parent</strong>, and a hash covers the parent, so the hash changes. Your new hashes will differ from the ones shown here.</p>
-<p>The old commits still exist for a while, but no branch points to them. Rebase <strong>rewrites history</strong>. The next lesson says when that is safe.</p>
+<p>The old commits still exist for a while, but no branch points to them. Rebase <strong>rewrites history</strong>. The lesson &ldquo;Rewriting history safely&rdquo; says when that is safe.</p>
 <p><code>main</code> did not move. Rebase changes only the branch you stand on.</p>
 <h2>When a commit conflicts</h2>
 <p>Rebase replays commits one at a time. If one of them changes the same lines as <code>main</code> did, Git stops, like in a merge:</p>
@@ -94,7 +94,7 @@ git rebase --continue
 <li><strong>Rebasing the wrong way round.</strong> <code>git rebase add-search</code> on <code>main</code> moves <code>main</code>. Stand on the feature branch and rebase onto <code>main</code>.</li>
 <li><strong>Panicking in a conflict.</strong> <code>git status</code> says &ldquo;You are currently rebasing&rdquo; (or &ldquo;interactive rebase in progress&rdquo;). You are mid-rebase. Fix, <code>git add</code>, <code>git rebase --continue</code>, or <code>git rebase --abort</code>.</li>
 <li><strong>Running <code>git commit</code> mid-rebase to finish.</strong> Use <code>git rebase --continue</code> instead.</li>
-<li><strong>Rebasing after you pushed.</strong> The remote still has the old commits. A normal push is rejected. The next lesson covers it.</li>
+<li><strong>Rebasing after you pushed.</strong> The remote still has the old commits. A normal push is rejected. See &ldquo;Rewriting history safely&rdquo;.</li>
 </ul>
 <p>Press <code>n</code> and do the exercise.</p>
 </body>

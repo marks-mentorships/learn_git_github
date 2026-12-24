@@ -163,6 +163,6 @@ One more rule applies. If the secret was pushed before, even once, treat it as l
 - **Using `drop` on a commit that holds other work.** Use `edit`.
 - **Forgetting `--cached`.** `git rm data/raw.csv` deletes the file from your folder.
 - **Forgetting `git rebase --continue`.** `git status` says "interactive rebase in progress" until you run it.
-- **Doing this to commits that are already on GitHub.** That rewrites shared history. The next lesson covers the rule.
+- **Doing this to commits that are already on GitHub.** That rewrites shared history. See "Rewriting history safely".
 
 Press `n` and do the exercise.

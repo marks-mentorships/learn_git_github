@@ -1,7 +1,10 @@
 """One pass + one fail test per ShellVerifier rule type."""
 
 import json
+import os
+import pty
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -107,6 +110,20 @@ def test_shell_output_timeout(fake_home, monkeypatch):
     monkeypatch.setattr(shell, "SHELL_TIMEOUT", 1)
     r = run({"type": "shell_output", "cmd": "sleep 5", "expect": ".", "message": "redo the PR"})
     assert not r.passed and r.message.startswith("redo the PR\n") and "took longer" in r.message
+
+
+def test_shell_output_leaves_the_terminal_to_the_course(fake_home, monkeypatch):
+    """A shell started with -i takes the terminal, and the course is suspended if it does not give it back."""
+    monkeypatch.setenv("SHELL", "/bin/zsh" if sys.platform == "darwin" else "/bin/bash")  # the learners' shells
+    pid, _ = pty.fork()
+    if pid == 0:  # stands in for the course, in a terminal of its own
+        try:
+            # an external command comes last, like gh: the shell is gone before it can give the terminal back
+            assert run({"type": "shell_output", "cmd": "/bin/echo hi", "expect": "^hi$"}).passed
+            os._exit(0 if os.tcgetpgrp(0) == os.getpgrp() else 1)
+        finally:
+            os._exit(2)  # the check itself broke
+    assert os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]) == 0
 
 
 def test_command_exists(fake_home):

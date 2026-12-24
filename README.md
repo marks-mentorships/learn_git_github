@@ -201,7 +201,7 @@ git-learn lint             # for contributors: check the course files for mistak
 | 5 Merge conflicts | Why they happen · resolve a conflict · ours, theirs and `--abort` |
 | 6 Remotes and GitHub | `origin` and `fetch` · push and pull · your practice repo on GitHub · rejected pushes |
 | 7 Pull requests | The GitHub flow · open a PR · merge a PR · close an issue with a PR · merge, squash or rebase |
-| 8 Clean history | `git stash` · `git rebase` · squash with interactive rebase · `git cherry-pick` · rewriting history safely |
+| 8 Clean history | `git stash` · `git rebase` · squash with interactive rebase · `git cherry-pick` · a push blocked by a big file · rewriting history safely |
 | 9 Rescue | `git reflog` · `git bisect` · detached HEAD · tags |
 | 10 Power tools | Aliases and handy config · `git worktree` · branch in your prompt · VS Code and lazygit |
 | 11 More GitHub | GitHub Actions CI · releases · branch protection and rulesets · forks and upstream |

@@ -636,7 +636,7 @@ stages:
         # check: offline: data/raw.csv is in no commit on laptop main; the rest of the work reached server.git; data/ is ignored by a committed .gitignore
         shell_checks:
           rules:
-            - {type: git_output, repo: playground/blocked_push/laptop, args: "rev-parse -q --verify REBASE_HEAD", expect: '\A\s*\Z', message: "A rebase is still open in laptop/. Run git rebase --continue, or git rebase --abort to start over."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "symbolic-ref --short HEAD", expect: '^main$', message: "laptop/ is not on main. A rebase is still open: run git rebase --continue, or git rebase --abort to start over."}
             - {type: git_output, repo: playground/blocked_push/laptop, args: "log --format=%s main -- data/raw.csv", expect: '\A\s*\Z', message: "data/raw.csv is still in a commit on main. A new commit that deletes it does not help. Change the commit that added it: git rebase -i origin/main, then edit."}
             - {type: git_output, repo: playground/blocked_push/server.git, args: "ls-tree -r --name-only main", expect: '^summary\.py$', message: "The server does not have your commits yet. Take data/raw.csv out of your history, then run git push inside laptop/."}
             - {type: git_output, repo: playground/blocked_push/server.git, args: "ls-tree -r --name-only main", expect: '^load\.py$', message: "load.py did not reach the server. You removed the whole commit, not only the big file. Press x and start again."}

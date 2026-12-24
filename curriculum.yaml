@@ -626,6 +626,24 @@ stages:
             - {type: git_output, repo: playground/cherry_pick, args: "rev-list --merges --count main", expect: "^0$", message: "main has a merge commit. Cherry-pick copies one commit; do not merge release-1.0."}
             - {type: git_output, repo: playground/cherry_pick, args: "symbolic-ref --short HEAD", expect: "^main$", message: "Stay on main: git switch main"}
 
+      - id: blocked_push
+        title: "A push blocked by a big file"
+        type: exercise
+        lesson:   lessons/stage8/blocked_push.html
+        exercise: exercises/stage8/blocked_push.html
+        hints:    hints/stage8/blocked_push.md
+        verifier: shell
+        # check: offline: data/raw.csv is in no commit on laptop main; the rest of the work reached server.git; data/ is ignored by a committed .gitignore
+        shell_checks:
+          rules:
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "rev-parse -q --verify REBASE_HEAD", expect: '\A\s*\Z', message: "A rebase is still open in laptop/. Run git rebase --continue, or git rebase --abort to start over."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "log --format=%s main -- data/raw.csv", expect: '\A\s*\Z', message: "data/raw.csv is still in a commit on main. A new commit that deletes it does not help. Change the commit that added it: git rebase -i origin/main, then edit."}
+            - {type: git_output, repo: playground/blocked_push/server.git, args: "ls-tree -r --name-only main", expect: '^summary\.py$', message: "The server does not have your commits yet. Take data/raw.csv out of your history, then run git push inside laptop/."}
+            - {type: git_output, repo: playground/blocked_push/server.git, args: "ls-tree -r --name-only main", expect: '^load\.py$', message: "load.py did not reach the server. You removed the whole commit, not only the big file. Press x and start again."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "check-ignore data/raw.csv", expect: '^data/raw\.csv$', message: "data/raw.csv is not ignored. Add data/ to .gitignore, so git add cannot pick the file up again."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "ls-tree --name-only main", expect: '^\.gitignore$', message: ".gitignore is not committed on main. Run git add .gitignore, commit it, then git push."}
+            - {type: git_output, repo: playground/blocked_push/laptop, args: "rev-list --left-right --count main...origin/main", expect: '^0\t0$', message: "laptop main and origin/main differ. Run git push inside laptop/."}
+
       - id: rewrite_rules
         title: "Rewriting history safely"
         type: lesson

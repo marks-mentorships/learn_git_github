@@ -18,9 +18,11 @@ Rule types: path_exists, path_absent, file_contains, file_mode, answer_equals,
 shell_output, command_exists, git_output. Paths expand `~`; relative paths resolve against the repo root.
 """
 
+import contextlib
 import os
 import re
 import shlex
+import signal
 import stat
 import subprocess
 from pathlib import Path
@@ -82,18 +84,30 @@ def _check_answer_equals(rule: dict, item_id: str) -> list[TestResult]:
                    f"answers/{item_id}.txt not found" if got is None else "answer does not match yet")
 
 
+def _take_terminal_back() -> None:
+    """Make the course the terminal's foreground program again, or its next prompt suspends it.
+
+    A shell started with -i takes the terminal. If the last command replaces the shell, as gh does, nobody gives it back.
+    """
+    mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTTOU})  # or the next line suspends the course itself
+    with contextlib.suppress(OSError):  # not started from a terminal
+        os.tcsetpgrp(0, os.getpgrp())
+    signal.pthread_sigmask(signal.SIG_SETMASK, mask)
+
+
 def _check_shell_output(rule: dict, item_id: str) -> list[TestResult]:
     name = f"shell_output:{rule['cmd']}"
     shell = os.environ.get("SHELL", "/bin/bash")
     try:  # -ilc: login + interactive, so the student's real rc file is loaded
-        # its own session: an interactive shell takes the terminal, and the course is suspended if it does not give it back
         run = subprocess.run([shell, "-ilc", f"echo {_RC_DONE} >&2; {rule['cmd']}"], capture_output=True, text=True,
-                             stdin=subprocess.DEVNULL, timeout=SHELL_TIMEOUT, start_new_session=True)
+                             stdin=subprocess.DEVNULL, timeout=SHELL_TIMEOUT)
     except subprocess.TimeoutExpired:
         return _result(rule, name, False, f"`{rule['cmd']}` did not finish",
                        f"The command took longer than {SHELL_TIMEOUT}s. Is your network slow, or does your terminal start slowly?")
     except OSError as e:
         return _result(rule, name, False, f"`{rule['cmd']}` did not run", f"Could not run {shell}: {e}")
+    finally:
+        _take_terminal_back()
     out = _ESCAPES.sub("", run.stdout)  # rc files / terminal integration can prepend escape codes
     err = _ESCAPES.sub("", run.stderr.split(_RC_DONE)[-1]).strip()
     return _result(rule, name, re.search(rule["expect"], out, re.M) is not None,

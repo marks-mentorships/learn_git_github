@@ -1,3 +1,7 @@
+@AGENTS.md
+
+Everything below is the authoring guide: it applies only when a maintainer asks you to change the course itself, not when you help a learner.
+
 # learn_git_github: authoring guide
 
 An interactive, rustlings-style CLI course for Git and GitHub (`git-learn`). It runs on **Mac** (zsh) and on **Windows through WSL** (Ubuntu, bash). Learners have finished [learn_terminal](https://github.com/marks-mentorships/learn_terminal). That course already covers `cd`/`ls`, `git config user.name/email`, SSH keys and `gh auth login`, so do not teach those again; link back when needed.
